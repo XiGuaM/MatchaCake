@@ -1,0 +1,138 @@
+<?php
+
+/*
+ *
+ *   __  __           _            _                ____           _
+ *  |  \/  |   __ _  | |_    ___  | |__     __ _   / ___|   __ _  | | __   ___
+ *  | |\/| |  / _` | | __|  / __| | '_ \   / _` | | |      / _` | | |/ /  / _ \
+ *  | |  | | | (_| | | |_  | (__  | | | | | (_| | | |___  | (_| | |   <  |  __/
+ *  |_|  |_|  \__,_|  \__|  \___| |_| |_|  \__,_|  \____|  \__,_| |_|\_\  \___|
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * @author XiGuaM Team
+ * @link https://github.com/XiGuaM/MatchaCake
+ *
+ *
+ */
+
+namespace pocketmine\event\player;
+
+use pocketmine\event\Event;
+use pocketmine\network\SourceInterface;
+use pocketmine\Player;
+
+/**
+ * Allows the creation of players overriding the base Player class
+ */
+class PlayerCreationEvent extends Event{
+	public static $handlerList = null;
+
+	/** @var SourceInterface */
+	private $interface;
+	/** @var mixed */
+	private $clientId;
+	/** @var string */
+	private $address;
+	/** @var int */
+	private $port;
+
+	/** @var Player::class */
+	private $baseClass;
+	/** @var Player::class */
+	private $playerClass;
+
+	/**
+	 * @param Player::class $baseClass
+	 * @param Player::class $playerClass
+	 * @param mixed         $clientId
+	 * @param string        $address
+	 * @param int           $port
+	 */
+	public function __construct(SourceInterface $interface, $baseClass, $playerClass, $clientId, $address, $port){
+		$this->interface = $interface;
+		$this->clientId = $clientId;
+		$this->address = $address;
+		$this->port = $port;
+
+		if(!is_a($baseClass, Player::class, true)){
+			throw new \RuntimeException("Base class $baseClass must extend " . Player::class);
+		}
+
+		$this->baseClass = $baseClass;
+
+		if(!is_a($playerClass, Player::class, true)){
+			throw new \RuntimeException("Class $playerClass must extend " . Player::class);
+		}
+
+		$this->playerClass = $playerClass;
+	}
+
+	/**
+	 * @return SourceInterface
+	 */
+	public function getInterface(){
+		return $this->interface;
+	}
+
+	/**
+	 * @return string
+	 */
+	public function getAddress(){
+		return $this->address;
+	}
+
+	/**
+	 * @return int
+	 */
+	public function getPort(){
+		return $this->port;
+	}
+
+	/**
+	 * @return mixed
+	 */
+	public function getClientId(){
+		return $this->clientId;
+	}
+
+	/**
+	 * @return Player::class
+	 */
+	public function getBaseClass(){
+		return $this->baseClass;
+	}
+
+	/**
+	 * @param Player::class $class
+	 */
+	public function setBaseClass($class){
+		if(!is_a($class, $this->baseClass, true)){
+			throw new \RuntimeException("Base class $class must extend " . $this->baseClass);
+		}
+
+		$this->baseClass = $class;
+	}
+
+	/**
+	 * @return Player::class
+	 */
+	public function getPlayerClass(){
+		return $this->playerClass;
+	}
+
+	/**
+	 * @param Player::class $class
+	 */
+	public function setPlayerClass($class){
+		if(!is_a($class, $this->baseClass, true)){
+			throw new \RuntimeException("Class $class must extend " . $this->baseClass);
+		}
+
+		$this->playerClass = $class;
+	}
+
+}
