@@ -74,18 +74,18 @@ abstract class Creature extends Living{
 	/**
 	 * @param float|float[] $damage
 	 */
-	public function setDamage($damage, int $difficulty = null) {
-		if (is_array($damage)) {
-			for ($i = 0; $i < 4; $i++) {
+	public function setDamage($damage, int $difficulty = null){
+		if(is_array($damage)){
+			for($i = 0; $i < 4; $i++){
 				$this->minDamage[$i] = $damage[$i];
 				$this->maxDamage[$i] = $damage[$i];
 			}
 			return;
-		} elseif ($difficulty === null) {
+		} elseif($difficulty === null){
 			$difficulty = Server::getInstance()->getDifficulty();
 		}
 
-		if ($difficulty >= 1 && $difficulty <= 3) {
+		if($difficulty >= 1 && $difficulty <= 3){
 			$this->minDamage[$difficulty] = $damage[$difficulty];
 			$this->maxDamage[$difficulty] = $damage[$difficulty];
 		}

@@ -46,13 +46,13 @@ class Chicken extends Animal{
 		return "Chicken";
 	}
 
-	public function attack($damage, EntityDamageEvent $source) {
+	public function attack($damage, EntityDamageEvent $source){
 		parent::attack($damage, $source);
 
-		if ($this->isOnFire()) $this->setOnFire(100);
+		if($this->isOnFire()) $this->setOnFire(100);
 	}
 
-	protected function initEntity() {
+	protected function initEntity(){
 		$this->setMaxHealth(4);
 		$this->setHealth(4);
 		parent::initEntity();
@@ -83,7 +83,7 @@ class Chicken extends Animal{
 				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
 				$drops = [];
 				array_push($drops, ItemItem::get(ItemItem::FEATHER, 0, mt_rand(0, 2 + $lootingL)));
-				if ($this->isOnFire())
+				if($this->isOnFire())
 					array_push($drops, ItemItem::get(ItemItem::COOKED_CHICKEN, 0, mt_rand(1, 1 + $lootingL)));
 				else
 					array_push($drops, ItemItem::get(ItemItem::RAW_CHICKEN, 0, mt_rand(1, 1 + $lootingL)));

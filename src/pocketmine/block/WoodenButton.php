@@ -36,7 +36,7 @@ class WoodenButton extends RedstoneSource{
 
 	public function onUpdate($type){
 		if($type == Level::BLOCK_UPDATE_SCHEDULED){
-			if($this->isActivated()) {
+			if($this->isActivated()){
 				$this->meta ^= 0x08;
 				$this->getLevel()->setBlock($this, $this, true, false);
 				$this->getLevel()->addSound(new ButtonClickSound($this));
@@ -121,7 +121,7 @@ class WoodenButton extends RedstoneSource{
 		return "Wooden Button";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.5;
 	}
 

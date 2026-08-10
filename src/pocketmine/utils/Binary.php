@@ -474,7 +474,7 @@ class Binary{
 	/**
 	 * @return string
 	 */
-	public static function signInt($value) {
+	public static function signInt($value){
 		return $value << 32 >> 32;
 	}
 }

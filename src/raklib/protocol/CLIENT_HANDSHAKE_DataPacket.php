@@ -54,13 +54,13 @@ class CLIENT_HANDSHAKE_DataPacket extends Packet {
 	public $sendPing;
 	public $sendPong;
 
-	public function encode() {
+	public function encode(){
 	}
 
-	public function decode() {
+	public function decode(){
 		parent::decode();
 		$this->getAddress($this->address, $this->port);
-		for ($i = 0; $i < 10; ++$i) {
+		for($i = 0; $i < 10; ++$i){
 			$this->getAddress($addr, $port, $version);
 			$this->systemAddresses[$i] = [$addr,
 				$port,

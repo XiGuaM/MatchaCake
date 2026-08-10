@@ -37,7 +37,7 @@ class Melon extends Transparent{
 		return "Melon Block";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 1;
 	}
 

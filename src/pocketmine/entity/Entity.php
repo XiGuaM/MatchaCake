@@ -809,7 +809,7 @@ abstract class Entity extends Location implements Metadatable{
 
 	public function despawnFrom(Player $player, bool $send = true){
 		if(isset($this->hasSpawned[$player->getLoaderId()])){
-			if($send) {
+			if($send){
 				$pk = new RemoveEntityPacket();
 				$pk->eid = $this->id;
 				$player->dataPacket($pk);

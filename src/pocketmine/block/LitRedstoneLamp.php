@@ -35,7 +35,7 @@ class LitRedstoneLamp extends Solid{
 		return "Lit Redstone Lamp";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.3;
 	}
 

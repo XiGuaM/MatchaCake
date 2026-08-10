@@ -29,7 +29,9 @@ class BatchPacket extends DataPacket{
 	public $payload;
 
 	public function decode($protocol){
-		if($protocol > 84){
+		if($protocol > 107){
+			$this->payload = $this->get(true);
+		}elseif($protocol > 84){
 			$this->payload = $this->getString();
 		}else{
 			$size = $this->getInt();
@@ -39,7 +41,9 @@ class BatchPacket extends DataPacket{
 
 	public function encode($protocol){
 		$this->reset($protocol);
-		if($protocol > 84){
+		if($protocol > 107){
+			$this->put($this->payload);
+		}elseif($protocol > 84){
 			$this->putString($this->payload);
 		}else{
 			$this->putInt(strlen($this->payload));

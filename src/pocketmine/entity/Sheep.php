@@ -47,7 +47,7 @@ class Sheep extends Animal implements Colorable{
 		return "Sheep";
 	}
 
-	protected function initEntity() {
+	protected function initEntity(){
 		$this->setMaxHealth(8);
 		$this->setHealth(8);
 		parent::initEntity();
@@ -90,10 +90,10 @@ class Sheep extends Animal implements Colorable{
 		$this->namedtag->Color = new ByteTag("Color", $color);
 	}
 
-	public function attack($damage, EntityDamageEvent $source) {
+	public function attack($damage, EntityDamageEvent $source){
 		parent::attack($damage, $source);
 
-		if ($this->isOnFire()) $this->setOnFire(100);
+		if($this->isOnFire()) $this->setOnFire(100);
 	}
 
 	public function spawnTo(Player $player){
@@ -122,7 +122,7 @@ class Sheep extends Animal implements Colorable{
 				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
 				$drops = [];
 				array_push($drops, ItemItem::get(ItemItem::WOOL, 0, mt_rand(0, 2 + $lootingL)));
-				if ($this->isOnFire())
+				if($this->isOnFire())
 					array_push($drops, ItemItem::get(ItemItem::COOKED_MUTTON, 0, mt_rand(1, 2 + $lootingL)));
 				else
 					array_push($drops, ItemItem::get(ItemItem::RAW_MUTTON, 0, mt_rand(1,2 + $lootingL)));

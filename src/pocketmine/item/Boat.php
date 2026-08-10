@@ -62,7 +62,7 @@ class Boat extends Item{
 		]));
 		$boat->spawnToAll();
 
-		if($player->isSurvival()) {
+		if($player->isSurvival()){
 			$item = $player->getInventory()->getItemInHand();
 			$count = $item->getCount();
 			if(--$count <= 0){

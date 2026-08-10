@@ -156,7 +156,7 @@ class Lever extends RedstoneSource{
 		return (($this->meta & 0x08) === 0x08);
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.5;
 	}
 

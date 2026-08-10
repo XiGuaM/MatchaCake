@@ -398,7 +398,8 @@ class Chunk{
 				$this->setHeightMap($x, $z, $y);
 
 				for(; $y > 0; --$y){
-					$this->setBlockSkyLight($x, $y, $z, 0);
+					$this->setBlockSkyLight($x, $y, $z, 15);
+					//$this->setBlockLight($x, $y, $z, 15);
 				}
 			}
 		}
@@ -771,7 +772,7 @@ class Chunk{
 		$subChunkCount = 8; //即使是空白子区块也发包
 		$result .= chr($subChunkCount);
 		for($y = 0; $y < $subChunkCount; ++$y){
-			if (!isset($this->subChunks[$y]) || $this->subChunks[$y] instanceof EmptySubChunk) {
+			if(!isset($this->subChunks[$y]) || $this->subChunks[$y] instanceof EmptySubChunk){
 				$result .= (new SubChunk())->networkSerialize();
 			} else {
 				$result .= $this->subChunks[$y]->networkSerialize();

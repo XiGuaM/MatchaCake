@@ -82,13 +82,13 @@ class AddEntityPacket extends DataPacket{
 			$this->putFloat($this->speedY);
 			$this->putFloat($this->speedZ);
 			if($protocol > 70){
-    			$this->putFloat($this->yaw * 0.71111);
-    			$this->putFloat($this->pitch * 0.71111);
-    			$this->putInt(0); //modifiers
-    		}else{
-    		    $this->putFloat($this->yaw);
-    			$this->putFloat($this->pitch);
-    		}
+				$this->putFloat($this->yaw * 0.71111);
+				$this->putFloat($this->pitch * 0.71111);
+				$this->putInt(0); //modifiers
+			}else{
+				$this->putFloat($this->yaw);
+				$this->putFloat($this->pitch);
+			}
 			$meta = Binary::writeMetadata(ProtocolManager::convertMetadataTo($this->metadata, $protocol));
 			$this->put($meta);
 			$this->putShort(count($this->links));

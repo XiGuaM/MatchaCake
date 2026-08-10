@@ -252,7 +252,7 @@ class Effect{
 				break;
 			case Effect::HEALING:
 				$level = $this->amplifier + 1;
-				if(($entity->getHealth() + 4 * $level) <= $entity->getMaxHealth()) {
+				if(($entity->getHealth() + 4 * $level) <= $entity->getMaxHealth()){
 					$ev = new EntityRegainHealthEvent($entity, 4 * $level, EntityRegainHealthEvent::CAUSE_MAGIC);
 					$entity->heal($ev->getAmount(), $ev);
 				} else {
@@ -262,7 +262,7 @@ class Effect{
 				break;
 			case Effect::HARMING:
 				$level = $this->amplifier + 1;
-				if(($entity->getHealth() - 6 * $level) >= 0) {
+				if(($entity->getHealth() - 6 * $level) >= 0){
 					$ev = new EntityDamageEvent($entity, EntityDamageEvent::CAUSE_MAGIC, 6 * $level);
 					$entity->attack($ev->getFinalDamage(), $ev);
 				} else {
@@ -272,7 +272,7 @@ class Effect{
 				break;
 			case Effect::SATURATION:
 				if($entity instanceof Player){
-					if($entity->getServer()->foodEnabled) {
+					if($entity->getServer()->foodEnabled){
 						$entity->setFood($entity->getFood() + 1);
 					}
 				}

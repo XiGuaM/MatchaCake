@@ -369,7 +369,7 @@ abstract class Liquid extends Transparent{
 		return $cost;
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 100;
 	}
 

@@ -43,7 +43,7 @@ class RedMushroomBlock extends Solid{
 		return "Red Mushroom Block";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.2;
 	}
 

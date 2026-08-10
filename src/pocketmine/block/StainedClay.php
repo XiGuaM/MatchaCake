@@ -48,7 +48,7 @@ class StainedClay extends Solid{
 		$this->meta = $meta;
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 1.25;
 	}
 

@@ -36,7 +36,7 @@ class SoulSand extends Solid{
 		return "Soul Sand";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.5;
 	}
 
@@ -44,7 +44,7 @@ class SoulSand extends Solid{
 		return Tool::TYPE_SHOVEL;
 	}
 
-	protected function recalculateBoundingBox() {
+	protected function recalculateBoundingBox(){
 
 		return new AxisAlignedBB(
 			$this->x,

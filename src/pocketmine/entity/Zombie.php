@@ -83,7 +83,7 @@ class Zombie extends Monster{
 	 * 返回一个一位小数
 	*/
 	private function toFloat($num){
-		while(((abs($num) > 1) or (abs($num) < 0.1)) and (abs($num) > 0)) {
+		while(((abs($num) > 1) or (abs($num) < 0.1)) and (abs($num) > 0)){
 			if(abs($num) > 1) $num /= 10;
 			if(abs($num) < 0.1) $num *= 10;
 		}
@@ -119,7 +119,7 @@ class Zombie extends Monster{
 			return false;
 		}
 
-		if($this->isAlive()) {
+		if($this->isAlive()){
 			$time = $this->getLevel() !== null ? $this->getLevel()->getTime() % Level::TIME_FULL : Level::TIME_NIGHT;
 			if(
 				!$this->isOnFire()
@@ -147,9 +147,9 @@ class Zombie extends Monster{
 			if(0 < $timeOfDay and $timeOfDay < 13000) $this->setOnFire(2); //僵尸起火
 
 			$p = $this->getNearestPlayer();//找到最近的可以被仇恨的玩家
-			if(!$p) {
+			if(!$p){
 				$this->hated = false;
-				if(++$this->moveTicker >= 100) {
+				if(++$this->moveTicker >= 100){
 					$this->moveDirection = $this->generateRandomDirection();
 					$this->moveTicker = 0;
 				}
@@ -157,15 +157,15 @@ class Zombie extends Monster{
 				$this->hated = $p;
 				if($p->distance($this) <= $this->fire_r) $p->setOnFire(2); //点燃玩家
 				if(!$this->tempTicking){
-					if(++$this->hateTicker >= 10 or $this->moveDirection == null) { //每0.5秒获取僵尸前进的新方向
+					if(++$this->hateTicker >= 10 or $this->moveDirection == null){ //每0.5秒获取僵尸前进的新方向
 						$this->moveDirection = $this->generateDirection($p);
 						$this->hateTicker = 0;
 					}
 				}
 			}
 
-			if($this->tempTicking) { //帮助僵尸寻找新的方向走出困境
-				if(++$this->tempTicker >= 20) {
+			if($this->tempTicking){ //帮助僵尸寻找新的方向走出困境
+				if(++$this->tempTicker >= 20){
 					$this->tempTicking = false;
 					$this->tempTicker = 0;
 				}

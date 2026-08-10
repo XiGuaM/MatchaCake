@@ -65,14 +65,14 @@ class FishingHook extends Projectile {
 	/**
 	 * FishingHook constructor.
 	 */
-	public function __construct(Level $level, CompoundTag $nbt, Entity $shootingEntity = null) {
+	public function __construct(Level $level, CompoundTag $nbt, Entity $shootingEntity = null){
 		parent::__construct($level, $nbt, $shootingEntity);
 	}
 
 	protected function initEntity(){
 		parent::initEntity();
 
-		if ($this->age > 0) {
+		if($this->age > 0){
 			$this->close();
 			return;
 		}
@@ -87,11 +87,11 @@ class FishingHook extends Projectile {
 	}
 
 	public function checkLure(){
-		if ($this->rod !== null) {
+		if($this->rod !== null){
 			$lure = $this->rod->getEnchantment(Enchantment::TYPE_FISHING_LURE);
-			if ($lure !== null) {
+			if($lure !== null){
 				$this->waitChance = 120 - (25 * $lure->getLevel());
-				if ($this->waitChance < 20) $this->waitChance = 20;
+				if($this->waitChance < 20) $this->waitChance = 20;
 			}
 		}
 	}
@@ -106,9 +106,9 @@ class FishingHook extends Projectile {
 
 		$this->timings->startTiming();
 
-		if ($this->target !== 0) {
+		if($this->target !== 0){
 			$entity = $this->level->getEntity($this->target);
-			if ($entity === null || !$entity->isAlive()) {
+			if($entity === null || !$entity->isAlive()){
 				$this->caughtEntity = null;
 				$this->setTarget(0);
 			} else {
@@ -122,24 +122,24 @@ class FishingHook extends Projectile {
 
 		$inWater = $this->isInsideOfWater();
 
-		if ($inWater) {
+		if($inWater){
 			$this->motionX = 0;
 			$this->motionY -= $this->gravity * -0.04;
 			$this->motionZ = 0;
 			$hasUpdate = true;
 
-			if ($this->waitTimer == 240) {
+			if($this->waitTimer == 240){
 				$this->waitTimer = $this->waitChance << 1;
-			} elseif ($this->waitTimer == 360) {
+			} elseif($this->waitTimer == 360){
 				$this->waitTimer = $this->waitChance * 3;
 			}
 
-			if (!$this->attracted) {
-				if ($this->waitTimer > 0) {
+			if(!$this->attracted){
+				if($this->waitTimer > 0){
 					--$this->waitTimer;
 				}
-				if ($this->waitTimer == 0) {
-					if (mt_rand(0, 99) < 90) {
+				if($this->waitTimer == 0){
+					if(mt_rand(0, 99) < 90){
 						$this->attractTimer = mt_rand(20, 59);
 						$this->spawnFish();
 						$this->caught = false;
@@ -148,23 +148,23 @@ class FishingHook extends Projectile {
 						$this->waitTimer = $this->waitChance;
 					}
 				}
-			} elseif (!$this->caught) {
-				if ($this->attractFish()) {
+			} elseif(!$this->caught){
+				if($this->attractFish()){
 					$this->caughtTimer = mt_rand(30, 49);
 					$this->fishBites();
 					$this->caught = true;
 				}
 			} else {
-				if ($this->caughtTimer > 0) {
+				if($this->caughtTimer > 0){
 					--$this->caughtTimer;
 				}
-				if ($this->caughtTimer == 0) {
+				if($this->caughtTimer == 0){
 					$this->attracted = false;
 					$this->caught = false;
 					$this->waitTimer = $this->waitChance * 3;
 				}
 			}
-		} elseif ($this->isCollided && $this->keepMovement) {
+		} elseif($this->isCollided && $this->keepMovement){
 			$this->motionX = 0;
 			$this->motionY = 0;
 			$this->motionZ = 0;
@@ -175,14 +175,14 @@ class FishingHook extends Projectile {
 		return $hasUpdate;
 	}
 
-	protected function updateMotion() {
-		if ($this->isInsideOfWater()) {
+	protected function updateMotion(){
+		if($this->isInsideOfWater()){
 			$waterHeight = $this->getWaterHeight();
-			if ($this->y < $waterHeight - 2) {
+			if($this->y < $waterHeight - 2){
 				$this->motionX = 0;
 				$this->motionY += $this->gravity;
 				$this->motionZ = 0;
-			} elseif ($this->y >= $waterHeight - 2) {
+			} elseif($this->y >= $waterHeight - 2){
 				$this->motionX = 0;
 				$this->motionY = 0;
 				$this->motionZ = 0;
@@ -193,9 +193,9 @@ class FishingHook extends Projectile {
 	public function getWaterHeight() : int{
 		$x = (int) floor($this->x);
 		$z = (int) floor($this->z);
-		for ($y = (int) floor($this->y); $y < 256; $y++) {
+		for($y = (int) floor($this->y); $y < 256; $y++){
 			$block = $this->level->getBlockAt($x, $y, $z);
-			if ($block->getId() === 0) {
+			if($block->getId() === 0){
 				return $y;
 			}
 		}
@@ -218,7 +218,7 @@ class FishingHook extends Projectile {
 			$this->fish->z + ($this->z - $this->fish->z) * $multiply
 		);
 
-		if (mt_rand(0, 99) < 85) {
+		if(mt_rand(0, 99) < 85){
 			$this->level->addParticle(new WaterParticle($this->fish));
 		}
 
@@ -242,7 +242,7 @@ class FishingHook extends Projectile {
 		$pk->event = EntityEventPacket::FISH_HOOK_TEASE;
 		$this->server->broadcastPacket($this->shootingEntity->hasSpawned, $pk);
 
-		for ($i = 0; $i < 5; $i++) {
+		for($i = 0; $i < 5; $i++){
 			$this->level->addParticle(new BubbleParticle(
 				new Vector3(
 					$this->x + (mt_rand(0, 100) / 100) * 0.5 - 0.25,
@@ -255,12 +255,12 @@ class FishingHook extends Projectile {
 
 	public function reelLine(){
 		$player = $this->shootingEntity;
-		if (!($player instanceof Player)) {
+		if(!($player instanceof Player)){
 			$this->close();
 			return;
 		}
 
-		if ($this->caught) {
+		if($this->caught){
 			$item = $this->getFishingResult();
 			$experience = mt_rand(1, 3);
 			$pos = new Vector3($this->x, $this->getWaterHeight(), $this->z);
@@ -269,20 +269,20 @@ class FishingHook extends Projectile {
 
 /*            $event = new ProjectileHitEvent($this, null, null, null);
 			$this->server->getPluginManager()->callEvent($event);
-			if ($event->isCancelled()) {
+			if($event->isCancelled()){
 				$this->close();
 				return;
 			}*/
 
 			$itemEntity = $this->level->dropItem($pos, $item, $motion);
-			if ($itemEntity !== null) {
+			if($itemEntity !== null){
 				$itemEntity->setPickupDelay(1);
 				$itemEntity->setOwner($player->getName());
 				$itemEntity->spawnToAll();
 			}
 
 			$this->level->spawnXPOrb($player, $experience);
-		} elseif ($this->caughtEntity !== null) {
+		} elseif($this->caughtEntity !== null){
 			$motion = $player->subtract($this)->multiply(0.1);
 			$motion->y += sqrt($player->distance($this)) * 0.08;
 			$this->caughtEntity->setMotion($motion);
@@ -293,19 +293,19 @@ class FishingHook extends Projectile {
 
 	private function getFishingResult() : Item {
 		$rand = mt_rand(1, 100);
-		if ($rand <= 85) { # 鱼
+		if($rand <= 85){ # 鱼
 			$fishTypes = [Item::RAW_FISH, Item::RAW_SALMON, Item::CLOWN_FISH, Item::PUFFER_FISH];
 			return Item::get($fishTypes[array_rand($fishTypes)], 0, 1);
-		} elseif ($rand <= 95) { # 宝藏
+		} elseif($rand <= 95){ # 宝藏
 			$treasures = [Item::BOW, Item::ENCHANTED_BOOK, Item::NAMETAG, Item::SADDLE];
 			$item = Item::get($treasures[array_rand($treasures)]);
-			if ($item->getId() === Item::BOW) {
+			if($item->getId() === Item::BOW){
 				$item->addEnchantment(Enchantment::getEnchantment(Enchantment::TYPE_BOW_POWER)->setLevel(mt_rand(1, 3)));
 			}
-			if ($item->getId() === Item::ENCHANTED_BOOK) { # 随机附魔书
+			if($item->getId() === Item::ENCHANTED_BOOK){ # 随机附魔书
 				$item = Item::get(Item::BOOK);
 				$ench = Enchantment::getEnchantment(mt_rand(0, 24));
-				if ($ench !== null) {
+				if($ench !== null){
 					$item->addEnchantment($ench->setLevel(mt_rand(1, mt_rand(1,5))));
 				}
 			}
@@ -328,7 +328,7 @@ class FishingHook extends Projectile {
 	}
 
 	protected function onCollideWithEntity(Entity $entityHit){
-		if ($entityHit === $this->shootingEntity) {
+		if($entityHit === $this->shootingEntity){
 			return;
 		}
 

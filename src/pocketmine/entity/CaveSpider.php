@@ -40,7 +40,7 @@ class CaveSpider extends Monster{
 		return "Cave Spider";
 	}
 
-	protected function initEntity() {
+	protected function initEntity(){
 		$this->setMaxHealth(16);
 		$this->setHealth(16);
 		parent::initEntity();

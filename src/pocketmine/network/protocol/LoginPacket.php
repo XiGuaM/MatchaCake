@@ -48,94 +48,97 @@ class LoginPacket extends DataPacket{
 	public $os;
 
 	public function decode($protocol){
-	    if($protocol <= 70){
-	        $this->username = $this->getString();
-    		$this->protocol = $this->getInt();
-    		$this->getInt();
-    		/*if($this->protocol1 < Info::CURRENT_PROTOCOL){ //New fields!
-    			$this->setBuffer(null, 0); //Skip batch packet handling
-    			return;
-    		}*/
-    		$this->clientId = $this->getLong();
-    		$this->clientUUID = $this->getUUID();
-    		$this->serverAddress = $this->getString();
-    		$this->clientSecret = $this->getString();
-    
-    		$this->skinName = $this->getString();
-    		$this->skin = $this->getString();
-	    }else{
-    		$this->protocol = $this->getInt();
-    		if(!Server::getInstance()->getProtocolManager()->isAcceptedProtocol($protocol)){
-    			$this->buffer = null;
-    			return;
-    		}
+		if($protocol <= 70){
+			$this->protocol = $protocol;
+			$this->username = $this->getString();
+			$this->protocol = $this->getInt();
+			$this->getInt(); // protocol2
+			$this->clientId = $this->getLong();
+			$this->clientUUID = $this->getUUID()->toString();
+			$this->serverAddress = $this->getString();
+			$this->getString(); // clientSecret
+			if($this->protocol <= 34){
+				$this->skinId = $this->getByte() > 0 ? "Standard_CustomSlim" : "Standard_Custom";
+			}elseif($this->protocol <= 39){
+				$this->skinId = $this->getShort(); // genisys0.13的情报有误
+			}else{
+				$this->skinId = $this->getString();
+			}
+			$this->skin = $this->getString();
+		}else{
+			$this->protocol = $this->getInt();
+			if(!Server::getInstance()->getProtocolManager()->isAcceptedProtocol($protocol)){
+				$this->buffer = null;
+				return;
+			}
 
-    		if ($this->protocol > 84) {
-    			$this->gameEdition = $this->getByte();
-    			$str = zlib_decode($this->getString(), 1024 * 1024 * 64);
-    			$this->setBuffer($str, 0);
-    		} else {
-    			$str = zlib_decode($this->get($this->getInt()), 1024 * 1024 * 64);
-    			$this->setBuffer($str, 0);
-    		}
+			if($this->protocol > 84){
+				$this->gameEdition = $this->getByte();
+				$str = $this->getString();
+				if($this->protocol <= 107) $str = zlib_decode($str, 1024 * 1024 * 64);
+				$this->setBuffer($str, 0);
+			} else {
+				$str = zlib_decode($this->get($this->getInt()), 1024 * 1024 * 64);
+				$this->setBuffer($str, 0);
+			}
 
-    		$time = time();
+			$time = time();
 
-    		$chainData = json_decode($this->get($this->getLInt()))->{"chain"};
-    		// Start with the trusted one
-    		$chainKey = self::MOJANG_PUBKEY;
-    		while(!empty($chainData)){
-    			foreach($chainData as $index => $chain){
-    				list($verified, $webtoken) = $this->decodeToken($chain, $chainKey);
-    				if(isset($webtoken["extraData"])){
-    					if(isset($webtoken["extraData"]["displayName"])){
-    						$this->username = $webtoken["extraData"]["displayName"];
-    					}
-    					if(isset($webtoken["extraData"]["identity"])){
-    						$this->clientUUID = $webtoken["extraData"]["identity"];
-    					}
-    				}
-    				if($verified){
-    					$verified = isset($webtoken["nbf"]) && $webtoken["nbf"] <= $time && isset($webtoken["exp"]) && $webtoken["exp"] > $time;
-    				}
-    				if($verified and isset($webtoken["identityPublicKey"])){
-    					// Looped key chain. #blamemojang
-    					if($webtoken["identityPublicKey"] != self::MOJANG_PUBKEY) $chainKey = $webtoken["identityPublicKey"];
-    					break;
-    				}elseif($chainKey === null){
-    					// We have already gave up
-    					break;
-    				}
-    			}
-    			if(!$verified && $chainKey !== null){
-    				$chainKey = null;
-    			}else{
-    				unset($chainData[$index]);
-    			}
-    		}
+			$chainData = json_decode($this->get($this->getLInt()))->{"chain"};
+			// Start with the trusted one
+			$chainKey = self::MOJANG_PUBKEY;
+			while(!empty($chainData)){
+				foreach($chainData as $index => $chain){
+					list($verified, $webtoken) = $this->decodeToken($chain, $chainKey);
+					if(isset($webtoken["extraData"])){
+						if(isset($webtoken["extraData"]["displayName"])){
+							$this->username = $webtoken["extraData"]["displayName"];
+						}
+						if(isset($webtoken["extraData"]["identity"])){
+							$this->clientUUID = $webtoken["extraData"]["identity"];
+						}
+					}
+					if($verified){
+						$verified = isset($webtoken["nbf"]) && $webtoken["nbf"] <= $time && isset($webtoken["exp"]) && $webtoken["exp"] > $time;
+					}
+					if($verified and isset($webtoken["identityPublicKey"])){
+						// Looped key chain. #blamemojang
+						if($webtoken["identityPublicKey"] != self::MOJANG_PUBKEY) $chainKey = $webtoken["identityPublicKey"];
+						break;
+					}elseif($chainKey === null){
+						// We have already gave up
+						break;
+					}
+				}
+				if(!$verified && $chainKey !== null){
+					$chainKey = null;
+				}else{
+					unset($chainData[$index]);
+				}
+			}
 
-    		list($verified, $this->clientData) = $this->decodeToken($this->get($this->getLInt()), $chainKey);
+			list($verified, $this->clientData) = $this->decodeToken($this->get($this->getLInt()), $chainKey);
 
-    		$this->clientId = $this->clientData["ClientRandomId"] ?? null;
-    		$this->serverAddress = $this->clientData["ServerAddress"] ?? null;
-    		$this->skinId = $this->clientData["SkinId"] ?? null;
+			$this->clientId = $this->clientData["ClientRandomId"] ?? null;
+			$this->serverAddress = $this->clientData["ServerAddress"] ?? null;
+			$this->skinId = $this->clientData["SkinId"] ?? null;
 
-    		if(isset($this->clientData["SkinData"])){
-    			$this->skin = base64_decode($this->clientData["SkinData"], true);
-    		}
+			if(isset($this->clientData["SkinData"])){
+				$this->skin = base64_decode($this->clientData["SkinData"], true);
+			}
 
-    		if(isset($this->clientData["DeviceModel"])){
-    			$this->deviceModel = $this->clientData["DeviceModel"];
-    		}
+			if(isset($this->clientData["DeviceModel"])){
+				$this->deviceModel = $this->clientData["DeviceModel"];
+			}
 
-    		if(isset($this->clientData["DeviceOS"])){
-    			$this->os = $this->clientData["DeviceOS"];
-    		}
+			if(isset($this->clientData["DeviceOS"])){
+				$this->os = $this->clientData["DeviceOS"];
+			}
 
-    		if($verified){
-    			$this->identityPublicKey = $chainKey;
-    		}
-    	}
+			if($verified){
+				$this->identityPublicKey = $chainKey;
+			}
+		}
 	}
 
 	public function encode($protocol){
@@ -149,9 +152,9 @@ class LoginPacket extends DataPacket{
 		if($key !== null and extension_loaded("openssl")){
 			$sig = base64_decode(strtr($sigB64, '-_', '+/'), true);
 			$rawLen = 48; // ES384
-			for($i = $rawLen; $i > 0 and $sig[$rawLen - $i] == chr(0); $i--) {}
+			for($i = $rawLen; $i > 0 and $sig[$rawLen - $i] == chr(0); $i--){}
 			$j = $i + (ord($sig[$rawLen - $i]) >= 128 ? 1 : 0);
-			for($k = $rawLen; $k > 0 and $sig[2 * $rawLen - $k] == chr(0); $k--) {}
+			for($k = $rawLen; $k > 0 and $sig[2 * $rawLen - $k] == chr(0); $k--){}
 			$l = $k + (ord($sig[2 * $rawLen - $k]) >= 128 ? 1 : 0);
 			$len = 2 + $j + 2 + $l;
 			$derSig = chr(48);

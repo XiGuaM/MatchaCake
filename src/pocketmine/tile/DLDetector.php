@@ -83,7 +83,7 @@ class DLDetector extends Spawnable{
 	}
 
 	public function isActivated() : bool{
-		if($this->getType() == Block::DAYLIGHT_SENSOR) {
+		if($this->getType() == Block::DAYLIGHT_SENSOR){
 			if($this->getLightByTime() == 15) return true;
 			return false;
 		}else{

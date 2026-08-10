@@ -41,11 +41,11 @@ class Beacon extends Spawnable implements Nameable, InventoryHolder {
 
 	private $inventory;
 
-	public function __construct(Level $level, CompoundTag $nbt) {
-		if (!isset($nbt->primary)) {
+	public function __construct(Level $level, CompoundTag $nbt){
+		if(!isset($nbt->primary)){
 			$nbt->primary = new IntTag("primary", 0);
 		}
-		if (!isset($nbt->secondary)) {
+		if(!isset($nbt->secondary)){
 			$nbt->secondary = new IntTag("secondary", 0);
 		}
 		$this->inventory = new BeaconInventory($this);
@@ -53,11 +53,11 @@ class Beacon extends Spawnable implements Nameable, InventoryHolder {
 		$this->scheduleUpdate();
 	}
 
-	public function saveNBT() {
+	public function saveNBT(){
 		parent::saveNBT();
 	}
 
-	public function getSpawnCompound() {
+	public function getSpawnCompound(){
 		$c = new CompoundTag("", [
 			new StringTag("id", Tile::BEACON),
 			new ByteTag("isMovable", (bool) true),
@@ -67,7 +67,7 @@ class Beacon extends Spawnable implements Nameable, InventoryHolder {
 			new IntTag("y", (int) $this->y),
 			new IntTag("z", (int) $this->z)
 		]);
-		if ($this->hasName()) {
+		if($this->hasName()){
 			$c->CustomName = $this->namedtag->CustomName;
 		}
 		return $c;
@@ -77,12 +77,12 @@ class Beacon extends Spawnable implements Nameable, InventoryHolder {
 		return $this->hasName() ? $this->namedtag->CustomName->getValue() : "Beacon";
 	}
 
-	public function hasName() {
+	public function hasName(){
 		return isset($this->namedtag->CustomName);
 	}
 
-	public function setName($str) {
-		if ($str === "") {
+	public function setName($str){
+		if($str === ""){
 			unset($this->namedtag->CustomName);
 			return;
 		}
@@ -95,55 +95,55 @@ class Beacon extends Spawnable implements Nameable, InventoryHolder {
 		return true;
 	}
 
-	public function isPaymentItem(Item $item) {
+	public function isPaymentItem(Item $item){
 		return in_array($item->getId(), [Item::DIAMOND, Item::IRON_INGOT, Item::GOLD_INGOT, Item::EMERALD], true);
 	}
 
-	public function setPrimaryEffect(int $effectId) {
+	public function setPrimaryEffect(int $effectId){
 		$this->namedtag->primary->setValue($effectId);
 	}
 
-	public function setSecondaryEffect(int $effectId) {
+	public function setSecondaryEffect(int $effectId){
 		$this->namedtag->secondary->setValue($effectId);
 	}
 
-	public function getPrimaryEffect() {
+	public function getPrimaryEffect(){
 		return $this->namedtag->primary->getValue();
 	}
 
-	public function getSecondaryEffect() {
+	public function getSecondaryEffect(){
 		return $this->namedtag->secondary->getValue();
 	}
 
-	public function getBeaconData() {
+	public function getBeaconData(){
 		return $this->namedtag;
 	}
 
-	public function getEffects() {
+	public function getEffects(){
 		return [$this->namedtag->primary->getValue(), $this->namedtag->secondary->getValue()];
 	}
 
-	public function getLayers() {
+	public function getLayers(){
 		$layers = 0;
-		if ($this->checkShape($this->getSide(0), 1)) $layers++;
+		if($this->checkShape($this->getSide(0), 1)) $layers++;
 		else
 			return $layers;
-		if ($this->checkShape($this->getSide(0, 2), 2)) $layers++;
+		if($this->checkShape($this->getSide(0, 2), 2)) $layers++;
 		else
 			return $layers;
-		if ($this->checkShape($this->getSide(0, 3), 3)) $layers++;
+		if($this->checkShape($this->getSide(0, 3), 3)) $layers++;
 		else
 			return $layers;
-		if ($this->checkShape($this->getSide(0, 4), 4)) $layers++;
+		if($this->checkShape($this->getSide(0, 4), 4)) $layers++;
 		return $layers;
 	}
 
-	public function isSecondaryAvailable() {
+	public function isSecondaryAvailable(){
 		return $this->isEffectAvailable(Effect::REGENERATION);//What a hack xD
 	}
 
-	public function isEffectAvailable(int $effectId) {
-		switch ($effectId) {
+	public function isEffectAvailable(int $effectId){
+		switch ($effectId){
 			case Effect::SPEED:
 			case Effect::HASTE:
 				return $this->getLayers() >= 1 && !$this->solidAbove();
@@ -164,51 +164,51 @@ class Beacon extends Spawnable implements Nameable, InventoryHolder {
 		}
 	}
 
-	public function solidAbove() {
-		if ($this->y === $this->getLevel()->getHighestBlockAt($this->x, $this->z)) return false;
-		for ($i = $this->y; $i < Level::Y_MAX; $i++) {
-			if (($block = $this->getLevel()->getBlock(new Vector3($this->x, $i, $this->z)))->isSolid() && !$block->getId() === Block::BEACON) return true;
+	public function solidAbove(){
+		if($this->y === $this->getLevel()->getHighestBlockAt($this->x, $this->z)) return false;
+		for($i = $this->y; $i < Level::Y_MAX; $i++){
+			if(($block = $this->getLevel()->getBlock(new Vector3($this->x, $i, $this->z)))->isSolid() && !$block->getId() === Block::BEACON) return true;
 		}
 	}
 
-	public function isActive() {
+	public function isActive(){
 		return !empty($this->getEffects()) && $this->checkShape($this->getSide(0), 1);
 	}
 
-	public function checkShape(Vector3 $pos, $layer = 1) {
-		for ($x = $pos->x - $layer; $x <= $pos->x + $layer; $x++)
-			for ($z = $pos->z - $layer; $z <= $pos->z + $layer; $z++)
-				if (!in_array($this->getLevel()->getBlockIdAt($x, $pos->y, $z), [Block::DIAMOND_BLOCK, Block::IRON_BLOCK, Block::EMERALD_BLOCK, Block::GOLD_BLOCK], true)) return false;
+	public function checkShape(Vector3 $pos, $layer = 1){
+		for($x = $pos->x - $layer; $x <= $pos->x + $layer; $x++)
+			for($z = $pos->z - $layer; $z <= $pos->z + $layer; $z++)
+				if(!in_array($this->getLevel()->getBlockIdAt($x, $pos->y, $z), [Block::DIAMOND_BLOCK, Block::IRON_BLOCK, Block::EMERALD_BLOCK, Block::GOLD_BLOCK], true)) return false;
 		return true;
 	}
 
-	public function applyEffects(Vector3 $pos) {
+	public function applyEffects(Vector3 $pos){
 		//TODO: Apply stronger effects on secondary.
 		$layers = $this->getLayers();
-		foreach ($this->getLevel()->getCollidingEntities(new AxisAlignedBB($pos->x - (10 + 10 * $layers), 0, $pos->z - (10 + 10 * $layers), $pos->x + (10 + 10 * $layers), Level::Y_MAX, $pos->z + (10 + 10 * $layers))) as $player)
-			foreach ($this->getEffects() as $effectId) {
-				if ($this->isEffectAvailable($effectId)) {
+		foreach($this->getLevel()->getCollidingEntities(new AxisAlignedBB($pos->x - (10 + 10 * $layers), 0, $pos->z - (10 + 10 * $layers), $pos->x + (10 + 10 * $layers), Level::Y_MAX, $pos->z + (10 + 10 * $layers))) as $player)
+			foreach($this->getEffects() as $effectId){
+				if($this->isEffectAvailable($effectId)){
 					$player->removeEffect($effectId);//Pretty hacky..
 					$effect = Effect::getEffect($effectId)->setDuration(20 * 9 + $layers * 2 * 20);
-					if ($this->getSecondaryEffect() !== 0 && $this->getSecondaryEffect() !== Effect::REGENERATION)
+					if($this->getSecondaryEffect() !== 0 && $this->getSecondaryEffect() !== Effect::REGENERATION)
 						$effect->setAmplifier(1);
 					$player->addEffect($effect);
 				}
 			}
 	}
 
-	public function getTierEffects() { }
+	public function getTierEffects(){ }
 
-	public function getEffectTier(int $tier) { }
+	public function getEffectTier(int $tier){ }
 
-	public function onUpdate() {
-		if (!empty($this->getEffects())) {
+	public function onUpdate(){
+		if(!empty($this->getEffects())){
 			$this->applyEffects($this);
 		}
 		$this->getLevel()->getServer()->getScheduler()->scheduleDelayedTask(new BeaconDelayedCheckTask($this, $this->getLevel()), 20 * 4);//4 seconds
 	}
 
-	public function getInventory() {
+	public function getInventory(){
 		return $this->inventory;
 	}
 }

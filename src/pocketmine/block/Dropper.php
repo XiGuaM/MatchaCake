@@ -44,7 +44,7 @@ class Dropper extends Solid implements ElectricalAppliance{
 		return true;
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 3.5;
 	}
 

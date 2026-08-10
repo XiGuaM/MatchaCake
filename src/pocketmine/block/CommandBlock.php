@@ -36,7 +36,7 @@ class CommandBlock extends Solid{
 		return "Command Block";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return -1;
 	}
 

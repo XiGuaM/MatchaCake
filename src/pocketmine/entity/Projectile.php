@@ -186,7 +186,7 @@ abstract class Projectile extends Entity {
 			if($movingObjectPosition !== null && $movingObjectPosition->entityHit !== null){
 				$this->onCollideWithEntity($movingObjectPosition->entityHit);
 				$hasUpdate = true;
-				if ($this->closed) {
+				if($this->closed){
 					return false;
 				}
 			}
@@ -219,8 +219,8 @@ abstract class Projectile extends Entity {
 		return $hasUpdate;
 	}
 
-	protected function updateMotion() {
-		if ($this->isInsideOfWater()) {
+	protected function updateMotion(){
+		if($this->isInsideOfWater()){
 			$this->motionY -= $this->gravity - ($this->gravity / 2);
 		} else {
 			$this->motionY -= $this->gravity;

@@ -40,7 +40,7 @@ class Shulker extends Monster implements Colorable{
 		return "Shulker";
 	}
 
-	public function __construct(Level $level, CompoundTag $nbt) {
+	public function __construct(Level $level, CompoundTag $nbt){
 		parent::__construct($level, $nbt);
 	}
 
@@ -51,7 +51,7 @@ class Shulker extends Monster implements Colorable{
 		parent::initEntity();
 	}
 
-	public function spawnTo(Player $player) {
+	public function spawnTo(Player $player){
 		$pk = new AddEntityPacket();
 		$pk->eid = self::NETWORK_ID;
 		$pk->x = $this->x;
@@ -71,8 +71,8 @@ class Shulker extends Monster implements Colorable{
 	public function attack($damage, EntityDamageEvent $source) : bool {
 		parent::attack($damage, $source);
 
-		if(!$source->isCancelled()) {
-			if(mt_rand(1, 10) == 1) {
+		if(!$source->isCancelled()){
+			if(mt_rand(1, 10) == 1){
 				$this->level->addSound(new EndermanTeleportSound($this));
 				$this->move(mt_rand(-10, 10), 0, mt_rand(-10, 10));
 			}

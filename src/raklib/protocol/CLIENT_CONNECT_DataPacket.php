@@ -50,14 +50,14 @@ class CLIENT_CONNECT_DataPacket extends Packet {
 	public $sendPing;
 	public $useSecurity = false;
 
-	public function encode() {
+	public function encode(){
 		parent::encode();
 		$this->putLong($this->clientID);
 		$this->putLong($this->sendPing);
 		$this->putByte($this->useSecurity ? 1 : 0);
 	}
 
-	public function decode() {
+	public function decode(){
 		parent::decode();
 		$this->clientID = $this->getLong();
 		$this->sendPing = $this->getLong();

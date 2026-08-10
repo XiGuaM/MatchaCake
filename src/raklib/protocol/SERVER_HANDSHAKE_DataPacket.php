@@ -84,11 +84,11 @@ class SERVER_HANDSHAKE_DataPacket extends Packet {
 	public $sendPing;
 	public $sendPong;
 
-	public function encode() {
+	public function encode(){
 		parent::encode();
 		$this->putAddress($this->address, $this->port, 4);
 		$this->putShort(0);
-		for ($i = 0; $i < 10; ++$i) {
+		for($i = 0; $i < 10; ++$i){
 			$this->putAddress($this->systemAddresses[$i][0], $this->systemAddresses[$i][1], $this->systemAddresses[$i][2]);
 		}
 
@@ -96,7 +96,7 @@ class SERVER_HANDSHAKE_DataPacket extends Packet {
 		$this->putLong($this->sendPong);
 	}
 
-	public function decode() {
+	public function decode(){
 		parent::decode();
 		// TODO, not needed yet
 	}

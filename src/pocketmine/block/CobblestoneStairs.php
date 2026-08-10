@@ -31,7 +31,7 @@ class CobblestoneStairs extends Stair{
 		$this->meta = $meta;
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 2;
 	}
 

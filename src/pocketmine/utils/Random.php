@@ -60,12 +60,14 @@ class Random{
 	 * @param int $seed Integer to be used as seed.
 	 */
 	public function setSeed($seed){
-		$this->seed = $seed;
-		$this->x = self::X ^ $seed;
-		$this->y = self::Y ^ ($seed << 17) | (($seed >> 15) & 0x7fffffff) & 0xffffffff;
-		$this->z = self::Z ^ ($seed << 31) | (($seed >> 1) & 0x7fffffff) & 0xffffffff;
-		$this->w = self::W ^ ($seed << 18) | (($seed >> 14) & 0x7fffffff) & 0xffffffff;
+		$this->seed = (int) $seed;
+		$s = (int) $seed;
+		$this->x = self::X ^ $s;
+		$this->y = self::Y ^ (($s << 17) | (($s >> 15) & 0x7fffffff)) & 0xffffffff;
+		$this->z = self::Z ^ (($s << 31) | (($s >> 1) & 0x7fffffff)) & 0xffffffff;
+		$this->w = self::W ^ (($s << 18) | (($s >> 14) & 0x7fffffff)) & 0xffffffff;
 	}
+
 	public function getSeed(){
 		return $this->seed;
 	}

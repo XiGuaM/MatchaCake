@@ -38,11 +38,11 @@ class IronGolem extends Animal{
 		parent::initEntity();
 	}
 
-	public function getName() {
+	public function getName(){
 		return "Iron Golem";
 	}
 
-	public function spawnTo(Player $player) {
+	public function spawnTo(Player $player){
 		$pk = new AddEntityPacket();
 		$pk->eid = $this->getId();
 		$pk->type = self::NETWORK_ID;

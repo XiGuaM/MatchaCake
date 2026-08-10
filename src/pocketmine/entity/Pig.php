@@ -41,16 +41,16 @@ class Pig extends Animal{
 		return "Pig";
 	}
 
-	protected function initEntity() {
+	protected function initEntity(){
 		$this->setMaxHealth(10);
 		$this->setHealth(10);
 		parent::initEntity();
 	}
 
-	public function attack($damage, EntityDamageEvent $source) {
+	public function attack($damage, EntityDamageEvent $source){
 		parent::attack($damage, $source);
 
-		if ($this->isOnFire()) $this->setOnFire(100);
+		if($this->isOnFire()) $this->setOnFire(100);
 	}
 
 	public function spawnTo(Player $player){
@@ -78,7 +78,7 @@ class Pig extends Animal{
 			if($damager instanceof Player){
 				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
 				$drops = [];
-				if ($this->isOnFire())
+				if($this->isOnFire())
 					array_push($drops, ItemItem::get(ItemItem::COOKED_PORKCHOP, 0, mt_rand(1, 3 + $lootingL)));
 				else
 					array_push($drops, ItemItem::get(ItemItem::RAW_PORKCHOP, 0, mt_rand(1,3 + $lootingL)));

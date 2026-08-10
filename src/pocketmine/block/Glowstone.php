@@ -37,7 +37,7 @@ class Glowstone extends Transparent implements SolidLight{
 		return "Glowstone";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.3;
 	}
 

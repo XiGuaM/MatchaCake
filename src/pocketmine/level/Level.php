@@ -398,9 +398,9 @@ class Level implements ChunkManager, Metadatable{
 
 		$this->setDimension(self::DIMENSION_NORMAL);
 
-		if ($this->server->netherEnabled and $this->server->netherName == $this->folderName)
+		if($this->server->netherEnabled and $this->server->netherName == $this->folderName)
 			$this->setDimension(self::DIMENSION_NETHER);
-		elseif ($this->server->enderEnabled and $this->server->enderName == $this->folderName)
+		elseif($this->server->enderEnabled and $this->server->enderName == $this->folderName)
 			$this->setDimension(self::DIMENSION_END);
 		if($this->server->weatherEnabled and $this->getDimension() == self::DIMENSION_NORMAL){
 			$this->weather->setCanCalculate(true);
@@ -789,7 +789,7 @@ class Level implements ChunkManager, Metadatable{
 
 		foreach($this->moveToSend as $index => $entry){
 			Level::getXZ($index, $chunkX, $chunkZ);
-			foreach($entry as $e) {
+			foreach($entry as $e){
 				$pk = new MoveEntityPacket();
 				$pk->eid = $e[0];
 				$pk->x = $e[1];
@@ -1298,9 +1298,9 @@ class Level implements ChunkManager, Metadatable{
 
 	public function getBlockAt(int $x, int $y, int $z, $cached = true) : Block {
 		$index = Level::blockHash($x, $y, $z);
-		if ($cached and isset($this->blockCache[$index])) {
+		if($cached and isset($this->blockCache[$index])){
 			return $this->blockCache[$index];
-		} elseif ($y >= 0 and $y < $this->provider->getWorldHeight() and isset($this->chunks[$chunkIndex = Level::chunkHash($x >> 4, $z >> 4)])) {
+		} elseif($y >= 0 and $y < $this->provider->getWorldHeight() and isset($this->chunks[$chunkIndex = Level::chunkHash($x >> 4, $z >> 4)])){
 			$fullState = $this->chunks[$chunkIndex]->getFullBlock($x & 0x0f, $y & Level::Y_MASK, $z & 0x0f);
 		} else {
 			$fullState = 0;
@@ -2900,7 +2900,7 @@ class Level implements ChunkManager, Metadatable{
 
 	public function addEntityMovement(int $chunkX, int $chunkZ, int $entityId, float $x, float $y, float $z, float $yaw, float $pitch, $headYaw = null)
 	{
-		if (!isset($this->moveToSend[$index = Level::chunkHash($chunkX, $chunkZ)])) {
+		if(!isset($this->moveToSend[$index = Level::chunkHash($chunkX, $chunkZ)])){
 			$this->moveToSend[$index] = [];
 		}
 		$this->moveToSend[$index][$entityId] = [$entityId, $x, $y, $z, $yaw, $headYaw === null ? $yaw : $headYaw, $pitch];

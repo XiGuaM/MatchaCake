@@ -35,6 +35,7 @@ class StartGamePacket extends DataPacket{
 	public $dimension;
 	public $generator = 1; //default infinite - 0 old, 1 infinite, 2 flat
 	public $gamemode;
+	public $worldgamemode;
 	public $difficulty;
 	public $spawnX;
 	public $spawnY;
@@ -55,12 +56,36 @@ class StartGamePacket extends DataPacket{
 
 	public function encode($protocol){
 		$this->reset($protocol);
-		if ($protocol > 84) {
+		if($protocol > 107){
+			$this->putEntityId($this->entityUniqueId); //EntityUniqueID
+			$this->putEntityId($this->entityRuntimeId); //EntityRuntimeID
+			$this->putVarInt($this->gamemode); //client gamemode, other field is world gamemode
+			$this->putVector3f($this->x, $this->y, $this->z);
+			$this->putLFloat($this->pitch);
+			$this->putLFloat($this->yaw);
+			$this->putVarInt($this->seed);
+			$this->putVarInt($this->dimension);
+			$this->putVarInt($this->generator);
+			$this->putVarInt($this->worldGamemode);
+			$this->putVarInt($this->difficulty);
+			$this->putBlockCoords($this->spawnX, $this->spawnY, $this->spawnZ);
+			$this->putBool($this->hasAchievementsDisabled);
+			$this->putVarInt($this->dayCycleStopTime);
+			$this->putBool($this->eduMode);
+			$this->putLFloat($this->rainLevel);
+			$this->putLFloat($this->lightningLevel);
+			$this->putBool($this->commandsEnabled);
+			$this->putBool($this->isTexturePacksRequired);
+			$this->putUnsignedVarInt(0); //TODO: gamerules
+			$this->putString($this->unknown);
+			$this->putString($this->worldName);
+			$this->putString("");//premiumWorldTemplateId
+		}elseif($protocol > 84){
 			$this->putEntityId($this->entityUniqueId); //EntityUniqueID
 			$this->putEntityId($this->entityRuntimeId); //EntityRuntimeID
 			$this->putVector3f($this->x, $this->y, $this->z);
-			$this->putLFloat(0); //TODO: find out what these are (yaw/pitch?)
-			$this->putLFloat(0);
+			$this->putLFloat($this->pitch);
+			$this->putLFloat($this->yaw);
 			$this->putVarInt($this->seed);
 			$this->putVarInt($this->dimension);
 			$this->putVarInt($this->generator);
@@ -90,9 +115,9 @@ class StartGamePacket extends DataPacket{
 			$this->putFloat($this->z);
 			$this->putByte(1);
 			if($protocol > 39){
-    			$this->putByte(1);
-    			$this->putByte(0);
-    			$this->putString($this->unknown);
+				$this->putByte(1);
+				$this->putByte(0);
+				$this->putString($this->unknown);
 			}
 		}
 	}

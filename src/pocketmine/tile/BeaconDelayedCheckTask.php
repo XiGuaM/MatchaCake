@@ -31,16 +31,16 @@ class BeaconDelayedCheckTask extends Task {
 	private $pos;
 	private $level;
 
-	public function __construct(Vector3 $pos, Level $level) {
+	public function __construct(Vector3 $pos, Level $level){
 		$this->pos = $pos;
 		$this->level = $level;
 	}
 
-	public function onRun($currentTick) {
+	public function onRun($currentTick){
 		$level = $this->level;
-		if (!Server::getInstance()->isLevelLoaded($level->getName())) return;
+		if(!Server::getInstance()->isLevelLoaded($level->getName())) return;
 		$tile = $level->getTile($this->pos);
-		if ($tile instanceof Beacon) {
+		if($tile instanceof Beacon){
 			$tile->scheduleUpdate();
 		}
 	}

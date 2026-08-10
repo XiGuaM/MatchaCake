@@ -32,6 +32,7 @@ class ContainerSetContentPacket extends DataPacket{
 	const SPECIAL_HOTBAR = 0x7a;
 
 	public $windowid;
+	public $targetEid;
 	public $slots = [];
 	public $hotbar = [];
 
@@ -43,7 +44,12 @@ class ContainerSetContentPacket extends DataPacket{
 
 	public function decode($protocol){
 		$this->protocol = $protocol;
-		$this->windowid = $this->getByte();
+		if($protocol > 107){
+			$this->windowid = $this->getUnsignedVarInt();
+			$this->targetEid = $this->getEntityId();
+		}else{
+			$this->windowid = $this->getByte();
+		}
 		if($protocol > 84){
 			$count = $this->getUnsignedVarInt();
 			for($s = 0; $s < $count and !$this->feof(); ++$s){
@@ -71,7 +77,12 @@ class ContainerSetContentPacket extends DataPacket{
 
 	public function encode($protocol){
 		$this->reset($protocol);
-		$this->putByte($this->windowid);
+		if($protocol > 107){
+			$this->putUnsignedVarInt($this->windowid);
+			$this->putEntityId($this->targetEid);
+		}else{
+			$this->putByte($this->windowid);
+		}
 		if($protocol > 84){
 			$this->putUnsignedVarInt(count($this->slots));
 			foreach($this->slots as $slot){

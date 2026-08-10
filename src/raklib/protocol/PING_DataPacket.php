@@ -48,12 +48,12 @@ class PING_DataPacket extends Packet {
 
 	public $pingID;
 
-	public function encode() {
+	public function encode(){
 		parent::encode();
 		$this->putLong($this->pingID);
 	}
 
-	public function decode() {
+	public function decode(){
 		parent::decode();
 		$this->pingID = $this->getLong();
 	}

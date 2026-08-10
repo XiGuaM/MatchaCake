@@ -60,7 +60,7 @@ class Obsidian extends Solid{
 		}
 	}
 
-	public function onBreak(Item $item) {
+	public function onBreak(Item $item){
 		parent::onBreak($item);
 
 		if($this->getLevel()->getServer()->netherEnabled){

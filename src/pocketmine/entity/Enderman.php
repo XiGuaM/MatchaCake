@@ -74,9 +74,9 @@ class Enderman extends Monster{
 	{
 		$cause = $this->lastDamageCause;
 		$drops = [];
-		if ($cause instanceof EntityDamageByEntityEvent){
+		if($cause instanceof EntityDamageByEntityEvent){
 			$damager = $cause->getDamager();
-			if ($damager instanceof Player){
+			if($damager instanceof Player){
 				$lootingL = $damager->getItemInHand()->getEnchantment(Enchantment::TYPE_WEAPON_LOOTING);
 				$drops = [ItemItem::get(ItemItem::ENDER_PEARL, 0, mt_rand(0, 2 + $lootingL))];
 

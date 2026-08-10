@@ -22,8 +22,8 @@
 namespace pocketmine\network;
 
 use pocketmine\network\protocol\BatchPacket;
+use pocketmine\network\protocol\LoginPacket;
 use pocketmine\network\protocol\Info;
-use pocketmine\network\protocol\Info82;
 use pocketmine\Player;
 use pocketmine\Server;
 use pocketmine\utils\BinaryStream;
@@ -47,24 +47,24 @@ class Network {
 
 	private $name;
 
-	public function __construct(Server $server) {
+	public function __construct(Server $server){
 		$this->server = $server;
 	}
 
-	public function addStatistics($upload, $download) {
+	public function addStatistics($upload, $download){
 		$this->upload += $upload;
 		$this->download += $download;
 	}
 
-	public function getUpload() {
+	public function getUpload(){
 		return $this->upload;
 	}
 
-	public function getDownload() {
+	public function getDownload(){
 		return $this->download;
 	}
 
-	public function resetStatistics() {
+	public function resetStatistics(){
 		$this->upload = 0;
 		$this->download = 0;
 	}
@@ -72,18 +72,18 @@ class Network {
 	/**
 	 * @return SourceInterface[]
 	 */
-	public function getInterfaces() {
+	public function getInterfaces(){
 		return $this->interfaces;
 	}
 
-	public function processInterfaces() {
-		foreach ($this->interfaces as $interface) {
+	public function processInterfaces(){
+		foreach($this->interfaces as $interface){
 			try {
 				$interface->process();
-			} catch (\Throwable $e) {
+			} catch(\Throwable $e){
 				$logger = $this->server->getLogger();
-				if (\pocketmine\DEBUG > 1) {
-					if ($logger instanceof MainLogger) {
+				if(\pocketmine\DEBUG > 1){
+					if($logger instanceof MainLogger){
 						$logger->logException($e);
 					}
 				}
@@ -95,16 +95,16 @@ class Network {
 		}
 	}
 
-	public function registerInterface(SourceInterface $interface) {
+	public function registerInterface(SourceInterface $interface){
 		$this->interfaces[$hash = spl_object_hash($interface)] = $interface;
-		if ($interface instanceof AdvancedSourceInterface) {
+		if($interface instanceof AdvancedSourceInterface){
 			$this->advancedInterfaces[$hash] = $interface;
 			$interface->setNetwork($this);
 		}
 		$interface->setName($this->name);
 	}
 
-	public function unregisterInterface(SourceInterface $interface) {
+	public function unregisterInterface(SourceInterface $interface){
 		unset($this->interfaces[$hash = spl_object_hash($interface)],
 			$this->advancedInterfaces[$hash]);
 	}
@@ -114,24 +114,24 @@ class Network {
 	 *
 	 * @param string $name
 	 */
-	public function setName($name) {
+	public function setName($name){
 		$this->name = (string) $name;
-		foreach ($this->interfaces as $interface) {
+		foreach($this->interfaces as $interface){
 			$interface->setName($this->name);
 		}
 	}
 
-	public function getName() {
+	public function getName(){
 		return $this->name;
 	}
 
-	public function updateName() {
-		foreach ($this->interfaces as $interface) {
+	public function updateName(){
+		foreach($this->interfaces as $interface){
 			$interface->setName($this->name);
 		}
 	}
 
-	public function getServer() {
+	public function getServer(){
 		return $this->server;
 	}
 
@@ -140,10 +140,10 @@ class Network {
 			$p82flag = false;
 			if(strlen($packet->payload) === 0){
 				//prevent zlib_decode errors for incorrectly-decoded packets
-				$packet->offset = in_array(ord($packet->buffer[0]), [0xfe, 0x8e]) ? 2 : 1;
+				$packet->offset = in_array(ord($packet->buffer[0]), [0xfe, 0x8e], true) ? 2 : 1;
 				$packet->payload = $packet->get($packet->getInt());
 				$p82flag = true;
-				if (strlen($packet->payload) === 0) {
+				if(strlen($packet->payload) === 0){
 					throw new \InvalidArgumentException("BatchPacket payload is empty or packet decode error");
 				}
 			}
@@ -158,17 +158,17 @@ class Network {
 			$stream = new BinaryStream($str);
 
 			while($stream->offset < $len){
-			    if ($packet->getProtocol() <= 70) {
+				if($packet->getProtocol() <= 70){
 					$buf = $stream->get($stream->getInt());
 					$protocol = $p->getProtocol() ?? $packet->getProtocol();
-				} elseif ($p82flag || $p->getProtocol() <= 84) {
+				} elseif($p82flag || ($p->getProtocol() !== null && $p->getProtocol() <= 84)){
 					$buf = $stream->get($stream->getInt());
 					$protocol = $p->getProtocol() ?? 84;
 				} else {
 					$buf = $stream->getString();
 					$protocol = $p->getProtocol() ?? Info::CURRENT_PROTOCOL;
 				}
-                if(($pk = $this->getPacket(ord($buf[0]), $protocol)) !== null){
+				if(($pk = $this->getPacket(ord($buf[0]), $protocol)) !== null){
 					if($pk::NETWORK_ID === Info::BATCH_PACKET){
 						throw new \InvalidStateException("Invalid BatchPacket inside BatchPacket");
 					}
@@ -177,7 +177,7 @@ class Network {
 
 					$pk->setProtocol($protocol);
 					$pk->decode($protocol);
-					assert($pk->feof(), "Still " . strlen(substr($pk->buffer, $pk->offset)) . " bytes unread in " . get_class($pk));
+					if(!$pk instanceof LoginPacket) assert($pk->feof(), "Still " . strlen(substr($pk->buffer, $pk->offset)) . " bytes unread in " . get_class($pk));
 					$p->handleDataPacket($pk);
 				}
 			}
@@ -195,27 +195,27 @@ class Network {
 	/**
 	 * @return DataPacket
 	 */
-	public function getPacket($id, $protocol) {
+	public function getPacket($id, $protocol){
 		$protocolManager = $this->server->getProtocolManager();
 		$packetPool = $protocolManager->getPacketPool();
-        $currentProtocol = $protocolManager->getCurrentProtocol($protocol);
-        $className = $packetPool[$currentProtocol][$id] ?? null;
-        if ($className === null) {
-            return null;
-        }
-        $class = new $className;
+		$currentProtocol = $protocolManager->getCurrentProtocol($protocol);
+		$className = $packetPool[$currentProtocol][$id] ?? null;
+		if($className === null){
+			return null;
+		}
+		$class = new $className();
 		//var_dump("接收" . $id . "," . $protocol . "," . get_class($class));
-		if ($class !== null) {
+		if($class !== null){
 			return $class;
 		}
 		return null;
 	}
 
-	public function getPacketId($class, $protocol) {
+	public function getPacketId($class, $protocol){
 		$protocolManager = $this->server->getProtocolManager();
 		$id = array_search($class, $protocolManager->getPacketPool()[$protocolManager->getCurrentProtocol((int) $protocol)], true);
 		//var_dump("发送" . $id . "," . $protocol . "," . $class);
-		if ($id === false) return null;
+		if($id === false) return 0xff;
 		return $id;
 	}
 
@@ -224,8 +224,8 @@ class Network {
 	 * @param int    $port
 	 * @param string $payload
 	 */
-	public function sendPacket($address, $port, $payload) {
-		foreach ($this->advancedInterfaces as $interface) {
+	public function sendPacket($address, $port, $payload){
+		foreach($this->advancedInterfaces as $interface){
 			$interface->sendRawPacket($address, $port, $payload);
 		}
 	}
@@ -236,8 +236,8 @@ class Network {
 	 * @param string $address
 	 * @param int    $timeout
 	 */
-	public function blockAddress($address, $timeout = 300) {
-		foreach ($this->advancedInterfaces as $interface) {
+	public function blockAddress($address, $timeout = 300){
+		foreach($this->advancedInterfaces as $interface){
 			$interface->blockAddress($address, $timeout);
 		}
 	}
@@ -247,8 +247,8 @@ class Network {
 	 *
 	 * @param string $address
 	 */
-	public function unblockAddress($address) {
-		foreach ($this->advancedInterfaces as $interface) {
+	public function unblockAddress($address){
+		foreach($this->advancedInterfaces as $interface){
 			$interface->unblockAddress($address);
 		}
 	}

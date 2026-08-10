@@ -256,7 +256,7 @@ class Cauldron extends Solid{
 				if($ev->isCancelled()){
 					return false;
 				}
-				if($this->meta < 2) {
+				if($this->meta < 2){
 					break;
 				}
 				if($tile->hasPotion()){

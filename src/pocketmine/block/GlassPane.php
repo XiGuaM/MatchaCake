@@ -36,7 +36,7 @@ class GlassPane extends Thin{
 		return "Glass Pane";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.3;
 	}
 

@@ -53,7 +53,7 @@ class UpdateBlockPacket extends DataPacket{
 			$this->putUnsignedVarInt($this->blockId);
 			$this->putUnsignedVarInt(($this->flags << 4) | $this->blockData);
 		}else{
-		    if($protocol <= 70) $this->putInt(1);
+			if($protocol <= 70) $this->putInt(1);
 			$this->putInt($this->x);
 			$this->putInt($this->z);
 			$this->putByte($this->y);

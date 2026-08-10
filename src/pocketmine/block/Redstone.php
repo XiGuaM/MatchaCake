@@ -32,7 +32,7 @@ class Redstone extends RedstoneSource{
 
 	}
 
-	public function getBoundingBox() {
+	public function getBoundingBox(){
 		return Block::getBoundingBox();
 	}
 
@@ -48,7 +48,7 @@ class Redstone extends RedstoneSource{
 		return true;
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 5;
 	}
 

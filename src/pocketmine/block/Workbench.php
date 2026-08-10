@@ -38,7 +38,7 @@ class Workbench extends Solid{
 		return true;
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 2.5;
 	}
 

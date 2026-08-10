@@ -55,13 +55,13 @@ class Piston extends Solid{
 		return "Piston";
 	}
 
-	public function getFace() {
+	public function getFace(){
 		return $this->meta & 0x07; // first 3 bits is face
 	}
 
-	public function getExtendSide() {
+	public function getExtendSide(){
 		$face = $this->getFace();
-		switch ($face) {
+		switch ($face){
 			case 0:
 				return self::SIDE_DOWN;
 			case 1:
@@ -80,7 +80,7 @@ class Piston extends Solid{
 
 	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
 		$this->meta = $face;
-		/*switch ($this->meta) {
+		/*switch ($this->meta){
 			case 2:
 				$this->meta = 3;
 				break;
@@ -94,23 +94,23 @@ class Piston extends Solid{
 				$this->meta = 4;
 				break;
 		}*/
-		if ($player->pitch > 45) {
+		if($player->pitch > 45){
 			$this->meta = 1;
-		} elseif ($player->pitch < -45) {
+		} elseif($player->pitch < -45){
 			$this->meta = 0;
 		} else {
-			if ($player->yaw <= 45 || $player->yaw > 315) {
+			if($player->yaw <= 45 || $player->yaw > 315){
 				$this->meta = 3;
-			} elseif ($player->yaw > 45 && $player->yaw <= 135) {
+			} elseif($player->yaw > 45 && $player->yaw <= 135){
 				$this->meta = 4;
-			} elseif ($player->yaw > 135 && $player->yaw <= 225) {
+			} elseif($player->yaw > 135 && $player->yaw <= 225){
 				$this->meta = 2;
 			} else {
 				$this->meta = 5;
 			}
 		}
 		$isWasPlaced = $this->getLevel()->setBlock($this, $this, true, true);
-		if ($isWasPlaced) {
+		if($isWasPlaced){
 			$nbt = new CompoundTag("", [
 				new StringTag("id", Tile::PISTON_ARM),
 				new IntTag("x", $this->x),

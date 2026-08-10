@@ -74,13 +74,13 @@ class Skeleton extends Monster implements ProjectileSource{
 		$player->dataPacket($pk);
 	}
 
-	public function onUpdate($tick) {
+	public function onUpdate($tick){
 		if($this->closed !== false){
 			return false;
 		}
 
 		// 把僵尸的起火代码拿了过来
-		if($this->isAlive()) {
+		if($this->isAlive()){
 			$time = $this->getLevel() !== null ? $this->getLevel()->getTime() % Level::TIME_FULL : Level::TIME_NIGHT;
 			if(
 				!$this->isOnFire()

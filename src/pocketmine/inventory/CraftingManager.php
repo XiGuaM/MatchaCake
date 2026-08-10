@@ -91,7 +91,7 @@ class CraftingManager{
 			}
 		}
 
-		foreach (Server::getInstance()->getProtocolManager()->getProtocolInfos() as $info) {
+		foreach(Server::getInstance()->getProtocolManager()->getProtocolInfos() as $info){
 			$this->buildCraftingDataCache($info::CURRENT_PROTOCOL);
 		}
 	}
@@ -272,7 +272,7 @@ class CraftingManager{
 		$this->registerBrewingRecipe(new BrewingRecipe(Item::get(Item::SPLASH_POTION, Potion::INVISIBILITY_T, 1), Item::get(Item::FERMENTED_SPIDER_EYE, 0, 1), Item::get(Item::SPLASH_POTION, Potion::NIGHT_VISION_T, 1)));
 		//===================================================================分隔符=======================================================================
 		//普通药水升级成喷溅
-		foreach (Potion::POTIONS as $potion => $effect){
+		foreach(Potion::POTIONS as $potion => $effect){
 			$this->registerBrewingRecipe(new BrewingRecipe(Item::get(Item::SPLASH_POTION, $potion, 1), Item::get(Item::GUNPOWDER, 0, 1), Item::get(Item::POTION, $potion, 1)));
 		}
 	}

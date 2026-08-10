@@ -85,7 +85,7 @@ class DaylightDetector extends RedstoneSource{
 		if($this->isActivated()) $this->deactivate();
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.2;
 	}
 

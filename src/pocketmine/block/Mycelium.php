@@ -45,7 +45,7 @@ class Mycelium extends Solid{
 		return Tool::TYPE_SHOVEL;
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.6;
 	}
 

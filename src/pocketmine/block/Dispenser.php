@@ -44,7 +44,7 @@ class Dispenser extends Solid{
 		return true;
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 3.5;
 	}
 

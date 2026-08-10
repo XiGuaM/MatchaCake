@@ -39,7 +39,7 @@ class Trapdoor extends Transparent{
 		return "Wooden Trapdoor";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 3;
 	}
 
@@ -51,7 +51,7 @@ class Trapdoor extends Transparent{
 		return true;
 	}
 
-	protected function recalculateBoundingBox() {
+	protected function recalculateBoundingBox(){
 
 		$damage = $this->getDamage();
 

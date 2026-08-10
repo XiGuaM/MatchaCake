@@ -42,10 +42,10 @@ class ContainerSetSlotPacket extends DataPacket{
 			$this->slot = $this->getVarInt();
 			$this->hotbarSlot = $this->getVarInt();
 			$this->item = $this->getSlot();
-			$this->unknown = $this->getByte();
+			$this->unknown = $protocol > 91 ? $this->getByte() : 0;
 		}else{
 			$this->slot = $this->getShort();
-			$this->hotbarSlot = $this->getShort();
+			if($protocol > 34) $this->hotbarSlot = $this->getShort();
 			$this->item = $this->getSlot();
 			$this->unknown = 0;
 		}
@@ -58,10 +58,10 @@ class ContainerSetSlotPacket extends DataPacket{
 			$this->putVarInt($this->slot);
 			$this->putVarInt($this->hotbarSlot);
 			$this->putSlot($this->item);
-			$this->putByte($this->unknown);
+			if($protocol > 91) $this->putByte($this->unknown);
 		}else{
 			$this->putShort($this->slot);
-			$this->putShort($this->hotbarSlot);
+			if($protocol > 34) $this->putShort($this->hotbarSlot);
 			$this->putSlot($this->item);
 		}
 	}

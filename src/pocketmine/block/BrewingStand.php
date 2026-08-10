@@ -73,7 +73,7 @@ class BrewingStand extends Transparent{
 		return true;
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.5;
 	}
 

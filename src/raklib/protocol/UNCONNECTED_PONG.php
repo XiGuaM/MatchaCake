@@ -52,7 +52,7 @@ class UNCONNECTED_PONG extends Packet {
 	public $serverID;
 	public $serverName;
 
-	public function encode() {
+	public function encode(){
 		parent::encode();
 		$this->putLong($this->pingID);
 		$this->putLong($this->serverID);
@@ -60,7 +60,7 @@ class UNCONNECTED_PONG extends Packet {
 		$this->putString($this->serverName);
 	}
 
-	public function decode() {
+	public function decode(){
 		parent::decode();
 		$this->pingID = $this->getLong();
 		$this->serverID = $this->getLong();

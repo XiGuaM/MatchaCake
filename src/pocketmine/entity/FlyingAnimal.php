@@ -41,7 +41,7 @@ abstract class FlyingAnimal extends Creature implements Ageable{
 		if($this->closed !== false){
 			return false;
 		}
-		if ($this->willMove(100)) {
+		if($this->willMove(100)){
 			if(++$this->switchDirectionTicker === $this->switchDirectionTicks){
 				$this->switchDirectionTicker = 0;
 				if(mt_rand(0, 100) < 50){
@@ -127,7 +127,7 @@ abstract class FlyingAnimal extends Creature implements Ageable{
 		if($source->isCancelled()){
 			return;
 		}
-		if ($source->getCause() == EntityDamageEvent::CAUSE_FALL) {
+		if($source->getCause() == EntityDamageEvent::CAUSE_FALL){
 			$source->setCancelled();
 			return;
 		}

@@ -44,7 +44,7 @@ class Vine extends Transparent{
 		return "Vines";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.2;
 	}
 
@@ -60,7 +60,7 @@ class Vine extends Transparent{
 		$entity->resetFallDistance();
 	}
 
-	protected function recalculateBoundingBox() {
+	protected function recalculateBoundingBox(){
 
 		$f1 = 1;
 		$f2 = 1;

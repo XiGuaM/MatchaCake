@@ -73,7 +73,7 @@ class EncapsulatedPacket implements \Stringable {
 	 *
 	 * @return EncapsulatedPacket
 	 */
-	public static function fromBinary($binary, $internal = false, &$offset = null) {
+	public static function fromBinary($binary, $internal = false, &$offset = null){
 		$packet = new EncapsulatedPacket();
 
 		$flags = ord($binary [
@@ -81,7 +81,7 @@ class EncapsulatedPacket implements \Stringable {
 		]);
 		$packet->reliability = $reliability = ($flags & 0b11100000) >> 5;
 		$packet->hasSplit = $hasSplit = ($flags & 0b00010000) > 0;
-		if ($internal) {
+		if($internal){
 			$length = Binary::readInt(substr($binary, 1, 4));
 			$packet->identifierACK = Binary::readInt(substr($binary, 5, 4));
 			$offset = 9;
@@ -106,13 +106,13 @@ class EncapsulatedPacket implements \Stringable {
 		 * 7: RELIABLE_ORDERED_WITH_ACK_RECEIPT
 		 */
 
-		if ($reliability > 0) {
-			if ($reliability >= 2 && $reliability !== 5) {
+		if($reliability > 0){
+			if($reliability >= 2 && $reliability !== 5){
 				$packet->messageIndex = Binary::readLTriad(substr($binary, $offset, 3));
 				$offset += 3;
 			}
 
-			if ($reliability <= 4 && $reliability !== 2) {
+			if($reliability <= 4 && $reliability !== 2){
 				$packet->orderIndex = Binary::readLTriad(substr($binary, $offset, 3));
 				$offset += 3;
 				$packet->orderChannel = ord($binary [
@@ -121,7 +121,7 @@ class EncapsulatedPacket implements \Stringable {
 			}
 		}
 
-		if ($hasSplit) {
+		if($hasSplit){
 			$packet->splitCount = Binary::readInt(substr($binary, $offset, 4));
 			$offset += 4;
 			$packet->splitID = Binary::readShort(substr($binary, $offset, 2));
@@ -136,7 +136,7 @@ class EncapsulatedPacket implements \Stringable {
 		return $packet;
 	}
 
-	public function getTotalLength() {
+	public function getTotalLength(){
 		return 3 + strlen($this->buffer) + ($this->messageIndex !== null ? 3 : 0) + ($this->orderIndex !== null ? 4 : 0) + ($this->hasSplit ? 10 : 0);
 	}
 
@@ -145,7 +145,7 @@ class EncapsulatedPacket implements \Stringable {
 	 *
 	 * @return string
 	 */
-	public function toBinary($internal = false) {
+	public function toBinary($internal = false){
 		return
 		chr(($this->reliability << 5) | ($this->hasSplit ? 0b00010000 : 0)) .
 		($internal ? Binary::writeInt(strlen($this->buffer)) . Binary::writeInt($this->identifierACK) : Binary::writeShort(strlen($this->buffer) << 3)) .

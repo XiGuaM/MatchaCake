@@ -42,7 +42,7 @@ class Cobweb extends Flowable{
 		return "Cobweb";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 4;
 	}
 

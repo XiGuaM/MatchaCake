@@ -120,10 +120,10 @@ class Nether extends Generator{
 		$groundFire->setBaseAmount(1);
 		$groundFire->setRandomAmount(1);
 		$this->populators[] = $groundFire;
-		$lava = new NetherLava();
+		/*$lava = new NetherLava();
 		$lava->setBaseAmount(0);
 		$lava->setRandomAmount(0);
-		$this->populators[] = $lava;
+		$this->populators[] = $lava;*/
 	}
 
 	public function generateChunk($chunkX, $chunkZ){

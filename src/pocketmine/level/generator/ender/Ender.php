@@ -55,7 +55,7 @@ class Ender extends Generator
 
 	public function __construct(array $options = [])
 	{
-		if (self::$GAUSSIAN_KERNEL === null) {
+		if(self::$GAUSSIAN_KERNEL === null){
 			self::generateKernel();
 		}
 	}
@@ -67,10 +67,10 @@ class Ender extends Generator
 		$bellSize = 1 / self::$SMOOTH_SIZE;
 		$bellHeight = 2 * self::$SMOOTH_SIZE;
 
-		for ($sx = -self::$SMOOTH_SIZE; $sx <= self::$SMOOTH_SIZE; ++$sx) {
+		for($sx = -self::$SMOOTH_SIZE; $sx <= self::$SMOOTH_SIZE; ++$sx){
 			self::$GAUSSIAN_KERNEL[$sx + self::$SMOOTH_SIZE] = [];
 
-			for ($sz = -self::$SMOOTH_SIZE; $sz <= self::$SMOOTH_SIZE; ++$sz) {
+			for($sz = -self::$SMOOTH_SIZE; $sz <= self::$SMOOTH_SIZE; ++$sz){
 				$bx = $bellSize * $sx;
 				$bz = $bellSize * $sz;
 				self::$GAUSSIAN_KERNEL[$sx + self::$SMOOTH_SIZE][$sz + self::$SMOOTH_SIZE] = $bellHeight * exp(-($bx * $bx + $bz * $bz) / 2);
@@ -114,8 +114,8 @@ class Ender extends Generator
 
 		$chunk = $this->level->getChunk($chunkX, $chunkZ);
 
-		for ($x = 0; $x < 16; ++$x) {
-			for ($z = 0; $z < 16; ++$z) {
+		for($x = 0; $x < 16; ++$x){
+			for($z = 0; $z < 16; ++$z){
 
 				$biome = Biome::getBiome(Biome::END);
 				$biome->setGroundCover([
@@ -131,7 +131,7 @@ class Ender extends Generator
 
 				//$chunk->setBiomeColor($x, $z, $color[0], $color[1], $color[2]);
 
-				for ($y = 0; $y < 128; ++$y) {
+				for($y = 0; $y < 128; ++$y){
 
 					$noiseValue = (abs($this->emptyHeight - $y) / $this->emptyHeight) * $this->emptyAmplitude - $noise[$x][$z][$y];
 					$noiseValue -= 1 - $this->density;
@@ -139,14 +139,14 @@ class Ender extends Generator
 					$distance = new Vector3(0, 64, 0);
 					$distance = $distance->distance(new Vector3($chunkX * 16 + $x, ($y / 1.3), $chunkZ * 16 + $z));
 
-					if ($noiseValue < 0 && $distance < 100 or $noiseValue < -0.2 && $distance > 400) {
+					if($noiseValue < 0 && $distance < 100 or $noiseValue < -0.2 && $distance > 400){
 						$chunk->setBlockId($x, $y, $z, Block::END_STONE);
 					}
 				}
 			}
 		}
 
-		foreach ($this->generationPopulators as $populator) {
+		foreach($this->generationPopulators as $populator){
 			$populator->populate($this->level, $chunkX, $chunkZ, $this->random);
 		}
 	}
@@ -154,7 +154,7 @@ class Ender extends Generator
 	public function populateChunk($chunkX, $chunkZ)
 	{
 		$this->random->setSeed(0xa6fe78dc ^ ($chunkX << 8) ^ $chunkZ ^ $this->level->getSeed());
-		foreach ($this->populators as $populator) {
+		foreach($this->populators as $populator){
 			$populator->populate($this->level, $chunkX, $chunkZ, $this->random);
 		}
 

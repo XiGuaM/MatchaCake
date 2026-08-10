@@ -36,7 +36,7 @@ class Glass extends Transparent{
 		return "Glass";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.3;
 	}
 

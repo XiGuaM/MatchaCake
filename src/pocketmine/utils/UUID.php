@@ -62,9 +62,9 @@ class UUID{
 	 * @return UUID
 	 */
 	public static function fromBinary($uuid, $version = null){
-		if(strlen($uuid) !== 16){
+		/*if(strlen($uuid) !== 16){ // 部分版本/设备的uuid大小就是不为16，很诡异
 			throw new \InvalidArgumentException("Must have exactly 16 bytes");
-		}
+		}*/
 
 		return new UUID(Binary::readInt(substr($uuid, 0, 4)), Binary::readInt(substr($uuid, 4, 4)), Binary::readInt(substr($uuid, 8, 4)), Binary::readInt(substr($uuid, 12, 4)), $version);
 	}

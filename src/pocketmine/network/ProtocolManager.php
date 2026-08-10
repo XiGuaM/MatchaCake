@@ -109,6 +109,7 @@ use pocketmine\network\protocol\UpdateTradePacket;
 use pocketmine\network\protocol\UseItemPacket;
 
 use pocketmine\network\protocol\Info;
+use pocketmine\network\protocol\Info113;
 use pocketmine\network\protocol\Info102;
 use pocketmine\network\protocol\Info70;
 use pocketmine\network\protocol\Info82;
@@ -164,41 +165,41 @@ class ProtocolManager{
 	 * 1.1.0 - 1.1.7 -> 113
 	 */
 
-	public const MINECRAFT_VERSION = ["v0.12", "v0.13", "v0.14", "v0.15", "v0.16", "v0.17", "v1.0"];
+	public const MINECRAFT_VERSION = ["v0.12", "v0.13", "v0.14", "v0.15", "v0.16", "v0.17", "v1.0", "v1.1"];
 	public const MINECRAFT_VERSION_NETWORK = "";
 
 	private $protocolInfos = [];
 	private $packetPool = [];
 	private $acceptedProtocols = [];
 
-	public function __construct() {
-		$this->protocolInfos = [Info::class, Info102::class, Info91::class, Info82::class, Info70::class];
-		foreach ($this->protocolInfos as $info) {
+	public function __construct(){
+		$this->protocolInfos = [Info::class, Info113::class, Info102::class, Info91::class, Info82::class, Info70::class];
+		foreach($this->protocolInfos as $info){
 			$this->registerPackets($info::CURRENT_PROTOCOL, $info);
-			foreach ($info::ACCEPTED_PROTOCOLS as $acceptedProtocol) {
+			foreach($info::ACCEPTED_PROTOCOLS as $acceptedProtocol){
 				$this->acceptedProtocols[$acceptedProtocol] = $info;
 			}
 		}
 	}
 
-	public function isAcceptedProtocol(int $protocol) {
+	public function isAcceptedProtocol(int $protocol){
 		return isset($this->acceptedProtocols[$protocol]);
 	}
 
-	public function getCurrentProtocol(int $protocol) {
+	public function getCurrentProtocol(int $protocol){
 		$info = $this->acceptedProtocols[$protocol] ?? Info::class;
 		return $info::CURRENT_PROTOCOL;
 	}
 
-	public function getProtocolInfos() {
+	public function getProtocolInfos(){
 		return $this->protocolInfos;
 	}
 
-	public function getPacketPool() {
+	public function getPacketPool(){
 		return $this->packetPool;
 	}
 
-	private function registerPackets(int $protocolVersion, $protocolInfo) {
+	private function registerPackets(int $protocolVersion, $protocolInfo){
 		$this->packetPool[$protocolVersion][$protocolInfo::ADD_ENTITY_PACKET] = AddEntityPacket::class;
 		$this->packetPool[$protocolVersion][$protocolInfo::ADD_HANGING_ENTITY_PACKET] = AddHangingEntityPacket::class;
 		$this->packetPool[$protocolVersion][$protocolInfo::ADD_ITEM_ENTITY_PACKET] = AddItemEntityPacket::class;
@@ -284,7 +285,7 @@ class ProtocolManager{
 		$this->packetPool[$protocolVersion][$protocolInfo::SET_TITLE_PACKET] = SetTitlePacket::class;
 		$this->packetPool[$protocolVersion][$protocolInfo::STOP_SOUND_PACKET] = StopSoundPacket::class;
 		$this->packetPool[$protocolVersion][$protocolInfo::MOB_EFFECT_PACKET] = MobEffectPacket::class;
-		$this->packetPool[$protocolVersion][$protocolInfo::UPDATE_ATTRIBUTES_PACKET] = UpdateAttributesPacket::class;//$protocolInfo::UPDATE_ATTRIBUTES_PACKET
+		$this->packetPool[$protocolVersion][$protocolInfo::UPDATE_ATTRIBUTES_PACKET] = UpdateAttributesPacket::class;
 		//$this->packetPool[$protocolVersion][$protocolInfo::EVENT_PACKET] = EventPacket::class;
 		//$this->packetPool[$protocolVersion][$protocolInfo::GAME_RULES_CHANGED_PACKET] = GameRulesChangedPacket::class;
 	}
@@ -312,17 +313,17 @@ class ProtocolManager{
 
 	public static function convertInventoryTypeTo(int $type, int $protocol) : string{
 		if($protocol <= 39){
-            switch ($type) {
-                case InventoryNetworkIds::ENCHANTMENT:
-                    $type = 4;
-                    break;
-                case InventoryNetworkIds::BREWING_STAND:
-                    $type = 5;
-                    break;
-                case InventoryNetworkIds::ANVIL:
-                    $type = 6;
-                    break;
-            }
+			switch ($type){
+				case InventoryNetworkIds::ENCHANTMENT:
+					$type = 4;
+					break;
+				case InventoryNetworkIds::BREWING_STAND:
+					$type = 5;
+					break;
+				case InventoryNetworkIds::ANVIL:
+					$type = 6;
+					break;
+			}
 		}
 		return $type;
 	}
@@ -374,25 +375,25 @@ class ProtocolManager{
 	];
 
 	public static function convertParticleIdTo(int $particleId, int $protocol) : int {
-		if ($protocol > 84) return $particleId;
+		if($protocol > 84) return $particleId;
 		return self::P82_PARTICLE_ID_MAP[$particleId] ?? 0;
 	}
 
 	public static function convertMetadataTo(array $metadata, int $protocol) : array {
 		if($protocol <= 84){
 			$targetMetadata = [];
-			foreach ($metadata as $key => $entry) {
+			foreach($metadata as $key => $entry){
 				[$type, $value] = $entry;
-				switch ($key) {
+				switch ($key){
 					case Entity::DATA_FLAGS:
 						$flagsLong = (int) $value;
 						$flags = 0;
-						if ($flagsLong & (1 << Entity::DATA_FLAG_ONFIRE))   $flags |= 1 << 0;
-						if ($flagsLong & (1 << Entity::DATA_FLAG_SNEAKING)) $flags |= 1 << 1;
-						if ($flagsLong & (1 << Entity::DATA_FLAG_RIDING))   $flags |= 1 << 2;
-						if ($flagsLong & (1 << Entity::DATA_FLAG_SPRINTING))$flags |= 1 << 3;
-						if ($flagsLong & (1 << Entity::DATA_FLAG_ACTION))   $flags |= 1 << 4;
-						if ($flagsLong & (1 << Entity::DATA_FLAG_INVISIBLE))$flags |= 1 << 5;
+						if($flagsLong & (1 << Entity::DATA_FLAG_ONFIRE))   $flags |= 1 << 0;
+						if($flagsLong & (1 << Entity::DATA_FLAG_SNEAKING)) $flags |= 1 << 1;
+						if($flagsLong & (1 << Entity::DATA_FLAG_RIDING))   $flags |= 1 << 2;
+						if($flagsLong & (1 << Entity::DATA_FLAG_SPRINTING))$flags |= 1 << 3;
+						if($flagsLong & (1 << Entity::DATA_FLAG_ACTION))   $flags |= 1 << 4;
+						if($flagsLong & (1 << Entity::DATA_FLAG_INVISIBLE))$flags |= 1 << 5;
 						$targetMetadata[0] = [Entity::DATA_TYPE_BYTE, $flags];
 						$targetMetadata[3] = [Entity::DATA_TYPE_BYTE,
 							($flagsLong & (1 << Entity::DATA_FLAG_ALWAYS_SHOW_NAMETAG)) ||
@@ -418,11 +419,11 @@ class ProtocolManager{
 						$targetMetadata[8] = [$type, $value];
 						break;
 
-/*					case Entity::DATA_OWNER_EID:
+					case Entity::DATA_LEAD_HOLDER_EID:
 						$targetMetadata[23] = [$type, $value];
 						break;
 
-                    case Entity::DATA_TARGET_EID:
+					/*case Entity::DATA_LEAD:
 						$targetMetadata[24] = [$type, $value];
 						break;*/
 
@@ -432,19 +433,21 @@ class ProtocolManager{
 
 				}
 			}
+			$targetMetadata[23] = [7, -1];
+			$targetMetadata[24] = [0, 0];
 			return $targetMetadata;
 		}elseif($protocol <= 92){
 			$targetMetadata = [];
-			foreach ($metadata as $key => $entry) {
+			foreach($metadata as $key => $entry){
 				[$type, $value] = $entry;
 				$newKey = $key;
-				if ($key === Entity::DATA_BOUNDING_BOX_WIDTH) {
+				if($key === Entity::DATA_BOUNDING_BOX_WIDTH){
 					$newKey = 53;
-				} elseif ($key === Entity::DATA_BOUNDING_BOX_HEIGHT) {
+				} elseif($key === Entity::DATA_BOUNDING_BOX_HEIGHT){
 					$newKey = 54;
-				} elseif ($key === Entity::DATA_FUSE_LENGTH) {
+				} elseif($key === Entity::DATA_FUSE_LENGTH){
 					$newKey = 55;
-				} elseif ($key === Entity::DATA_FLAGS) {
+				} elseif($key === Entity::DATA_FLAGS){
 					$flagsLong = (int) $value;
 					$flagsLong &= ~(1 << Entity::DATA_FLAG_IDLING);
 					$targetMetadata[0] = [Entity::DATA_TYPE_LONG, $flagsLong];
@@ -466,42 +469,88 @@ class ProtocolManager{
 					Entity::DATA_FUSE_LENGTH
 				];
 
-				if (in_array($key, $knownKeys, true)) {
+				if(in_array($key, $knownKeys, true)){
 					$targetMetadata[$newKey] = [$type, $value];
 				}
 			}
 			return $targetMetadata;
-		}/*elseif(in_array($protocol, Info113::ACCEPTED_PROTOCOLS)){
+		}elseif($protocol <= 107){
+			return $metadata;
+		}else{
 			$targetMetadata = [];
-			foreach ($metadata as $key => $entry) {
+			foreach($metadata as $key => $entry){
 				[$type, $value] = $entry;
-				if ($key === Entity::DATA_URL_TAG) {
-					$targetMetadata[42] = [$type, $value];
-					continue;
-				}
+				switch ($key){
+					case Entity::DATA_FLAGS:
+						$flagsLong = (int) $value;
+						$flags = 0;
 
-				if ($key === Entity::DATA_MAX_AIR) {
-					$targetMetadata[43] = [$type, $value];
-					continue;
-				}
+						if($flagsLong & (1 << Entity::DATA_FLAG_ONFIRE)) $flags |= 1 << 0;
+						if($flagsLong & (1 << Entity::DATA_FLAG_SNEAKING)) $flags |= 1 << 1;
+						if($flagsLong & (1 << Entity::DATA_FLAG_RIDING)) $flags |= 1 << 2;
+						if($flagsLong & (1 << Entity::DATA_FLAG_SPRINTING)) $flags |= 1 << 3;
+						if($flagsLong & (1 << Entity::DATA_FLAG_ACTION)) $flags |= 1 << 4;
+						if($flagsLong & (1 << Entity::DATA_FLAG_INVISIBLE)) $flags |= 1 << 5;
+						if($flagsLong & (1 << Entity::DATA_FLAG_TEMPTED)) $flags |= 1 << 6;
+						if($flagsLong & (1 << Entity::DATA_FLAG_INLOVE)) $flags |= 1 << 7;
+						if($flagsLong & (1 << Entity::DATA_FLAG_SADDLED)) $flags |= 1 << 8;
+						if($flagsLong & (1 << Entity::DATA_FLAG_POWERED)) $flags |= 1 << 9;
+						if($flagsLong & (1 << Entity::DATA_FLAG_IGNITED)) $flags |= 1 << 10;
+						if($flagsLong & (1 << Entity::DATA_FLAG_BABY)) $flags |= 1 << 11;
+						if($flagsLong & (1 << Entity::DATA_FLAG_CONVERTING)) $flags |= 1 << 12;
+						if($flagsLong & (1 << Entity::DATA_FLAG_CRITICAL)) $flags |= 1 << 13;
+						if($flagsLong & (1 << Entity::DATA_FLAG_CAN_SHOW_NAMETAG)) $flags |= 1 << 14;
+						if($flagsLong & (1 << Entity::DATA_FLAG_ALWAYS_SHOW_NAMETAG)) $flags |= 1 << 15;
+						if($flagsLong & (1 << Entity::DATA_FLAG_IMMOBILE)) $flags |= 1 << 16;
+						if($flagsLong & (1 << Entity::DATA_FLAG_SILENT)) $flags |= 1 << 17;
+						if($flagsLong & (1 << Entity::DATA_FLAG_WALLCLIMBING)) $flags |= 1 << 18;
+						if($flagsLong & (1 << Entity::DATA_FLAG_RESTING)) $flags |= 1 << 22;
+						if($flagsLong & (1 << Entity::DATA_FLAG_SITTING)) $flags |= 1 << 23;
+						if($flagsLong & (1 << Entity::DATA_FLAG_ANGRY)) $flags |= 1 << 24;
+						if($flagsLong & (1 << Entity::DATA_FLAG_INTERESTED)) $flags |= 1 << 25;
+						if($flagsLong & (1 << Entity::DATA_FLAG_CHARGED)) $flags |= 1 << 26;
+						if($flagsLong & (1 << Entity::DATA_FLAG_TAMED)) $flags |= 1 << 27;
+						if($flagsLong & (1 << Entity::DATA_FLAG_LEASHED)) $flags |= 1 << 28;
+						if($flagsLong & (1 << Entity::DATA_FLAG_SHEARED)) $flags |= 1 << 29;
+						if($flagsLong & (1 << Entity::DATA_FLAG_GLIDING)) $flags |= 1 << 30;
+						if($flagsLong & (1 << Entity::DATA_FLAG_ELDER)) $flags |= 1 << 31;
+						if($flagsLong & (1 << Entity::DATA_FLAG_MOVING)) $flags |= 1 << 32;
+						if($flagsLong & (1 << Entity::DATA_FLAG_BREATHING)) $flags |= 1 << 33;
+						if($flagsLong & (1 << Entity::DATA_FLAG_CHESTED)) $flags |= 1 << 34;
+						if($flagsLong & (1 << Entity::DATA_FLAG_STACKABLE)) $flags |= 1 << 35;
+						if($flagsLong & (1 << Entity::DATA_FLAG_IDLING)) $flags |= 1 << 39;
 
-				if ($key === Entity::DATA_MARK_VARIANT) {
-					$targetMetadata[44] = [$type, $value];
-					continue;
-				}
+						$targetMetadata[Entity::DATA_FLAGS] = [Entity::DATA_TYPE_LONG, $flags];
+						break;
 
-				if ($key === 20) {
-					 $targetMetadata[Entity::DATA_VARIANT] = [$type, $value];
-					 continue;
+					case Entity::DATA_URL_TAG:
+						$targetMetadata[42] = [$type, $value];
+						break;
+
+					case Entity::DATA_MAX_AIR:
+						$targetMetadata[43] = [$type, $value];
+						break;
+
+					case Entity::DATA_MARK_VARIANT:
+						$targetMetadata[44] = [$type, $value];
+						break;
+
+					case 20:
+						$targetMetadata[Entity::DATA_VARIANT] = [$type, $value];
+						break;
+
+					default:
+						$targetMetadata[$key] = [$type, $value];
+						break;
 				}
-				$targetMetadata[$key] = [$type, $value];
 			}
+
 			return $targetMetadata;
-		}*/
+		}
 	}
 
-	public static function convertNbtNetworkTo(string $networkNbt, int $protocol) : string {
-		if ($protocol > 84) return $networkNbt;
+	public static function convertNbtNetworkTo(string $networkNbt, int $protocol) : string{
+		if($protocol > 84) return $networkNbt;
 		if(empty($networkNbt)){
 			return '';
 		}
@@ -513,8 +562,8 @@ class ProtocolManager{
 	private static $GAUSSIAN_KERNEL = null;
 	private const SMOOTH_SIZE = 2;
 
-	private static function generateKernel() {
-		if (self::$GAUSSIAN_KERNEL !== null) {
+	private static function generateKernel(){
+		if(self::$GAUSSIAN_KERNEL !== null){
 			return;
 		}
 
@@ -523,10 +572,10 @@ class ProtocolManager{
 		$bellSize = 1 / self::SMOOTH_SIZE;
 		$bellHeight = 2 * self::SMOOTH_SIZE;
 
-		for ($sx = -self::SMOOTH_SIZE; $sx <= self::SMOOTH_SIZE; ++$sx) {
+		for($sx = -self::SMOOTH_SIZE; $sx <= self::SMOOTH_SIZE; ++$sx){
 			self::$GAUSSIAN_KERNEL[$sx + self::SMOOTH_SIZE] = [];
 
-			for ($sz = -self::SMOOTH_SIZE; $sz <= self::SMOOTH_SIZE; ++$sz) {
+			for($sz = -self::SMOOTH_SIZE; $sz <= self::SMOOTH_SIZE; ++$sz){
 				$bx = $bellSize * $sx;
 				$bz = $bellSize * $sz;
 				self::$GAUSSIAN_KERNEL[$sx + self::SMOOTH_SIZE][$sz + self::SMOOTH_SIZE] =
@@ -536,14 +585,14 @@ class ProtocolManager{
 	}
 
 	public static function convertChunkTo(string $binary, int $protocol) : string {
-		if ($protocol > 92) return $binary;
+		if($protocol > 92) return $binary;
 		self::generateKernel();
 
 		$offset = 0;
 		$subChunkCount = ord($binary[$offset++]);
 
 		$subChunks = [];
-		for ($y = 0; $y < $subChunkCount; ++$y) {
+		for($y = 0; $y < $subChunkCount; ++$y){
 			$version = ord($binary[$offset++]);
 			$ids = substr($binary, $offset, 4096);
 			$offset += 4096;
@@ -566,10 +615,10 @@ class ProtocolManager{
 		$fullSkyLight = '';
 		$fullBlockLight = '';
 
-		for ($x = 0; $x < 16; ++$x) {
-			for ($z = 0; $z < 16; ++$z) {
-				for ($y = 0; $y < 8; ++$y) {
-					if (isset($subChunks[$y])) {
+		for($x = 0; $x < 16; ++$x){
+			for($z = 0; $z < 16; ++$z){
+				for($y = 0; $y < 8; ++$y){
+					if(isset($subChunks[$y])){
 						$sub = $subChunks[$y];
 						$fullIds .= substr($sub['ids'], ($x << 8) | ($z << 4), 16);
 						$fullData .= substr($sub['data'], ($x << 7) | ($z << 3), 8);
@@ -586,10 +635,10 @@ class ProtocolManager{
 		}
 
 		$heightMapStr = '';
-		for ($i = 0; $i < 256; ++$i) {
+		for($i = 0; $i < 256; ++$i){
 			$val = unpack('v', substr($binary, $offset, 2))[1];
 			$offset += 2;
-			if ($val > 127) $val = 127;
+			if($val > 127) $val = 127;
 			$heightMapStr .= chr($val);
 		}
 
@@ -597,14 +646,14 @@ class ProtocolManager{
 		$offset += 256;
 
 		$biomes = [];
-		for ($i = 0; $i < 256; ++$i) {
+		for($i = 0; $i < 256; ++$i){
 			$x = $i & 0x0f;
 			$z = $i >> 4;
 			$biomes[$x][$z] = Biome::getBiome(ord($biomeIds[$i]));
 		}
 
 		$biomeColorsStr = '';
-		for ($i = 0; $i < 256; ++$i) {
+		for($i = 0; $i < 256; ++$i){
 			$x = $i & 0x0f;
 			$z = $i >> 4;
 
@@ -613,14 +662,14 @@ class ProtocolManager{
 			$colorB = 0.0;
 			$weightSum = 0.0;
 
-			for ($sx = -self::SMOOTH_SIZE; $sx <= self::SMOOTH_SIZE; ++$sx) {
-				for ($sz = -self::SMOOTH_SIZE; $sz <= self::SMOOTH_SIZE; ++$sz) {
+			for($sx = -self::SMOOTH_SIZE; $sx <= self::SMOOTH_SIZE; ++$sx){
+				for($sz = -self::SMOOTH_SIZE; $sz <= self::SMOOTH_SIZE; ++$sz){
 					$nx = $x + $sx;
 					$nz = $z + $sz;
-					if ($nx < 0) $nx = 0;
-					if ($nx > 15) $nx = 15;
-					if ($nz < 0) $nz = 0;
-					if ($nz > 15) $nz = 15;
+					if($nx < 0) $nx = 0;
+					if($nx > 15) $nx = 15;
+					if($nz < 0) $nz = 0;
+					if($nz > 15) $nz = 15;
 
 					$weight = self::$GAUSSIAN_KERNEL[$sx + self::SMOOTH_SIZE][$sz + self::SMOOTH_SIZE];
 
@@ -652,7 +701,7 @@ class ProtocolManager{
 		$extraCount = $stream->getVarInt();
 
 		$extraData = Binary::writeInt($extraCount);
-		for ($i = 0; $i < $extraCount; ++$i) {
+		for($i = 0; $i < $extraCount; ++$i){
 			$key = $stream->getVarInt();
 			$value = $stream->getLShort();
 			$extraData .= Binary::writeInt($key);

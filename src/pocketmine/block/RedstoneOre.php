@@ -38,7 +38,7 @@ class RedstoneOre extends Solid{
 		return "Redstone Ore";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 3;
 	}
 

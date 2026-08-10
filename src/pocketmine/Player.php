@@ -669,7 +669,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$data = new \stdClass();
 		$count = 0;
 		foreach($this->server->getCommandMap()->getCommands() as $command){
-			if (($cmdData = $command->generateCustomCommandData($this)) !== null){
+			if(($cmdData = $command->generateCustomCommandData($this)) !== null){
 				++$count;
 				if(!isset($data->{$command->getName()})){
 					$data->{$command->getName()} = new \stdClass();
@@ -811,7 +811,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$pk->started = $this->level->stopTime == false;
 			$this->dataPacket($pk);
 
-			if($targetLevel->getDimension() != $oldLevel->getDimension()){
+			$targetLevelDimension = $targetLevel->getDimension();
+			if($targetLevelDimension == ChangeDimensionPacket::DIMENSION_END && $this->protocol < 100) $targetLevelDimension = ChangeDimensionPacket::DIMENSION_NORMAL;
+			$oldLevelDimension = $oldLevel->getDimension();
+			if($oldLevelDimension == ChangeDimensionPacket::DIMENSION_END && $this->protocol < 100) $oldLevelDimension = ChangeDimensionPacket::DIMENSION_NORMAL;
+			if($targetLevelDimension != $oldLevelDimension){
 				$pk = new ChangeDimensionPacket();
 				$pk->dimension = $targetLevel->getDimension();
 				$pk->x = $this->x;
@@ -1293,6 +1297,22 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	public function getGamemode() : int{
 		return $this->gamemode;
+	}
+
+	/**
+	 * @internal
+	 *
+	 * Returns a client-friendly gamemode of the specified real gamemode
+	 * This function takes care of handling gamemodes known to MCPE (as of 1.1.0.3, that includes Survival, Creative and Adventure)
+	 *
+	 * TODO: remove this when Spectator Mode gets added properly to MCPE
+	 */
+	public static function getClientFriendlyGamemode(int $gamemode) : int{
+		$gamemode &= 0x03;
+		if($gamemode === Player::SPECTATOR){
+			return Player::CREATIVE;
+		}
+		return $gamemode;
 	}
 
 	/**
@@ -2059,9 +2079,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$pk->x = $this->x;
 		$pk->y = $this->y;
 		$pk->z = $this->z;
+		$pk->pitch = $this->pitch;
+		$pk->yaw = $this->yaw;
 		$pk->seed = -1;
 		$pk->dimension = $this->level->getDimension();
+		if($pk->dimension == ChangeDimensionPacket::DIMENSION_END && $this->protocol < 100) $pk->dimension = ChangeDimensionPacket::DIMENSION_NORMAL;
 		$pk->gamemode = $this->gamemode & 0x01;
+		$pk->worldGamemode = Player::getClientFriendlyGamemode($this->server->getGamemode());
 		$pk->difficulty = $this->server->getDifficulty();
 		$pk->spawnX = $spawnPosition->getFloorX();
 		$pk->spawnY = $spawnPosition->getFloorY();
@@ -2246,9 +2270,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$infoPacket->mustAccept = $this->server->getResourcePackManager()->resourcePacksRequired();
 				$this->directDataPacket($infoPacket);
 
-                if($this->isConnected() && $this->protocol <= 39){
+				if($this->isConnected() && $this->protocol <= 39){
 					$this->viewDistance = $this->server->getViewDistance();
-		            $this->spawnThreshold = (int) (min($this->viewDistance, $this->server->getProperty("chunk-sending.spawn-radius", 4)) ** 2 * M_PI);
+					$this->spawnThreshold = (int) (min($this->viewDistance, $this->server->getProperty("chunk-sending.spawn-radius", 4)) ** 2 * M_PI);
 				}
 				if($this->isConnected() && $this->protocol <= 84 && !$this->server->getResourcePackManager()->resourcePacksRequired()){
 					$this->processLogin();
@@ -2468,7 +2492,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						case Item::FISHING_ROD:
 							$this->server->getPluginManager()->callEvent($ev = new PlayerUseFishingRodEvent($this, ($this->isFishing() ? PlayerUseFishingRodEvent::ACTION_STOP_FISHING : PlayerUseFishingRodEvent::ACTION_START_FISHING)));
 							if(!$ev->isCancelled()){
-								if($this->isFishing()) {
+								if($this->isFishing()){
 									$this->fishingHook->reelLine();
 									$this->setFishingHook();
 								} else {

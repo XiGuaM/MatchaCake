@@ -127,7 +127,7 @@ abstract class BaseInventory implements Inventory{
 					$this->clear($i, $send);
 				}
 			}else{
-				if (!$this->setItem($i, $items[$i], $send)){
+				if(!$this->setItem($i, $items[$i], $send)){
 					$this->clear($i, $send);
 				}
 			}
@@ -460,6 +460,7 @@ abstract class BaseInventory implements Inventory{
 				continue;
 			}
 			$pk->windowid = $id;
+			$pk->targetEid = $player->getId();
 			$player->dataPacket($pk);
 		}
 	}

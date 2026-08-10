@@ -54,7 +54,7 @@ class WoodStairs extends Stair{
 		return 20;
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 2;
 	}
 }

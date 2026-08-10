@@ -29,7 +29,7 @@ class BeaconInventory extends ContainerInventory {
 		parent::__construct($tile, InventoryType::get(InventoryType::BEACON));
 	}
 
-	public function getHolder() {
+	public function getHolder(){
 		return $this->holder;
 	}
 }

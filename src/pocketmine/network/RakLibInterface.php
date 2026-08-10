@@ -22,10 +22,12 @@
 namespace pocketmine\network;
 
 use pocketmine\event\player\PlayerCreationEvent;
+use pocketmine\network\protocol\BatchPacket;
 use pocketmine\network\protocol\DataPacket;
 use pocketmine\network\protocol\Info;
 use pocketmine\Player;
 use pocketmine\Server;
+
 use raklib\protocol\EncapsulatedPacket;
 use raklib\protocol\PacketReliability;
 use raklib\RakLib;
@@ -137,11 +139,17 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 			try{
 				if($packet->buffer !== ""){
 					$player = $this->players[$identifier];
-					$protocol = $player->getProtocol() ?? (ord($packet->buffer) == 0x8e ? 70 : Info::CURRENT_PROTOCOL);
+					$protocol = $player->getProtocol() ?? (ord($packet->buffer[0]) == 0x8e ? 70 : Info::CURRENT_PROTOCOL);
 					$pk = $this->getPacket($packet->buffer, $protocol);
 					if($pk !== null){
-						//$pk->setProtocol($protocol);
 						$pk->decode($pk->getProtocol());
+						assert($pk->feof(), "Still " . strlen(substr($pk->buffer, $pk->offset)) . " bytes unread!");
+						$player->handleDataPacket($pk);
+					}elseif(ord($packet->buffer[0]) == 0xfe && ord($packet->buffer[1]) == 0x78){
+						$pk = $this->network->getPacket(0xfe, 113);
+						$pk->setBuffer($packet->buffer, 1);
+						$pk->setProtocol(113);
+						$pk->decode(113);
 						assert($pk->feof(), "Still " . strlen(substr($pk->buffer, $pk->offset)) . " bytes unread!");
 						$player->handleDataPacket($pk);
 					}
@@ -214,6 +222,10 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 		if(isset($this->identifiers[$h = spl_object_hash($player)])){
 			$identifier = $this->identifiers[$h];
 			$pk = null;
+			if($player->getProtocol() !== null && $player->getProtocol() > 107 && !$packet instanceof BatchPacket){
+				if($this->server->getNetwork()->getPacketId(get_class($packet), 113) !== 0xff && $this->server->getNetwork()->getPacketId(get_class($packet), 113) !== null) $this->server->batchPackets([$player], [$packet], true);
+				return null;
+			}
 			if(!$packet->isEncoded){
 				$packet->encode($player->getProtocol() ?? Info::CURRENT_PROTOCOL);
 				$packet->isEncoded = true;
@@ -221,12 +233,12 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 				if(!isset($packet->__encapsulatedPacket)){
 					$packet->__encapsulatedPacket = new CachedEncapsulatedPacket();
 					$packet->__encapsulatedPacket->identifierACK = null;
-					if($player->getProtocol() <= 39){
-    				    $packet->__encapsulatedPacket->buffer = $packet->buffer; // #blameshoghi
-    			    }elseif($player->getProtocol() <= 70){
-					    $packet->__encapsulatedPacket->buffer = chr(0x8e) . $packet->buffer; // #blameshoghi
+					if($player->getProtocol() <= 39 || $player->getProtocol() >= 110){
+						$packet->__encapsulatedPacket->buffer = $packet->buffer; // #blameshoghi
+					}elseif($player->getProtocol() <= 70){
+						$packet->__encapsulatedPacket->buffer = chr(0x8e) . $packet->buffer; // #blameshoghi
 					}else{
-					    $packet->__encapsulatedPacket->buffer = chr(0xfe) . $packet->buffer; // #blameshoghi
+						$packet->__encapsulatedPacket->buffer = chr(0xfe) . $packet->buffer; // #blameshoghi
 					 }
 					$packet->__encapsulatedPacket->reliability = PacketReliability::RELIABLE_ORDERED;
 					$packet->__encapsulatedPacket->orderChannel = 0;
@@ -243,13 +255,13 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 
 			if($pk === null){
 				$pk = new EncapsulatedPacket();
-				if($player->getProtocol() <= 39){
-    				$pk->buffer = $packet->buffer; // #blameshoghi
-    			}elseif($player->getProtocol() <= 70){
-    				$pk->buffer = chr(0x8e) . $packet->buffer; // #blameshoghi
-    			}else{
-    			    $pk->buffer = chr(0xfe) . $packet->buffer; // #blameshoghi
-    			}
+				if($player->getProtocol() <= 39 || $player->getProtocol() >= 110){
+					$pk->buffer = $packet->buffer; // #blameshoghi
+				}elseif($player->getProtocol() <= 70){
+					$pk->buffer = chr(0x8e) . $packet->buffer; // #blameshoghi
+				}else{
+					$pk->buffer = chr(0xfe) . $packet->buffer; // #blameshoghi
+				}
 				$packet->reliability = PacketReliability::RELIABLE_ORDERED;
 				$packet->orderChannel = 0;
 
@@ -278,13 +290,13 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 			$start++;
 		}
 		if(($data = $this->network->getPacket($pid, $protocol)) === null){
-		    if(($data = $this->network->getPacket($pid, 70)) === null){
-			    return null;
-		    }else{
-		        $data->setProtocol(70);
-		    }
+			if(($data = $this->network->getPacket($pid, 70)) === null){
+				return null;
+			}else{
+				$data->setProtocol(70);
+			}
 		}else{
-		    $data->setProtocol($protocol);
+			$data->setProtocol($protocol);
 		}
 		$data->setBuffer($buffer, $start);
 

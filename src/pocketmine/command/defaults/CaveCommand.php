@@ -176,7 +176,7 @@ class CaveCommand extends VanillaCommand{
 			$l = max(abs($x - $x2), abs($y - $y2), abs($z - $z2));
 			for($m = 0; $m <= $l; $m++){
 				//$v = $level->getBlock(new Vector3(round($this->chu($x + $m, $l * ($x2 - $x))), round($y + $this->chu($m, $l * ($y2 - $y))), round($z + $this->chu($m, $l * ($z2 - $z)))))->getId();
-				//if ($v != 0 and $v != 95)
+				//if($v != 0 and $v != 95)
 				$liu = mt_rand(0, 200) == 100;
 				$this->fdx(round($x + $this->chu($m, $l * ($x2 - $x))), round($y + $this->chu($m, $l * ($y2 - $y))), round($z + $this->chu($m, $l * ($z2 - $z))), $level, $liu);
 			}
@@ -186,30 +186,30 @@ class CaveCommand extends VanillaCommand{
 			$this->lavaSpawn($level, $s2[0], $s2[1], $s2[2]);
 		}
 		/*
-		if ($cave[3][0]) {
+		if($cave[3][0]){
 			$l = $cave[4];
 			$x = $s2[0];
 			$y = $s2[1];
 			$z = $s2[2];
-			for ($i = -$l; $i <= $l; $i += 2) {
-				for ($j = -$l; $j <= $l; $j += 2) {
-					if ($i * $i + $j * $j <= pow($l - 0.3 * $l * mt_rand(0, 1000) / 1000, 2)) {
-						if ($level->getBlock(new Vector3($x + $i, $y - 1, $z + $j))->getId() != 0) {
+			for($i = -$l; $i <= $l; $i += 2){
+				for($j = -$l; $j <= $l; $j += 2){
+					if($i * $i + $j * $j <= pow($l - 0.3 * $l * mt_rand(0, 1000) / 1000, 2)){
+						if($level->getBlock(new Vector3($x + $i, $y - 1, $z + $j))->getId() != 0){
 							$this->fdx($x + $i, $y - 1 + 2 * mt_rand(0, 1000) / 1000, $z + $j, $level);
 						}
 					}
-					if ($i * $i + $j * $j <= pow($l - 0.5 * $l * mt_rand(0, 1000) / 1000, 2)) {
-						if ($level->getBlock(new Vector3($x + $i, $y + 3, $z + $j))->getId() != 0) {
+					if($i * $i + $j * $j <= pow($l - 0.5 * $l * mt_rand(0, 1000) / 1000, 2)){
+						if($level->getBlock(new Vector3($x + $i, $y + 3, $z + $j))->getId() != 0){
 							$this->fdx($x + $i, $y + 3 + 2 * mt_rand(0, 1000) / 1000, $z + $j, $level);
 						}
 					}
 				}
 			}
 
-			//if ($level->getBlock(new Vector3($s2[0], $s2[1] - 4, $s2[2]))->getId() != 0 && $cave[3][2] && mt_rand(0, 100) / 100 > 0.5) $this->tiankengy($level, $s2[0], $s2[1], $s2[2], $l * 0.6, 11, 0);
-		} else if ($cave[3][2]) {
+			//if($level->getBlock(new Vector3($s2[0], $s2[1] - 4, $s2[2]))->getId() != 0 && $cave[3][2] && mt_rand(0, 100) / 100 > 0.5) $this->tiankengy($level, $s2[0], $s2[1], $s2[2], $l * 0.6, 11, 0);
+		} else if($cave[3][2]){
 			$l = $cave[4];
-			if ($pitch < -10 && $pitch > -45 && $level->getBlock(new Vector3($s2[0], $s2[1] - 3, $s2[2]))->getId() != 0) $this->tiankengy($level, $s2[0], $s2[1], $s2[2], $l / 2, 11, 0);
+			if($pitch < -10 && $pitch > -45 && $level->getBlock(new Vector3($s2[0], $s2[1] - 3, $s2[2]))->getId() != 0) $this->tiankengy($level, $s2[0], $s2[1], $s2[2], $l / 2, 11, 0);
 		}*/
 		//echo "\n 矿洞生成完成\n";
 

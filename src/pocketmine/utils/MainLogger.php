@@ -254,7 +254,7 @@ class MainLogger extends \AttachableThreadedLogger{
 			}
 
 			while($this->shutdown === false){
-				if(!$this->write) {
+				if(!$this->write){
 					fclose($this->logResource);
 					break;
 				}

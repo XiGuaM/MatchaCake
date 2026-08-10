@@ -49,6 +49,7 @@ class MovePlayerPacket extends DataPacket{
 			$this->bodyYaw = $this->getLFloat();
 			$this->mode = $this->getByte();
 			$this->onGround = $this->getBool();
+			if($protocol > 107) $this->getEntityId();
 		}else{
 			$this->eid = $this->getLong();
 			$this->x = $this->getFloat();
@@ -72,6 +73,7 @@ class MovePlayerPacket extends DataPacket{
 			$this->putLFloat($this->bodyYaw); //TODO
 			$this->putByte($this->mode);
 			$this->putBool($this->onGround);
+			if($protocol > 107) $this->putEntityId(0);
 		}else{
 			$this->putLong($this->eid);
 			$this->putFloat($this->x);

@@ -47,32 +47,34 @@ class MoveEntityPacket extends DataPacket{
 		$this->pitch = $this->getByte() * (360.0 / 256);
 		$this->yaw = $this->getByte() * (360.0 / 256);
 		$this->headYaw = $this->getByte() * (360.0 / 256);
+		if($protocol > 107) $this->getByte();
 	}
 
 	public function encode($protocol){
 		$this->reset($protocol);
 		if($protocol > 70){
-    		if($protocol > 84){
-    			$this->putEntityId($this->eid);
-    			$this->putVector3f($this->x, $this->y, $this->z);
-    		}else{
-    			$this->putLong($this->eid);
-    			$this->putFloat($this->x);
-    			$this->putFloat($this->y);
-    			$this->putFloat($this->z);
-    		}
-    		$this->putByte($this->pitch / (360.0 / 256));
-    		$this->putByte($this->yaw / (360.0 / 256));
-    		$this->putByte($this->headYaw / (360.0 / 256));
-    	}else{
-    	    $this->putInt(1);
-    	    $this->putLong($this->eid);
-    		$this->putFloat($this->x);
-    		$this->putFloat($this->y);
-    		$this->putFloat($this->z);
-    		$this->putFloat($this->yaw);
-    		$this->putFloat($this->headYaw);
-    		$this->putFloat($this->pitch);
-    	}
+			if($protocol > 84){
+				$this->putEntityId($this->eid);
+				$this->putVector3f($this->x, $this->y, $this->z);
+			}else{
+				$this->putLong($this->eid);
+				$this->putFloat($this->x);
+				$this->putFloat($this->y);
+				$this->putFloat($this->z);
+			}
+			$this->putByte($this->pitch / (360.0 / 256));
+			$this->putByte($this->yaw / (360.0 / 256));
+			$this->putByte($this->headYaw / (360.0 / 256));
+			if($protocol > 107) $this->putByte(0);
+		}else{
+			$this->putInt(1);
+			$this->putLong($this->eid);
+			$this->putFloat($this->x);
+			$this->putFloat($this->y);
+			$this->putFloat($this->z);
+			$this->putFloat($this->yaw);
+			$this->putFloat($this->headYaw);
+			$this->putFloat($this->pitch);
+		}
 	}
 }

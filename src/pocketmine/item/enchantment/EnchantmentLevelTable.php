@@ -238,12 +238,12 @@ class EnchantmentLevelTable{
 			$enchantmentIds[] = Enchantment::TYPE_MINING_DURABILITY;
 		}
 
-		foreach($enchantmentIds as $enchantmentId) {
+		foreach($enchantmentIds as $enchantmentId){
 			$enchantment = Enchantment::getEnchantment($enchantmentId);
 			$ranges = self::$map[$enchantmentId];
 			$i = 0;
 			/** @var Range $range */
-			foreach($ranges as $range) {
+			foreach($ranges as $range){
 				$i++;
 				if($range->isInRange($modifiedLevel)){
 					$result[] = $enchantment->setLevel($i);

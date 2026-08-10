@@ -43,7 +43,7 @@ class Portal extends Transparent{
 		return "Portal";
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return -1;
 	}
 

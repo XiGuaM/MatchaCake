@@ -40,7 +40,7 @@ class Skull extends Spawnable{
 		if(!isset($nbt->SkullType)){
 			$nbt->SkullType = new ByteTag("SkullType", 0);
 		}
-		if(!isset($nbt->Rot) or !($nbt->Rot instanceof ByteTag)) {
+		if(!isset($nbt->Rot) or !($nbt->Rot instanceof ByteTag)){
 			$nbt->Rot = new ByteTag("Rot", 0);
 		}
 		parent::__construct($level, $nbt);
@@ -55,7 +55,7 @@ class Skull extends Spawnable{
 		return false;
 	}
 
-	public function getType() {
+	public function getType(){
 		return $this->namedtag["SkullType"];
 	}
 

@@ -343,11 +343,11 @@ class Enchantment{
 		$this->isCustomVar = $custom;
 	}
 
-	public function getNickName() {
+	public function getNickName(){
 		return $this->nickname;
 	}
 
-	public function isCustom() {
+	public function isCustom(){
 		return (bool) $this->isCustomVar;
 	}
 	public function getId(){

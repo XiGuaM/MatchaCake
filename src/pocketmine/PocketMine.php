@@ -148,7 +148,7 @@ namespace pocketmine {
 				 * Get the timezone offset through the registry
 				 *
 				 * Sample Output var_dump
-				 * array(13) {
+				 * array(13){
 				 *   [0]=>
 				 *   string(0) ""
 				 *   [1]=>
@@ -359,7 +359,7 @@ namespace pocketmine {
 		return $messages;
 	}
 
-	function cleanPath($path) {
+	function cleanPath($path){
 		return rtrim(str_replace(["\\", ".php", "phar://", rtrim(str_replace(["\\", "phar://"], ["/", ""], \pocketmine\PATH), "/"), rtrim(str_replace(["\\", "phar://"], ["/", ""], \pocketmine\PLUGIN_PATH), "/")], ["/", "", "", "", ""], $path), "/");
 	}
 

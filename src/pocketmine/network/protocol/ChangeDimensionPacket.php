@@ -50,10 +50,10 @@ class ChangeDimensionPacket extends DataPacket{
 		}else{
 			$this->putByte($this->dimension);
 			if($protocol > 70){
-    			$this->putFloat($this->x);
-    			$this->putFloat($this->y);
-    			$this->putFloat($this->z);
-    		}
+				$this->putFloat($this->x);
+				$this->putFloat($this->y);
+				$this->putFloat($this->z);
+			}
 			$this->putByte(0);
 		}
 	}

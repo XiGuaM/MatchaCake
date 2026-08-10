@@ -208,7 +208,7 @@ class Rail extends Flowable{
 		return $connected;
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 0.7;
 	}
 

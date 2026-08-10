@@ -39,11 +39,7 @@ class SetEntityDataPacket extends DataPacket{
 		$this->reset($protocol);
 		if($protocol > 84){
 			$this->putEntityId($this->eid);
-			if($protocol > 91){
-			    $this->putEntityMetadata($this->metadata);
-			}else{
-			    $this->putEntityMetadata(ProtocolManager::convertMetadataTo($this->metadata, $protocol));
-			}
+			$this->putEntityMetadata(ProtocolManager::convertMetadataTo($this->metadata, $protocol));
 		}else{
 			$this->putLong($this->eid);
 			$meta = Binary::writeMetadata(ProtocolManager::convertMetadataTo($this->metadata, $protocol));

@@ -117,7 +117,7 @@ class SessionManager {
 
 	protected $serverId;
 
-	public function __construct(RakLibServer $server, UDPServerSocket $socket) {
+	public function __construct(RakLibServer $server, UDPServerSocket $socket){
 		$this->server = $server;
 		$this->socket = $socket;
 		$this->registerPackets();
@@ -127,52 +127,52 @@ class SessionManager {
 		$this->run();
 	}
 
-	public function getPort() {
+	public function getPort(){
 		return $this->server->getPort();
 	}
 
-	public function getLogger() {
+	public function getLogger(){
 		return $this->server->getLogger();
 	}
 
-	public function run() {
+	public function run(){
 		$this->tickProcessor();
 	}
 
-	private function tickProcessor() {
+	private function tickProcessor(){
 		$this->lastMeasure = microtime(true);
 
-		while (!$this->shutdown) {
+		while(!$this->shutdown){
 			$start = microtime(true);
 			$max = 1000;
-			while (--$max && $this->receivePacket());
-			while ($this->receiveStream());
+			while(--$max && $this->receivePacket());
+			while($this->receiveStream());
 			$time = microtime(true) - $start;
-			if ($time < 0.01) {
+			if($time < 0.01){
 				@time_sleep_until(microtime(true) + 0.01 - $time);
 			}
 			$this->tick();
 		}
 	}
 
-	private function tick() {
+	private function tick(){
 		$time = microtime(true);
-		foreach ($this->sessions as $session) {
+		foreach($this->sessions as $session){
 			$session->update($time);
 
-			if (($this->ticks % 80) == 0) {
+			if(($this->ticks % 80) == 0){
 				$this->streamPing($session);
 			}
 		}
 
-		foreach ($this->ipSec as $address => $count) {
-			if ($count >= $this->packetLimit) {
+		foreach($this->ipSec as $address => $count){
+			if($count >= $this->packetLimit){
 				//$this->blockAddress($address);
 			}
 		}
 		$this->ipSec = [];
 
-		if (($this->ticks & 0b1111) === 0) {
+		if(($this->ticks & 0b1111) === 0){
 			$diff = max(0.001, $time - $this->lastMeasure);
 			$this->streamOption("bandwidth", serialize([
 				"up" => $this->sendBytes / $diff,
@@ -182,11 +182,11 @@ class SessionManager {
 			$this->sendBytes = 0;
 			$this->receiveBytes = 0;
 
-			if (count($this->block) > 0) {
+			if(count($this->block) > 0){
 				asort($this->block);
 				$now = microtime(true);
-				foreach ($this->block as $address => $timeout) {
-					if ($timeout <= $now) {
+				foreach($this->block as $address => $timeout){
+					if($timeout <= $now){
 						unset($this->block[$address]);
 					} else {
 						break;
@@ -198,26 +198,26 @@ class SessionManager {
 		++$this->ticks;
 	}
 
-	private function receivePacket() {
+	private function receivePacket(){
 		$len = $this->socket->readPacket($buffer, $source, $port);
-		if ($buffer !== null) {
+		if($buffer !== null){
 			$this->receiveBytes += $len;
-			if (isset($this->block[$source])) {
+			if(isset($this->block[$source])){
 				return true;
 			}
 
-			if (isset($this->ipSec[$source])) {
+			if(isset($this->ipSec[$source])){
 				$this->ipSec[$source]++;
 			} else {
 				$this->ipSec[$source] = 4;
 			}
 
-			if ($len > 0) {
+			if($len > 0){
 				$pid = ord($buffer [
 					0
 				]);
 
-				if ($pid === UNCONNECTED_PING::$ID) {
+				if($pid === UNCONNECTED_PING::$ID){
 					// No need to create a session for just pings
 					$packet = new UNCONNECTED_PING();
 					$packet->buffer = $buffer;
@@ -227,9 +227,9 @@ class SessionManager {
 					$pk->pingID = $packet->pingID;
 					$pk->serverName = $this->getName();
 					$this->sendPacket($pk, $source, $port);
-				} elseif ($pid === UNCONNECTED_PING::$ID) {
+				} elseif($pid === UNCONNECTED_PING::$ID){
 					// Ignore it...
-				} elseif (($packet = $this->getPacketFromPool($pid)) !== null) {
+				} elseif(($packet = $this->getPacketFromPool($pid)) !== null){
 					$packet->buffer = $buffer;
 					$this->getSession($source, $port)->handlePacket($packet);
 				} else {
@@ -242,23 +242,23 @@ class SessionManager {
 		return false;
 	}
 
-	public function sendPacket(Packet $packet, $dest, $port) {
+	public function sendPacket(Packet $packet, $dest, $port){
 		$packet->encode();
 		$this->sendBytes += $this->socket->writePacket($packet->buffer, $dest, $port);
 	}
 
-	public function streamEncapsulated(Session $session, EncapsulatedPacket $packet, $flags = RakLib::PRIORITY_NORMAL) {
+	public function streamEncapsulated(Session $session, EncapsulatedPacket $packet, $flags = RakLib::PRIORITY_NORMAL){
 		$id = $session->getAddress() . ":" . $session->getPort();
 		$buffer = chr(RakLib::PACKET_ENCAPSULATED) . chr(strlen($id)) . $id . chr($flags) . $packet->toBinary(true);
 		$this->server->pushThreadToMainPacket($buffer);
 	}
 
-	public function streamRaw($address, $port, $payload) {
+	public function streamRaw($address, $port, $payload){
 		$buffer = chr(RakLib::PACKET_RAW) . chr(strlen($address)) . $address . Binary::writeShort($port) . $payload;
 		$this->server->pushThreadToMainPacket($buffer);
 	}
 
-	protected function streamPing(Session $session) {
+	protected function streamPing(Session $session){
 		$identifier = $session->getAddress() . ":" . $session->getPort();
 		$ping = $session->getPing();
 
@@ -266,38 +266,38 @@ class SessionManager {
 		$this->server->pushThreadToMainPacket($buffer);
 	}
 
-	protected function streamClose($identifier, $reason) {
+	protected function streamClose($identifier, $reason){
 		$buffer = chr(RakLib::PACKET_CLOSE_SESSION) . chr(strlen($identifier)) . $identifier . chr(strlen($reason)) . $reason;
 		$this->server->pushThreadToMainPacket($buffer);
 	}
 
-	protected function streamInvalid($identifier) {
+	protected function streamInvalid($identifier){
 		$buffer = chr(RakLib::PACKET_INVALID_SESSION) . chr(strlen($identifier)) . $identifier;
 		$this->server->pushThreadToMainPacket($buffer);
 	}
 
-	protected function streamOpen(Session $session) {
+	protected function streamOpen(Session $session){
 		$identifier = $session->getAddress() . ":" . $session->getPort();
 		$buffer = chr(RakLib::PACKET_OPEN_SESSION) . chr(strlen($identifier)) . $identifier . chr(strlen($session->getAddress())) . $session->getAddress() . Binary::writeShort($session->getPort()) . Binary::writeLong($session->getID());
 		$this->server->pushThreadToMainPacket($buffer);
 	}
 
-	protected function streamACK($identifier, $identifierACK) {
+	protected function streamACK($identifier, $identifierACK){
 		$buffer = chr(RakLib::PACKET_ACK_NOTIFICATION) . chr(strlen($identifier)) . $identifier . Binary::writeInt($identifierACK);
 		$this->server->pushThreadToMainPacket($buffer);
 	}
 
-	protected function streamOption($name, $value) {
+	protected function streamOption($name, $value){
 		$buffer = chr(RakLib::PACKET_SET_OPTION) . chr(strlen($name)) . $name . $value;
 		$this->server->pushThreadToMainPacket($buffer);
 	}
 
-	private function checkSessions() {
-		if (count($this->sessions) > 128) {
-			foreach ($this->sessions as $i => $s) {
-				if ($s->isTemporal()) {
+	private function checkSessions(){
+		if(count($this->sessions) > 128){
+			foreach($this->sessions as $i => $s){
+				if($s->isTemporal()){
 					unset($this->sessions[$i]);
-					if (count($this->sessions) <= 128) {
+					if(count($this->sessions) <= 128){
 						break;
 					}
 				}
@@ -305,19 +305,19 @@ class SessionManager {
 		}
 	}
 
-	public function receiveStream() {
-		if (strlen(($packet = $this->server->readMainToThreadPacket()) ?? "") > 0) {
+	public function receiveStream(){
+		if(strlen(($packet = $this->server->readMainToThreadPacket()) ?? "") > 0){
 			$id = ord($packet [
 				0
 			]);
 			$offset = 1;
-			if ($id === RakLib::PACKET_ENCAPSULATED) {
+			if($id === RakLib::PACKET_ENCAPSULATED){
 				$len = ord($packet [
 					$offset++
 				]);
 				$identifier = substr($packet, $offset, $len);
 				$offset += $len;
-				if (isset($this->sessions[$identifier])) {
+				if(isset($this->sessions[$identifier])){
 					$flags = ord($packet [
 						$offset++
 					]);
@@ -326,7 +326,7 @@ class SessionManager {
 				} else {
 					$this->streamInvalid($identifier);
 				}
-			} elseif ($id === RakLib::PACKET_RAW) {
+			} elseif($id === RakLib::PACKET_RAW){
 				$len = ord($packet [
 					$offset++
 				]);
@@ -336,32 +336,32 @@ class SessionManager {
 				$offset += 2;
 				$payload = substr($packet, $offset);
 				$this->socket->writePacket($payload, $address, $port);
-			} elseif ($id === RakLib::PACKET_CLOSE_SESSION) {
+			} elseif($id === RakLib::PACKET_CLOSE_SESSION){
 				$len = ord($packet [
 					$offset++
 				]);
 				$identifier = substr($packet, $offset, $len);
-				if (isset($this->sessions[$identifier])) {
+				if(isset($this->sessions[$identifier])){
 					$this->removeSession($this->sessions[$identifier]);
 				} else {
 					$this->streamInvalid($identifier);
 				}
-			} elseif ($id === RakLib::PACKET_INVALID_SESSION) {
+			} elseif($id === RakLib::PACKET_INVALID_SESSION){
 				$len = ord($packet [
 					$offset++
 				]);
 				$identifier = substr($packet, $offset, $len);
-				if (isset($this->sessions[$identifier])) {
+				if(isset($this->sessions[$identifier])){
 					$this->removeSession($this->sessions[$identifier]);
 				}
-			} elseif ($id === RakLib::PACKET_SET_OPTION) {
+			} elseif($id === RakLib::PACKET_SET_OPTION){
 				$len = ord($packet [
 					$offset++
 				]);
 				$name = substr($packet, $offset, $len);
 				$offset += $len;
 				$value = substr($packet, $offset);
-				switch ($name) {
+				switch ($name){
 					case "name":
 						$this->name = $value;
 						break;
@@ -372,7 +372,7 @@ class SessionManager {
 						$this->packetLimit = (int) $value;
 						break;
 				}
-			} elseif ($id === RakLib::PACKET_BLOCK_ADDRESS) {
+			} elseif($id === RakLib::PACKET_BLOCK_ADDRESS){
 				$len = ord($packet [
 					$offset++
 				]);
@@ -380,21 +380,21 @@ class SessionManager {
 				$offset += $len;
 				$timeout = Binary::readInt(substr($packet, $offset, 4));
 				$this->blockAddress($address, $timeout);
-			} elseif ($id === RakLib::PACKET_UNBLOCK_ADDRESS) {
+			} elseif($id === RakLib::PACKET_UNBLOCK_ADDRESS){
 				$len = ord($packet [
 					$offset++
 				]);
 				$address = substr($packet, $offset, $len);
 				$offset += $len;
 				$this->unblockAddress($address);
-			} elseif ($id === RakLib::PACKET_SHUTDOWN) {
-				foreach ($this->sessions as $session) {
+			} elseif($id === RakLib::PACKET_SHUTDOWN){
+				foreach($this->sessions as $session){
 					$this->removeSession($session);
 				}
 
 				$this->socket->close();
 				$this->shutdown = true;
-			} elseif ($id === RakLib::PACKET_EMERGENCY_SHUTDOWN) {
+			} elseif($id === RakLib::PACKET_EMERGENCY_SHUTDOWN){
 				$this->shutdown = true;
 			} else {
 				return false;
@@ -406,10 +406,10 @@ class SessionManager {
 		return false;
 	}
 
-	public function blockAddress($address, $timeout = 3600) {
+	public function blockAddress($address, $timeout = 3600){
 		$final = microtime(true) + $timeout;
-		if (!isset($this->block[$address]) || $timeout === -1) {
-			if ($timeout === -1) {
+		if(!isset($this->block[$address]) || $timeout === -1){
+			if($timeout === -1){
 				$final = PHP_INT_MAX;
 			} else {
 				$this->getLogger()->notice("§6防DDoS系统正在拦截来自 IP §e $address §6 的攻击，将持续 §e $timeout §6 秒");
@@ -419,12 +419,12 @@ class SessionManager {
 				fclose($ab);
 			}
 			$this->block[$address] = $final;
-		} elseif ($this->block[$address] < $final) {
+		} elseif($this->block[$address] < $final){
 			$this->block[$address] = $final;
 		}
 	}
 
-	public function unblockAddress($address) {
+	public function unblockAddress($address){
 		unset($this->block[$address]);
 	}
 
@@ -434,9 +434,9 @@ class SessionManager {
 	 *
 	 * @return Session
 	 */
-	public function getSession($ip, $port) {
+	public function getSession($ip, $port){
 		$id = $ip . ":" . $port;
-		if (!isset($this->sessions[$id])) {
+		if(!isset($this->sessions[$id])){
 			$this->checkSessions();
 			$this->sessions[$id] = new Session($this, $ip, $port);
 		}
@@ -444,20 +444,20 @@ class SessionManager {
 		return $this->sessions[$id];
 	}
 
-	public function removeSession(Session $session, $reason = "unknown") {
+	public function removeSession(Session $session, $reason = "unknown"){
 		$id = $session->getAddress() . ":" . $session->getPort();
-		if (isset($this->sessions[$id])) {
+		if(isset($this->sessions[$id])){
 			$this->sessions[$id]->close();
 			unset($this->sessions[$id]);
 			$this->streamClose($id, $reason);
 		}
 	}
 
-	public function openSession(Session $session) {
+	public function openSession(Session $session){
 		$this->streamOpen($session);
 	}
 
-	public function notifyACK(Session $session, $identifierACK) {
+	public function notifyACK(Session $session, $identifierACK){
 		$this->streamACK($session->getAddress() . ":" . $session->getPort(), $identifierACK);
 	}
 
@@ -465,26 +465,26 @@ class SessionManager {
 		return $this->name;
 	}
 
-	public function getID() {
+	public function getID(){
 		return $this->serverId;
 	}
 
-	private function registerPacket($id, $class) {
+	private function registerPacket($id, $class){
 		$this->packetPool[$id] = new $class();
 	}
 
 	/**
 	 * @return Packet
 	 */
-	public function getPacketFromPool($id) {
-		if (isset($this->packetPool[$id])) {
+	public function getPacketFromPool($id){
+		if(isset($this->packetPool[$id])){
 			return clone $this->packetPool[$id];
 		}
 
 		return null;
 	}
 
-	private function registerPackets() {
+	private function registerPackets(){
 		$this->registerPacket(OPEN_CONNECTION_REQUEST_1::$ID, OPEN_CONNECTION_REQUEST_1::class);
 		$this->registerPacket(OPEN_CONNECTION_REPLY_1::$ID, OPEN_CONNECTION_REPLY_1::class);
 		$this->registerPacket(OPEN_CONNECTION_REQUEST_2::$ID, OPEN_CONNECTION_REQUEST_2::class);

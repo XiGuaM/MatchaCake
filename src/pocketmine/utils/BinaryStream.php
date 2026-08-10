@@ -212,12 +212,23 @@ class BinaryStream extends \stdClass{
 			$nbt = $this->get($nbtLen);
 		}
 
-		return Item::get(
-			$id,
-			$data,
-			$cnt,
-			$nbt
-		);
+		if($this->protocol > 107){
+			$canPlaceOn = $this->getVarInt();
+			if($canPlaceOn > 0){
+				for($i = 0; $i < $canPlaceOn; ++$i){
+					$this->getString();
+				}
+			}
+
+			$canDestroy = $this->getVarInt();
+			if($canDestroy > 0){
+				for($i = 0; $i < $canDestroy; ++$i){
+					$this->getString();
+				}
+			}
+		}
+
+		return Item::get($id, $data, $cnt, $nbt);
 	}
 
 	public function putSlot(Item $item){
@@ -237,6 +248,11 @@ class BinaryStream extends \stdClass{
 		$nbt = $item->getCompoundTag();
 		$this->putLShort(strlen($nbt));
 		$this->put($nbt);
+
+		if($this->protocol > 107){
+			$this->putVarInt(0); //CanPlaceOn entry count (TODO)
+			$this->putVarInt(0); //CanDestroy entry count (TODO)
+		}
 	}
 
 	public function getString(){
@@ -271,12 +287,7 @@ class BinaryStream extends \stdClass{
 			$nbt = $this->get($nbtLen);
 		}
 
-		return Item::get(
-			$id,
-			$data,
-			$cnt,
-			$nbt
-		);
+		return Item::get($id, $data, $cnt, $nbt);
 	}
 
 	public function putSlotP82(Item $item){

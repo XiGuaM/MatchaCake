@@ -43,7 +43,7 @@ class Slab extends Transparent{
 		$this->meta = $meta;
 	}
 
-	public function getHardness() {
+	public function getHardness(){
 		return 2;
 	}
 
@@ -77,7 +77,7 @@ class Slab extends Transparent{
 		return 0;
 	}
 
-	protected function recalculateBoundingBox() {
+	protected function recalculateBoundingBox(){
 
 		if(($this->meta & 0x08) > 0){
 			return new AxisAlignedBB(

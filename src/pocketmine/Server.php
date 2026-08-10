@@ -452,7 +452,7 @@ class Server{
 		return $this->maxPlayers;
 	}
 
-	public function getNetherLevel() {
+	public function getNetherLevel(){
 		return $this->netherLevel;
 	}
 
@@ -462,7 +462,7 @@ class Server{
 		}
 	}
 
-	public function getEnderLevel() {
+	public function getEnderLevel(){
 		return $this->enderLevel;
 	}
 
@@ -1644,7 +1644,7 @@ class Server{
 				if(file_exists($this->dataPath . "lang.txt")){
 					$langFile = new Config($configPath = $this->dataPath . "lang.txt", Config::ENUM, []);
 					$wizardLang = null;
-					foreach ($langFile->getAll(true) as $langName) {
+					foreach($langFile->getAll(true) as $langName){
 						$wizardLang = $langName;
 						break;
 					}
@@ -1846,7 +1846,7 @@ class Server{
 			$this->pluginManager->setUseTimings($this->getProperty("settings.enable-profiling", false));
 			$this->profilingTickRate = (float) $this->getProperty("settings.profile-report-trigger", 20);
 			$this->pluginManager->registerInterface(PharPluginLoader::class);
-			if($this->folderpluginloader === true) {
+			if($this->folderpluginloader === true){
 				$this->pluginManager->registerInterface(FolderPluginLoader::class);
 			}
 			$this->pluginManager->registerInterface(ScriptPluginLoader::class);
@@ -1931,8 +1931,8 @@ class Server{
 				}
 				$this->netherLevel = $this->getLevelByName($this->netherName);
 			}
-			if ($this->enderEnabled) {
-				if (!$this->loadLevel($this->enderName)){
+			if($this->enderEnabled){
+				if(!$this->loadLevel($this->enderName)){
 					$this->generateLevel($this->enderName, time(), Generator::getGenerator("ender"));
 				}
 				$this->enderLevel = $this->getLevelByName($this->enderName);
@@ -2049,10 +2049,10 @@ class Server{
 	 *
 	 * @param Player[] $players
 	 */
-	public function broadcastPacket(array $players, DataPacket $packet) {
+	public function broadcastPacket(array $players, DataPacket $packet){
 		$estimateProto = null;
-		foreach ($players as $p) {
-			if ($p->isConnected()) {
+		foreach($players as $p){
+			if($p->isConnected()){
 				$estimateProto = $p->getProtocol();
 				break;
 			}
@@ -2064,18 +2064,18 @@ class Server{
 		$size = strlen($temp->buffer);
 		unset($temp);
 
-		if (Network::$BATCH_THRESHOLD >= 0 && $size >= Network::$BATCH_THRESHOLD) {
+		if(Network::$BATCH_THRESHOLD >= 0 && $size >= Network::$BATCH_THRESHOLD){
 			$this->batchPackets($players, [$packet], false);
 			return;
 		}
 
-		foreach ($players as $p) {
-			if ($p->isConnected()) {
+		foreach($players as $p){
+			if($p->isConnected()){
 				$p->dataPacket(clone $packet);
 			}
 		}
 
-		if (isset($packet->__encapsulatedPacket)) {
+		if(isset($packet->__encapsulatedPacket)){
 			unset($packet->__encapsulatedPacket);
 		}
 	}
@@ -2087,31 +2087,31 @@ class Server{
 	 * @param DataPacket[]|string $packets
 	 * @param bool                $forceSync
 	 */
-	public function batchPackets(array $players, array $packets, $forceSync = false) {
+	public function batchPackets(array $players, array $packets, $forceSync = false){
 		Timings::$playerNetworkTimer->startTiming();
 
 		$groups = [];
-		foreach ($players as $p) {
-			if ($p->isConnected()) {
+		foreach($players as $p){
+			if($p->isConnected()){
 				$proto = $p->getProtocol();
 				$groups[$proto][] = $p;
 			}
 		}
 
-		foreach ($groups as $protocol => $groupPlayers) {
+		foreach($groups as $protocol => $groupPlayers){
 			$str = "";
-			foreach ($packets as $pk) {
-				if ($pk instanceof DataPacket) {
+			foreach($packets as $pk){
+				if($pk instanceof DataPacket){
 					$cloned = clone $pk;
 					$cloned->encode($protocol);
-					if ($protocol > 84) {
+					if($protocol > 84){
 						$str .= Binary::writeUnsignedVarInt(strlen($cloned->buffer)) . $cloned->buffer;
 					} else {
 						$str .= Binary::writeInt(strlen($cloned->buffer)) . $cloned->buffer;
 					}
 				} else {
 					// what f**k is this
-					if ($protocol > 84) {
+					if($protocol > 84){
 						$str .= Binary::writeUnsignedVarInt(strlen($pk)) . $pk;
 					} else {
 						$str .= Binary::writeInt(strlen($pk)) . $pk;
@@ -2120,11 +2120,11 @@ class Server{
 			}
 
 			$targets = [];
-			foreach ($groupPlayers as $p) {
+			foreach($groupPlayers as $p){
 				$targets[] = $this->identifiers[spl_object_hash($p)];
 			}
 
-			if (!$forceSync && $this->networkCompressionAsync) {
+			if(!$forceSync && $this->networkCompressionAsync){
 				$task = new CompressBatchedTask($str, $targets, $this->networkCompressionLevel, $protocol);
 				$this->getScheduler()->scheduleAsyncTask($task);
 			} else {
@@ -2135,14 +2135,14 @@ class Server{
 		Timings::$playerNetworkTimer->stopTiming();
 	}
 
-	public function broadcastPacketsCallback($data, array $identifiers, $protocol) {
+	public function broadcastPacketsCallback($data, array $identifiers, $protocol){
 		$pk = new BatchPacket();
 		$pk->payload = $data;
 		$pk->encode($protocol);
 		$pk->isEncoded = true;
 
-		foreach ($identifiers as $i) {
-			if (isset($this->players[$i])) {
+		foreach($identifiers as $i){
+			if(isset($this->players[$i])){
 				$this->players[$i]->dataPacket($pk);
 			}
 		}
@@ -2231,7 +2231,7 @@ class Server{
 		}
 
 		$this->pluginManager->registerInterface(PharPluginLoader::class);
-		if($this->folderpluginloader === true) {
+		if($this->folderpluginloader === true){
 			   $this->pluginManager->registerInterface(FolderPluginLoader::class);
 		   }
 		$this->pluginManager->registerInterface(ScriptPluginLoader::class);
@@ -2542,7 +2542,7 @@ class Server{
 		$pk = new PlayerListPacket();
 		$pk->type = PlayerListPacket::TYPE_ADD;
 		foreach($this->playerList as $player){
-			if($p === $player && $p->getProtocol() > 84){
+			if($p == $player && $p->getProtocol() > 84){
 				continue; //fixes duplicates
 			}
 			$pk->entries[] = [$player->getUniqueId(), $player->getId(), $player->getDisplayName(), $player->getSkinId(), $player->getSkinData()];
