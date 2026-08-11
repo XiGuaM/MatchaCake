@@ -41,7 +41,7 @@ class SetEntityMotionPacket extends DataPacket{
 			$this->putEntityId($this->eid);
 			$this->putVector3f($this->motionX, $this->motionY, $this->motionZ);
 		}else{
-			if($protocol <= 70) $this->putInt(1);
+			if($protocol < 81) $this->putInt(1);
 			$this->putLong($this->eid);
 			$this->putFloat($this->motionX);
 			$this->putFloat($this->motionY);

@@ -23,6 +23,7 @@ namespace pocketmine\network\protocol;
 
 #include <rules/DataPacket.h>
 use pocketmine\Server;
+use pocketmine\utils\UUID;
 
 class LoginPacket extends DataPacket{
 	const NETWORK_ID = Info::LOGIN_PACKET;
@@ -48,19 +49,19 @@ class LoginPacket extends DataPacket{
 	public $os;
 
 	public function decode($protocol){
-		if($protocol <= 70){
+		if($protocol < 81){
 			$this->protocol = $protocol;
 			$this->username = $this->getString();
 			$this->protocol = $this->getInt();
 			$this->getInt(); // protocol2
 			$this->clientId = $this->getLong();
-			$this->clientUUID = $this->getUUID()->toString();
+			$this->clientUUID = $this->getUUID();
 			$this->serverAddress = $this->getString();
 			$this->getString(); // clientSecret
-			if($this->protocol <= 34){
+			if($this->protocol < 37){
 				$this->skinId = $this->getByte() > 0 ? "Standard_CustomSlim" : "Standard_Custom";
-			}elseif($this->protocol <= 39){
-				$this->skinId = $this->getShort(); // genisys0.13的情报有误
+			}elseif($this->protocol < 41){
+				$this->skinId = $this->getShort() == 256 ? "Standard_CustomSlim" : "Standard_Custom"; // genisys0.13的情报有误
 			}else{
 				$this->skinId = $this->getString();
 			}
@@ -75,7 +76,7 @@ class LoginPacket extends DataPacket{
 			if($this->protocol > 84){
 				$this->gameEdition = $this->getByte();
 				$str = $this->getString();
-				if($this->protocol <= 107) $str = zlib_decode($str, 1024 * 1024 * 64);
+				if($this->protocol < 110) $str = zlib_decode($str, 1024 * 1024 * 64);
 				$this->setBuffer($str, 0);
 			} else {
 				$str = zlib_decode($this->get($this->getInt()), 1024 * 1024 * 64);
@@ -95,7 +96,7 @@ class LoginPacket extends DataPacket{
 							$this->username = $webtoken["extraData"]["displayName"];
 						}
 						if(isset($webtoken["extraData"]["identity"])){
-							$this->clientUUID = $webtoken["extraData"]["identity"];
+							$this->clientUUID = UUID::fromString($webtoken["extraData"]["identity"]);
 						}
 					}
 					if($verified){

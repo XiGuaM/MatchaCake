@@ -801,8 +801,8 @@ class Server{
 		return $this->playerList;
 	}
 
-	public function addRecipe(Recipe $recipe){
-		$this->craftingManager->registerRecipe($recipe);
+	public function addRecipe(Recipe $recipe, int $protocol){
+		$this->craftingManager->registerRecipe($recipe, $protocol);
 	}
 
 	public function shouldSavePlayerData() : bool{
@@ -2498,8 +2498,8 @@ class Server{
 		}
 
 		$this->sendFullPlayerListData($player);
-		$protocol = $this->protocolManager->getCurrentProtocol($player->getProtocol());
-		$player->dataPacket($this->craftingManager->getCraftingDataPacket($protocol));
+		$pk = $this->craftingManager->getCraftingDataPacket($player->getProtocol());
+		if(isset($pk)) $player->dataPacket($pk);
 	}
 
 	public function addPlayer($identifier, Player $player){
@@ -2510,7 +2510,7 @@ class Server{
 	public function addOnlinePlayer(Player $player){
 		$this->playerList[$player->getRawUniqueId()] = $player;
 
-		$this->updatePlayerListData($player->getUniqueId(), $player->getId(), $player->getDisplayName(), $player->getSkinId(), $player->getSkinData());
+		$this->updatePlayerListData($player->getUniqueId(), $player->getId(), $player->getDisplayName(), $player->getSkinId(), $player->getSkinData(), $player->getProtocol());
 	}
 
 	public function removeOnlinePlayer(Player $player){
@@ -2524,11 +2524,13 @@ class Server{
 		}
 	}
 
-	public function updatePlayerListData(UUID $uuid, $entityId, $name, $skinId, $skinData, array $players = null){
+	public function updatePlayerListData(UUID $uuid, $entityId, $name, $skinId, $skinData, $protocol, array $players = null){
 		$pk = new PlayerListPacket();
 		$pk->type = PlayerListPacket::TYPE_ADD;
 		$pk->entries[] = [$uuid, $entityId, $name, $skinId, $skinData];
-		$this->broadcastPacket($players === null ? $this->playerList : $players, $pk);
+		$players = $players ?? $this->playerList;
+		if($protocol > 84) $players = array_diff($players, [$this->getPlayer($name)]);
+		$this->broadcastPacket($players, $pk);
 	}
 
 	public function removePlayerListData(UUID $uuid, array $players = null){

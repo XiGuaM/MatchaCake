@@ -35,8 +35,20 @@ class TransferPacket extends DataPacket{
 
 	public function encode($protocol){
 		$this->reset($protocol);
-		$this->putString($this->address);
-		$this->putLShort($this->port);
+		if($protocol > 91){
+			$this->putString($this->address);
+			$this->putLShort($this->port);
+		}elseif($protocol < 37){
+			if(filter_var($this->address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)){
+				$this->putByte(4);
+				foreach(explode(".", $this->address) as $b){
+					$this->putByte((~((int) $b)) & 0xff);
+				}
+				$this->putShort($this->port);
+			}elseif(filter_var($this->address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)){
+				//IPv6
+			}
+		}
 	}
 
 }

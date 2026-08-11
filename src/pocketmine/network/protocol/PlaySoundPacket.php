@@ -49,11 +49,4 @@ class PlaySoundPacket extends DataPacket{
 		$this->putFloat($this->unknown2);
 	}
 
-	/**
-	 * @return PacketName|string
-	 */
-	public function getName(){
-		return "PlaySoundPacket";
-	}
-
 }

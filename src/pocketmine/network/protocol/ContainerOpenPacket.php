@@ -44,7 +44,7 @@ class ContainerOpenPacket extends DataPacket{
 		if($protocol > 84){
 			$this->putByte($this->windowid);
 			$this->putByte($this->type);
-			if($protocol <= 107) $this->putVarInt($this->slots);
+			if($protocol < 110) $this->putVarInt($this->slots);
 			$this->putBlockCoords($this->x, $this->y, $this->z);
 			$this->putEntityId($this->entityId);
 		}else{

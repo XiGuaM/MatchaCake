@@ -5,7 +5,7 @@ MatchaCake
 
 启动此核心需要 [PHP 8.0](https://github.com/pmmp/PHP-Binaries/releases/tag/pm4-php-8.0-latest), 也可以选择 [PHP 8.2](https://github.com/pmmp/PHP-Binaries/releases/tag/pm4-php-8.2-latest)
 
-目前服务端很不稳定, 欢迎到 Issues 里面提交你发现的 BUG
+目前服务端有些不稳定, 欢迎到 Issues 里面提交你发现的 BUG
 
 许可协议
 -------------

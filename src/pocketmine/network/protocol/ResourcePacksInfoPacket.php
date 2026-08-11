@@ -57,11 +57,4 @@ class ResourcePacksInfoPacket extends DataPacket{
 		}
 	}
 
-	/**
-	 * @return string
-	 */
-	public function getName(){
-		return "ResourcePacksInfoPacket";
-	}
-
 }

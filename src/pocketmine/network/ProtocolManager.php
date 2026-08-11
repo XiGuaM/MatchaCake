@@ -165,8 +165,8 @@ class ProtocolManager{
 	 * 1.1.0 - 1.1.7 -> 113
 	 */
 
-	public const MINECRAFT_VERSION = ["v0.12", "v0.13", "v0.14", "v0.15", "v0.16", "v0.17", "v1.0", "v1.1"];
-	public const MINECRAFT_VERSION_NETWORK = "";
+	const MINECRAFT_VERSION = ["v0.12", "v0.13", "v0.14", "v0.15", "v0.16", "v0.17", "v1.0", "v1.1"];
+	const MINECRAFT_VERSION_NETWORK = "";
 
 	private $protocolInfos = [];
 	private $packetPool = [];
@@ -224,7 +224,7 @@ class ProtocolManager{
 		$this->packetPool[$protocolVersion][$protocolInfo::CONTAINER_SET_CONTENT_PACKET] = ContainerSetContentPacket::class;
 		$this->packetPool[$protocolVersion][$protocolInfo::CONTAINER_SET_DATA_PACKET] = ContainerSetDataPacket::class;
 		$this->packetPool[$protocolVersion][$protocolInfo::CONTAINER_SET_SLOT_PACKET] = ContainerSetSlotPacket::class;
-		$this->packetPool[$protocolVersion][0xff] = CraftingDataPacket::class; // $protocolInfo::CRAFTING_DATA_PACKET
+		$this->packetPool[$protocolVersion][$protocolInfo::CRAFTING_DATA_PACKET] = CraftingDataPacket::class;
 		$this->packetPool[$protocolVersion][$protocolInfo::CRAFTING_EVENT_PACKET] = CraftingEventPacket::class;
 		$this->packetPool[$protocolVersion][$protocolInfo::DISCONNECT_PACKET] = DisconnectPacket::class;
 		$this->packetPool[$protocolVersion][$protocolInfo::DROP_ITEM_PACKET] = DropItemPacket::class;
@@ -305,14 +305,14 @@ class ProtocolManager{
 	];
 
 	public static function convertAttributeNameTo(string $name, int $protocol) : string{
-		if($protocol <= 84 and isset(self::P82_ATTRIBUTE_NAME_MAP[$name])){
+		if($protocol < 90 and isset(self::P82_ATTRIBUTE_NAME_MAP[$name])){
 			return self::P82_ATTRIBUTE_NAME_MAP[$name];
 		}
 		return $name;
 	}
 
 	public static function convertInventoryTypeTo(int $type, int $protocol) : string{
-		if($protocol <= 39){
+		if($protocol < 41){
 			switch ($type){
 				case InventoryNetworkIds::ENCHANTMENT:
 					$type = 4;
@@ -380,7 +380,7 @@ class ProtocolManager{
 	}
 
 	public static function convertMetadataTo(array $metadata, int $protocol) : array {
-		if($protocol <= 84){
+		if($protocol < 90){
 			$targetMetadata = [];
 			foreach($metadata as $key => $entry){
 				[$type, $value] = $entry;
@@ -436,7 +436,7 @@ class ProtocolManager{
 			$targetMetadata[23] = [7, -1];
 			$targetMetadata[24] = [0, 0];
 			return $targetMetadata;
-		}elseif($protocol <= 92){
+		}elseif($protocol < 92){
 			$targetMetadata = [];
 			foreach($metadata as $key => $entry){
 				[$type, $value] = $entry;
@@ -474,7 +474,7 @@ class ProtocolManager{
 				}
 			}
 			return $targetMetadata;
-		}elseif($protocol <= 107){
+		}elseif($protocol < 110){
 			return $metadata;
 		}else{
 			$targetMetadata = [];
@@ -512,13 +512,13 @@ class ProtocolManager{
 						if($flagsLong & (1 << Entity::DATA_FLAG_TAMED)) $flags |= 1 << 27;
 						if($flagsLong & (1 << Entity::DATA_FLAG_LEASHED)) $flags |= 1 << 28;
 						if($flagsLong & (1 << Entity::DATA_FLAG_SHEARED)) $flags |= 1 << 29;
-						if($flagsLong & (1 << Entity::DATA_FLAG_GLIDING)) $flags |= 1 << 30;
+						//if($flagsLong & (1 << Entity::DATA_FLAG_GLIDING)) $flags |= 1 << 30;
 						if($flagsLong & (1 << Entity::DATA_FLAG_ELDER)) $flags |= 1 << 31;
 						if($flagsLong & (1 << Entity::DATA_FLAG_MOVING)) $flags |= 1 << 32;
 						if($flagsLong & (1 << Entity::DATA_FLAG_BREATHING)) $flags |= 1 << 33;
 						if($flagsLong & (1 << Entity::DATA_FLAG_CHESTED)) $flags |= 1 << 34;
 						if($flagsLong & (1 << Entity::DATA_FLAG_STACKABLE)) $flags |= 1 << 35;
-						if($flagsLong & (1 << Entity::DATA_FLAG_IDLING)) $flags |= 1 << 39;
+						//if($flagsLong & (1 << Entity::DATA_FLAG_IDLING)) $flags |= 1 << 39;
 
 						$targetMetadata[Entity::DATA_FLAGS] = [Entity::DATA_TYPE_LONG, $flags];
 						break;

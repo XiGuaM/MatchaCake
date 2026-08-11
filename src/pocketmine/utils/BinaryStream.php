@@ -192,125 +192,105 @@ class BinaryStream extends \stdClass{
 	}
 
 	public function getSlot(){
-		if($this->protocol <= 84){
-			return $this->getSlotP82();
-		}
+		if($this->protocol < 90){
+			$id = $this->getSignedShort();
+			if($id <= 0){
+				return Item::get(0, 0, 0);
+			}
+			$cnt = $this->getByte();
+			$data = $this->getShort();
 
-		$id = $this->getVarInt();
+			$nbtLen = $this->getLShort();
+			$nbt = "";
 
-		if($id <= 0){
-			return Item::get(0, 0, 0);
-		}
-		$auxValue = $this->getVarInt();
-		$data = $auxValue >> 8;
-		$cnt = $auxValue & 0xff;
+			if($nbtLen > 0){
+				$nbt = $this->get($nbtLen);
+			}
 
-		$nbtLen = $this->getLShort();
-		$nbt = "";
+			return Item::get($id, $data, $cnt, $nbt);
+		}else{
+			$id = $this->getVarInt();
 
-		if($nbtLen > 0){
-			$nbt = $this->get($nbtLen);
-		}
+			if($id <= 0){
+				return Item::get(0, 0, 0);
+			}
+			$auxValue = $this->getVarInt();
+			$data = $auxValue >> 8;
+			$cnt = $auxValue & 0xff;
 
-		if($this->protocol > 107){
-			$canPlaceOn = $this->getVarInt();
-			if($canPlaceOn > 0){
-				for($i = 0; $i < $canPlaceOn; ++$i){
-					$this->getString();
+			$nbtLen = $this->getLShort();
+			$nbt = "";
+
+			if($nbtLen > 0){
+				$nbt = $this->get($nbtLen);
+			}
+
+			if($this->protocol > 107){
+				$canPlaceOn = $this->getVarInt();
+				if($canPlaceOn > 0){
+					for($i = 0; $i < $canPlaceOn; ++$i){
+						$this->getString();
+					}
+				}
+
+				$canDestroy = $this->getVarInt();
+				if($canDestroy > 0){
+					for($i = 0; $i < $canDestroy; ++$i){
+						$this->getString();
+					}
 				}
 			}
 
-			$canDestroy = $this->getVarInt();
-			if($canDestroy > 0){
-				for($i = 0; $i < $canDestroy; ++$i){
-					$this->getString();
-				}
-			}
+			return Item::get($id, $data, $cnt, $nbt);
 		}
-
-		return Item::get($id, $data, $cnt, $nbt);
 	}
 
 	public function putSlot(Item $item){
-		if($this->protocol <= 84){
-			$this->putSlotP82($item);
-			return;
-		}
-
-		if($item->getId() === 0){
-			$this->putVarInt(0);
-			return;
-		}
-
-		$this->putVarInt($item->getId());
-		$auxValue = (($item->getDamage() ?? -1) << 8) | $item->getCount();
-		$this->putVarInt($auxValue);
-		$nbt = $item->getCompoundTag();
-		$this->putLShort(strlen($nbt));
-		$this->put($nbt);
-
-		if($this->protocol > 107){
-			$this->putVarInt(0); //CanPlaceOn entry count (TODO)
-			$this->putVarInt(0); //CanDestroy entry count (TODO)
+		if($this->protocol < 90){
+			if($item->getId() === 0){
+				$this->putShort(0);
+				return;
+			}
+			$this->putShort($item->getId());
+			$this->putByte($item->getCount());
+			$this->putShort($item->getDamage() === null ? -1 : $item->getDamage());
+			$nbt = $item->getCompoundTag();
+			$this->putLShort(strlen($nbt));
+			$this->put($nbt);
+		}else{
+			if($item->getId() === 0){
+				$this->putVarInt(0);
+				return;
+			}
+			$this->putVarInt($item->getId());
+			$auxValue = (($item->getDamage() ?? -1) << 8) | $item->getCount();
+			$this->putVarInt($auxValue);
+			$nbt = $item->getCompoundTag();
+			$this->putLShort(strlen($nbt));
+			$this->put($nbt);
+			if($this->protocol > 107){
+				$this->putVarInt(0); //CanPlaceOn entry count (TODO)
+				$this->putVarInt(0); //CanDestroy entry count (TODO)
+			}
 		}
 	}
 
 	public function getString(){
-		if($this->protocol <= 84){
-			return $this->getStringP82();
+		if($this->protocol < 90){
+			return $this->get($this->getShort());
+		}else{
+			return $this->get($this->getUnsignedVarInt());
 		}
-		return $this->get($this->getUnsignedVarInt());
 	}
 
 	public function putString($v){
-		if($this->protocol <= 84){
-			$this->putStringP82($v);
-			return;
+		if($this->protocol < 90){
+			$this->putShort(strlen($v));
+			$this->put($v);
+		}else{
+			$this->putUnsignedVarInt(strlen($v));
+			$this->put($v);
 		}
-		$this->putUnsignedVarInt(strlen($v));
-		$this->put($v);
-	}
-
-	public function getSlotP82(){
-		$id = $this->getSignedShort();
-
-		if($id <= 0){
-			return Item::get(0, 0, 0);
-		}
-		$cnt = $this->getByte();
-		$data = $this->getShort();
-
-		$nbtLen = $this->getLShort();
-		$nbt = "";
-
-		if($nbtLen > 0){
-			$nbt = $this->get($nbtLen);
-		}
-
-		return Item::get($id, $data, $cnt, $nbt);
-	}
-
-	public function putSlotP82(Item $item){
-		if($item->getId() === 0){
-			$this->putShort(0);
-			return;
-		}
-
-		$this->putShort($item->getId());
-		$this->putByte($item->getCount());
-		$this->putShort($item->getDamage() === null ? -1 : $item->getDamage());
-		$nbt = $item->getCompoundTag();
-		$this->putLShort(strlen($nbt));
-		$this->put($nbt);
-	}
-
-	public function getStringP82(){
-		return $this->get($this->getShort());
-	}
-
-	public function putStringP82($v){
-		$this->putShort(strlen($v));
-		$this->put($v);
 	}
 
 	//TODO: varint64

@@ -763,14 +763,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public function setDisplayName($name){
 		$this->displayName = $name;
 		if($this->spawned){
-			$this->server->updatePlayerListData($this->getUniqueId(), $this->getId(), $this->getDisplayName(), $this->getSkinId(), $this->getSkinData());
+			$this->server->updatePlayerListData($this->getUniqueId(), $this->getId(), $this->getDisplayName(), $this->getSkinId(), $this->getSkinData(), $this->protocol);
 		}
 	}
 
 	public function setSkin($str, $skinId){
 		parent::setSkin($str, $skinId);
 		if($this->spawned){
-			$this->server->updatePlayerListData($this->getUniqueId(), $this->getId(), $this->getDisplayName(), $skinId, $str);
+			$this->server->updatePlayerListData($this->getUniqueId(), $this->getId(), $this->getDisplayName(), $skinId, $str, $this->protocol);
 		}
 	}
 
@@ -817,7 +817,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			if($oldLevelDimension == ChangeDimensionPacket::DIMENSION_END && $this->protocol < 100) $oldLevelDimension = ChangeDimensionPacket::DIMENSION_NORMAL;
 			if($targetLevelDimension != $oldLevelDimension){
 				$pk = new ChangeDimensionPacket();
-				$pk->dimension = $targetLevel->getDimension();
+				$pk->dimension = $targetLevelDimension;
 				$pk->x = $this->x;
 				$pk->y = $this->y;
 				$pk->z = $this->z;
@@ -1379,7 +1379,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}else{
 			$pk = new ContainerSetContentPacket();
 			$pk->windowid = ContainerSetContentPacket::SPECIAL_CREATIVE;
-			$pk->slots = array_merge(Item::getCreativeItems(), $this->personalCreativeItems);
+			$pk->slots = array_merge(Item::getCreativeItems($this->protocol) ?? [], $this->personalCreativeItems);
 			$this->dataPacket($pk);
 		}
 
@@ -1506,7 +1506,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$pk->target = $entity->getId();
 				$this->server->broadcastPacket($entity->getViewers(), $pk);
 
-				if($this->protocol <= 91){
+				if($this->protocol < 92){
 					$pk = new TakeItemEntityPacket();
 					$pk->eid = 0;
 					$pk->target = $entity->getId();
@@ -1550,7 +1550,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						$pk->target = $entity->getId();
 						$this->server->broadcastPacket($entity->getViewers(), $pk);
 
-						if($this->protocol <= 91){
+						if($this->protocol < 92){
 							$pk = new TakeItemEntityPacket();
 							$pk->eid = 0;
 							$pk->target = $entity->getId();
@@ -1751,7 +1751,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	public function sendAttributes(bool $sendAll = false){
 		$entries = $sendAll ? $this->attributeMap->getAll() : $this->attributeMap->needSend();
-		if($this->protocol <= 102){
+		if($this->protocol < 105){
 			$entries = array_filter($entries, function($e){ return $e->getId() !== Attribute::ABSORPTION; });
 		}
 		if(count($entries) > 0){
@@ -1889,13 +1889,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->timings->stopTiming();
 
 		//TODO: remove this workaround (broken client MCPE 1.0.0)
-		if(count($this->messageQueue) > 0){
+		/*if(count($this->messageQueue) > 0){
 			$pk = new TextPacket();
 			$pk->type = TextPacket::TYPE_RAW;
 			$pk->message = implode("\n", $this->messageQueue);
 			$this->dataPacket($pk);
 			$this->messageQueue = [];
-		}
+		}*/
 
 		return true;
 	}
@@ -2130,7 +2130,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}else{
 			$pk = new ContainerSetContentPacket();
 			$pk->windowid = ContainerSetContentPacket::SPECIAL_CREATIVE;
-			$pk->slots = array_merge(Item::getCreativeItems(), $this->personalCreativeItems);
+			$pk->slots = array_merge(Item::getCreativeItems($this->protocol) ?? [], $this->personalCreativeItems);
 			$this->dataPacket($pk);
 		}
 
@@ -2222,7 +2222,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 				$this->randomClientId = $packet->clientId;
 
-				$this->uuid = UUID::fromString($packet->clientUUID);
+				$this->uuid = $packet->clientUUID;
 				$this->rawUUID = $this->uuid->toBinary();
 
 				$valid = true;
@@ -2270,11 +2270,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$infoPacket->mustAccept = $this->server->getResourcePackManager()->resourcePacksRequired();
 				$this->directDataPacket($infoPacket);
 
-				if($this->isConnected() && $this->protocol <= 39){
+				if($this->isConnected() && $this->protocol < 41){
 					$this->viewDistance = $this->server->getViewDistance();
 					$this->spawnThreshold = (int) (min($this->viewDistance, $this->server->getProperty("chunk-sending.spawn-radius", 4)) ** 2 * M_PI);
 				}
-				if($this->isConnected() && $this->protocol <= 84 && !$this->server->getResourcePackManager()->resourcePacksRequired()){
+				if($this->isConnected() && $this->protocol < 90 && !$this->server->getResourcePackManager()->resourcePacksRequired()){
 					$this->processLogin();
 				}
 				break;
@@ -3159,7 +3159,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					break;
 				}*/
 
-				$recipe = $this->server->getCraftingManager()->getRecipe($packet->id);
+				$recipe = $this->server->getCraftingManager()->getRecipe($packet->id, $this->protocol);
 
 				if($this->craftingType === self::CRAFTING_ANVIL){
 					$anvilInventory = $this->windowIndex[$packet->windowId] ?? null;
@@ -3212,7 +3212,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					 * TODO: Remove recipe correction and fix desktop crafting recipes properly.
 					 * In fact, TODO: Rewrite crafting entirely.
 					 */
-					$possibleRecipes = $this->server->getCraftingManager()->getRecipesByResult($packet->output[0]);
+					$possibleRecipes = $this->server->getCraftingManager()->getRecipesByResult($packet->output[0], $this->protocol);
 					if(!$packet->output[0]->equals($recipe->getResult())){
 						$this->server->getLogger()->debug("Mismatched desktop recipe received from player " . $this->getName() . ", expected " . $recipe->getResult() . ", got " . $packet->output[0]);
 					}
@@ -3545,7 +3545,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	}
 
 	/** @var string[] */
-	private $messageQueue = [];
+	//private $messageQueue = [];
 
 	/**
 	 * @param Item $item
@@ -3666,13 +3666,22 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		//TODO: Remove this workaround (broken client MCPE 1.0.0)
-		$this->messageQueue[] = $this->server->getLanguage()->translateString($message);
-		/*
-		$pk = new TextPacket();
-		$pk->type = TextPacket::TYPE_RAW;
-		$pk->message = $this->server->getLanguage()->translateString($message);
-		$this->dataPacket($pk);
-		*/
+		//$this->messageQueue[] = $this->server->getLanguage()->translateString($message);
+		if($this->protocol < 70){
+			$mes = explode("\n", $this->server->getLanguage()->translateString($message));
+			foreach($mes as $m){
+				if($m == "") $m = " ";
+				$pk = new TextPacket();
+				$pk->type = TextPacket::TYPE_RAW;
+				$pk->message = $m;
+				$this->dataPacket($pk);
+			}
+		}else{
+			$pk = new TextPacket();
+			$pk->type = TextPacket::TYPE_RAW;
+			$pk->message = $this->server->getLanguage()->translateString($message);
+			$this->dataPacket($pk);
+		}
 	}
 
 	public function sendTranslation($message, array $parameters = []){

@@ -260,46 +260,67 @@ class Item implements ItemIds, \JsonSerializable{
 			}
 		}
 
-		self::initCreativeItems();
+		self::initCreativeItems(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p107/creativeitems.json", 113, [110, 111, 112, 113]);
+		self::initCreativeItems(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p107/creativeitems.json", 107, [105, 106, 107]);
+		self::initCreativeItems(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p107/creativeitems.json", 102, [92, 100, 101, 102]);
+		self::initCreativeItems(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p91/creativeitems.json", 91, [90, 91]);
+		self::initCreativeItems(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p82/creativeitems.json", 82, [81, 82, 83, 84]);
+		self::initCreativeItems(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p70/creativeitems.json", 70, [41, 42, 43, 44, 45, 46, 60, 70]);
+		self::initCreativeItems(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p38/creativeitems.json", 38, [37, 38, 39]);
+		self::initCreativeItems(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p34/creativeitems.json", 34, [28, 29, 30, 31, 32, 33, 34]);
 	}
 
 	private static $creative = [];
+	private static $protocolBaseMap = [];
 
-	private static function initCreativeItems(){
-		self::clearCreativeItems();
+	private static function getBaseProtocol(int $protocol) : int{
+		return self::$protocolBaseMap[$protocol] ?? $protocol;
+	}
 
-		$creativeItems = new Config(Server::getInstance()->getFilePath() . "src/pocketmine/resources/creativeitems.json", Config::JSON, []);
+	private static function initCreativeItems(string $filePath, int $baseProtocol, array $aliasProtocols = []){
+		$protocols = array_merge([$baseProtocol], $aliasProtocols);
+		foreach($protocols as $protocol){
+			self::$protocolBaseMap[$protocol] = $baseProtocol;
+		}
+		self::clearCreativeItems($baseProtocol);
+
+		$creativeItems = new Config($filePath, Config::JSON, []);
 
 		foreach($creativeItems->getAll() as $data){
 			$item = Item::get($data["id"], $data["damage"], $data["count"], $data["nbt"]);
 			if($item->getName() === "Unknown"){
 				continue;
 			}
-			self::addCreativeItem($item);
+			self::addCreativeItem($item, $baseProtocol);
 		}
 	}
 
-	public static function clearCreativeItems(){
-		Item::$creative = [];
+	public static function clearCreativeItems(int $protocol){
+		$baseProtocol = self::getBaseProtocol($protocol);
+		Item::$creative[$baseProtocol] = [];
 	}
 
-	public static function getCreativeItems() : array{
-		return Item::$creative;
+	public static function getCreativeItems(int $protocol) : ?array{
+		$baseProtocol = self::getBaseProtocol($protocol);
+		return Item::$creative[$baseProtocol];
 	}
 
-	public static function addCreativeItem(Item $item){
-		Item::$creative[] = clone $item;
+	public static function addCreativeItem(Item $item, int $protocol){
+		$baseProtocol = self::getBaseProtocol($protocol);
+		Item::$creative[$baseProtocol][] = clone $item;
 	}
 
-	public static function removeCreativeItem(Item $item){
-		$index = self::getCreativeItemIndex($item);
+	public static function removeCreativeItem(Item $item, int $protocol){
+		$index = self::getCreativeItemIndex($item, $protocol);
+		$baseProtocol = self::getBaseProtocol($protocol);
 		if($index !== -1){
-			unset(Item::$creative[$index]);
+			unset(Item::$creative[$index][$baseProtocol]);
 		}
 	}
 
-	public static function isCreativeItem(Item $item) : bool{
-		foreach(Item::$creative as $i => $d){
+	public static function isCreativeItem(Item $item, int $protocol) : bool{
+		$baseProtocol = self::getBaseProtocol($protocol);
+		foreach(Item::$creative[$baseProtocol] as $i => $d){
 			if($item->equals($d, !$item->isTool())){
 				return true;
 			}
@@ -311,12 +332,14 @@ class Item implements ItemIds, \JsonSerializable{
 	/**
 	 * @return Item
 	 */
-	public static function getCreativeItem(int $index){
-		return isset(Item::$creative[$index]) ? Item::$creative[$index] : null;
+	public static function getCreativeItem(int $index, int $protocol){
+		$baseProtocol = self::getBaseProtocol($protocol);
+		return isset(Item::$creative[$baseProtocol][$index]) ? Item::$creative[$baseProtocol][$index] : null;
 	}
 
-	public static function getCreativeItemIndex(Item $item) : int{
-		foreach(Item::$creative as $i => $d){
+	public static function getCreativeItemIndex(Item $item, int $protocol) : int{
+		$baseProtocol = self::getBaseProtocol($protocol);
+		foreach(Item::$creative[$baseProtocol] as $i => $d){
 			if($item->equals($d, !$item->isTool())){
 				return $i;
 			}
@@ -841,7 +864,7 @@ class Item implements ItemIds, \JsonSerializable{
 	}
 
 	public function hasAnyDamageValue() : bool{
-		return $this->meta === -1;
+		return $this->meta === -1 || $this->meta >= 0xFFFF;
 	}
 
 	public function getMaxStackSize() : int{

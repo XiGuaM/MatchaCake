@@ -40,11 +40,4 @@ class ShowCreditsPacket extends DataPacket{
 		$this->putVarInt($this->type);
 	}
 
-	/**
-	 * @return PacketName|string
-	 */
-	public function getName(){
-		return "ShowCreditsPacket";
-	}
-
 }

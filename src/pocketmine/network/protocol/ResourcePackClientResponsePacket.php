@@ -52,11 +52,4 @@ class ResourcePackClientResponsePacket extends DataPacket{
 		}
 	}
 
-	/**
-	 * @return string
-	 */
-	public function getName(){
-		return "ResourcePackClientResponsePacket";
-	}
-
 }

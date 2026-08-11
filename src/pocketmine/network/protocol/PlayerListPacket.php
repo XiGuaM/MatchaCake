@@ -66,8 +66,10 @@ class PlayerListPacket extends DataPacket{
 					$this->putUUID($d[0]);
 					$this->putLong($d[1]);
 					$this->putString($d[2]);
-					if($protocol <= 34){
+					if($protocol < 37){
 						$this->putByte($d[3] == "Standard_CustomSlim" ? 1 : 0);
+					}elseif($protocol < 41){
+						$this->putShort($d[3] == "Standard_CustomSlim" ? 256 : 0);
 					}else{
 						$this->putString($d[3]);
 					}
