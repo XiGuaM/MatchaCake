@@ -96,16 +96,16 @@ class Piston extends Solid{
 		}*/
 		if($player->pitch > 45){
 			$this->meta = 1;
-		} elseif($player->pitch < -45){
+		}elseif($player->pitch < -45){
 			$this->meta = 0;
-		} else {
+		}else{
 			if($player->yaw <= 45 || $player->yaw > 315){
 				$this->meta = 3;
-			} elseif($player->yaw > 45 && $player->yaw <= 135){
+			}elseif($player->yaw > 45 && $player->yaw <= 135){
 				$this->meta = 4;
-			} elseif($player->yaw > 135 && $player->yaw <= 225){
+			}elseif($player->yaw > 135 && $player->yaw <= 225){
 				$this->meta = 2;
-			} else {
+			}else{
 				$this->meta = 5;
 			}
 		}

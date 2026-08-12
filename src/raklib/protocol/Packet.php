@@ -64,7 +64,7 @@ abstract class Packet {
 			$this->offset = strlen($this->buffer) - 1;
 
 			return "";
-		} elseif($len === true){
+		}elseif($len === true){
 			return substr($this->buffer, $this->offset);
 		}
 
@@ -113,7 +113,7 @@ abstract class Packet {
 		if($version === 4){
 			$addr = ((~$this->getByte()) & 0xff) . "." . ((~$this->getByte()) & 0xff) . "." . ((~$this->getByte()) & 0xff) . "." . ((~$this->getByte()) & 0xff);
 			$port = $this->getShort(false);
-		} else {
+		}else{
 			// TODO: IPv6
 		}
 	}
@@ -164,7 +164,7 @@ abstract class Packet {
 				$this->putByte((~((int) $b)) & 0xff);
 			}
 			$this->putShort($port);
-		} else {
+		}else{
 			// IPv6
 		}
 	}

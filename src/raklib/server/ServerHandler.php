@@ -130,7 +130,7 @@ class ServerHandler {
 				]);
 				$buffer = substr($packet, $offset);
 				$this->instance->handleEncapsulated($identifier, EncapsulatedPacket::fromBinary($buffer, true), $flags);
-			} elseif($id === RakLib::PACKET_RAW){
+			}elseif($id === RakLib::PACKET_RAW){
 				$len = ord($packet [
 					$offset++
 				]);
@@ -140,7 +140,7 @@ class ServerHandler {
 				$offset += 2;
 				$payload = substr($packet, $offset);
 				$this->instance->handleRaw($address, $port, $payload);
-			} elseif($id === RakLib::PACKET_SET_OPTION){
+			}elseif($id === RakLib::PACKET_SET_OPTION){
 				$len = ord($packet [
 					$offset++
 				]);
@@ -148,7 +148,7 @@ class ServerHandler {
 				$offset += $len;
 				$value = substr($packet, $offset);
 				$this->instance->handleOption($name, $value);
-			} elseif($id === RakLib::PACKET_OPEN_SESSION){
+			}elseif($id === RakLib::PACKET_OPEN_SESSION){
 				$len = ord($packet [
 					$offset++
 				]);
@@ -163,7 +163,7 @@ class ServerHandler {
 				$offset += 2;
 				$clientID = Binary::readLong(substr($packet, $offset, 8));
 				$this->instance->openSession($identifier, $address, $port, $clientID);
-			} elseif($id === RakLib::PACKET_CLOSE_SESSION){
+			}elseif($id === RakLib::PACKET_CLOSE_SESSION){
 				$len = ord($packet [
 					$offset++
 				]);
@@ -174,7 +174,7 @@ class ServerHandler {
 				]);
 				$reason = substr($packet, $offset, $len);
 				$this->instance->closeSession($identifier, $reason);
-			} elseif($id === RakLib::PACKET_PING){
+			}elseif($id === RakLib::PACKET_PING){
 				$len = ord($packet [
 					$offset++
 				]);
@@ -185,13 +185,13 @@ class ServerHandler {
 				]);
 				$ping = substr($packet, $offset, $len);
 				$this->instance->handlePing($identifier, $ping);
-			} elseif($id === RakLib::PACKET_INVALID_SESSION){
+			}elseif($id === RakLib::PACKET_INVALID_SESSION){
 				$len = ord($packet [
 					$offset++
 				]);
 				$identifier = substr($packet, $offset, $len);
 				$this->instance->closeSession($identifier, "Invalid session");
-			} elseif($id === RakLib::PACKET_ACK_NOTIFICATION){
+			}elseif($id === RakLib::PACKET_ACK_NOTIFICATION){
 				$len = ord($packet [
 					$offset++
 				]);

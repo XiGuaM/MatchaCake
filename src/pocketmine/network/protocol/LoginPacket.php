@@ -78,7 +78,7 @@ class LoginPacket extends DataPacket{
 				$str = $this->getString();
 				if($this->protocol < 110) $str = zlib_decode($str, 1024 * 1024 * 64);
 				$this->setBuffer($str, 0);
-			} else {
+			}else{
 				$str = zlib_decode($this->get($this->getInt()), 1024 * 1024 * 64);
 				$this->setBuffer($str, 0);
 			}

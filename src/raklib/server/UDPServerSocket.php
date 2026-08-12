@@ -68,7 +68,7 @@ class UDPServerSocket {
 		if(@socket_bind($this->socket, $interface, $port) === true){
 			socket_set_option($this->socket, SOL_SOCKET, SO_REUSEADDR, 0);
 			$this->setSendBuffer(1024 * 1024 * 8)->setRecvBuffer(1024 * 1024 * 8);
-		} else {
+		}else{
 			$logger->critical("**** 无法绑定到端口 " . $interface . ":" . $port . "!", true, true, 0);
 			$logger->critical("可能有服务器已经在该端口上运行？", true, true, 0);
 			exit(1);

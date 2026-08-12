@@ -82,7 +82,7 @@ class Item implements ItemIds, \JsonSerializable{
 		return false;
 	}
 
-	public static function init($readFromJson = false){
+	public static function init(){
 		if(self::$list === null){
 			//TODO: Sort this mess into some kind of order
 			self::$list = new \SplFixedArray(65536);
@@ -314,7 +314,7 @@ class Item implements ItemIds, \JsonSerializable{
 		$index = self::getCreativeItemIndex($item, $protocol);
 		$baseProtocol = self::getBaseProtocol($protocol);
 		if($index !== -1){
-			unset(Item::$creative[$index][$baseProtocol]);
+			unset(Item::$creative[$baseProtocol][$index]);
 		}
 	}
 

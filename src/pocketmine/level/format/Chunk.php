@@ -774,7 +774,7 @@ class Chunk{
 		for($y = 0; $y < $subChunkCount; ++$y){
 			if(!isset($this->subChunks[$y]) || $this->subChunks[$y] instanceof EmptySubChunk){
 				$result .= (new SubChunk())->networkSerialize();
-			} else {
+			}else{
 				$result .= $this->subChunks[$y]->networkSerialize();
 			}
 		}

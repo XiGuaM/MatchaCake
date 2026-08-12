@@ -207,7 +207,7 @@ class CaveCommand extends VanillaCommand{
 			}
 
 			//if($level->getBlock(new Vector3($s2[0], $s2[1] - 4, $s2[2]))->getId() != 0 && $cave[3][2] && mt_rand(0, 100) / 100 > 0.5) $this->tiankengy($level, $s2[0], $s2[1], $s2[2], $l * 0.6, 11, 0);
-		} else if($cave[3][2]){
+		}else if($cave[3][2]){
 			$l = $cave[4];
 			if($pitch < -10 && $pitch > -45 && $level->getBlock(new Vector3($s2[0], $s2[1] - 3, $s2[2]))->getId() != 0) $this->tiankengy($level, $s2[0], $s2[1], $s2[2], $l / 2, 11, 0);
 		}*/

@@ -559,6 +559,23 @@ class Level implements ChunkManager, Metadatable{
 		}
 	}
 
+	public function broadcastLevelEvent(Vector3 $pos, int $evid, int $data = 0) {
+		$pk = new LevelEventPacket();
+		$pk->evid = $evid;
+		$pk->data = $data;
+		list($pk->x, $pk->y, $pk->z) = [$pos->x, $pos->y, $pos->z];
+		$this->addChunkPacket($pos->x >> 4, $pos->z >> 4, $pk);
+	}
+
+	public function broadcastLevelSoundEvent(Vector3 $pos, int $soundId, int $pitch = 1, int $extraData = -1) {
+		$pk = new LevelSoundEventPacket();
+		$pk->sound = $soundId;
+		$pk->pitch = $pitch;
+		$pk->extraData = $extraData;
+		list($pk->x, $pk->y, $pk->z) = [$pos->x, $pos->y, $pos->z];
+		$this->addChunkPacket($pos->x >> 4, $pos->z >> 4, $pk);
+	}
+
 	public function getAutoSave() : bool{
 		return $this->autoSave;
 	}
@@ -1300,9 +1317,9 @@ class Level implements ChunkManager, Metadatable{
 		$index = Level::blockHash($x, $y, $z);
 		if($cached and isset($this->blockCache[$index])){
 			return $this->blockCache[$index];
-		} elseif($y >= 0 and $y < $this->provider->getWorldHeight() and isset($this->chunks[$chunkIndex = Level::chunkHash($x >> 4, $z >> 4)])){
+		}elseif($y >= 0 and $y < $this->provider->getWorldHeight() and isset($this->chunks[$chunkIndex = Level::chunkHash($x >> 4, $z >> 4)])){
 			$fullState = $this->chunks[$chunkIndex]->getFullBlock($x & 0x0f, $y & Level::Y_MASK, $z & 0x0f);
-		} else {
+		}else{
 			$fullState = 0;
 		}
 

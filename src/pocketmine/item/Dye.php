@@ -45,7 +45,7 @@ class Dye extends Item{
 		if($meta === 3){
 			$this->block = Block::get(Item::COCOA_BLOCK);
 			parent::__construct(self::DYE, 3, $count, "Cocoa Beans");
-		} else {
+		}else{
 			parent::__construct(self::DYE, $meta, $count, $this->getNameByMeta($meta));
 		}
 	}

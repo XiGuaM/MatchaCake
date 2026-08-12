@@ -75,7 +75,7 @@ class CocoaBlock extends Solid {
 				$this->getLevel()->useBreakOn($this);
 				return Level::BLOCK_UPDATE_NORMAL;
 			}
-		} elseif($type === Level::BLOCK_UPDATE_RANDOM){
+		}elseif($type === Level::BLOCK_UPDATE_RANDOM){
 			if(mt_rand(0, 45) === 1){
 				if($this->meta <= 7){
 					$block = clone $this;
@@ -83,11 +83,11 @@ class CocoaBlock extends Solid {
 					Server::getInstance()->getPluginManager()->callEvent($ev = new BlockGrowEvent($this, $block));
 					if(!$ev->isCancelled()){
 						$this->getLevel()->setBlock($this, $ev->getNewState(), true, true);
-					} else {
+					}else{
 						return Level::BLOCK_UPDATE_RANDOM;
 					}
 				}
-			} else {
+			}else{
 				return Level::BLOCK_UPDATE_RANDOM;
 			}
 		}
@@ -115,7 +115,7 @@ class CocoaBlock extends Solid {
 		$drops = [];
 		if($this->meta >= 8){
 			$drops[] = [Item::DYE, 3, 3];
-		} else {
+		}else{
 			$drops[] = [Item::DYE, 3, 1];
 		}
 		return $drops;

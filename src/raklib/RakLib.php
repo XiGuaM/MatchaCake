@@ -65,7 +65,7 @@ if(!extension_loaded("sockets")){
 if(!extension_loaded("pthreads")){
 	echo "[CRITICAL] Unable to find the pthreads extension." . PHP_EOL;
 	++$errors;
-} else {
+}else{
 	$pthreads_version = phpversion("pthreads");
 	if(substr_count($pthreads_version, ".") < 2){
 		$pthreads_version = "0.$pthreads_version";

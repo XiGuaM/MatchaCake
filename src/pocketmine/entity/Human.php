@@ -41,6 +41,8 @@ use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\network\protocol\AddPlayerPacket;
+use pocketmine\network\protocol\RemoveEntityPacket;
+use pocketmine\network\protocol\RemovePlayerPacket;
 use pocketmine\Player;
 use pocketmine\utils\UUID;
 
@@ -663,6 +665,24 @@ class Human extends Creature implements ProjectileSource, InventoryHolder{
 			if(!($this instanceof Player)){
 				$this->server->removePlayerListData($this->getUniqueId(), [$player]);
 			}
+		}
+	}
+
+	public function despawnFrom(Player $player, bool $send = true){
+		if(isset($this->hasSpawned[$player->getLoaderId()])){
+			if($send){
+				if($player->getProtocol() < 81){
+					$pk = new RemovePlayerPacket();
+					$pk->eid = $this->id;
+					$pk->clientId = $this->uuid;
+					$player->dataPacket($pk);
+				}else{
+					$pk = new RemoveEntityPacket();
+					$pk->eid = $this->id;
+					$player->dataPacket($pk);
+				}
+			}
+			unset($this->hasSpawned[$player->getLoaderId()]);
 		}
 	}
 

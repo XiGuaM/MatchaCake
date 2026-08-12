@@ -80,7 +80,7 @@ class Network {
 		foreach($this->interfaces as $interface){
 			try {
 				$interface->process();
-			} catch(\Throwable $e){
+			}catch(\Throwable $e){
 				$logger = $this->server->getLogger();
 				if(\pocketmine\DEBUG > 1){
 					if($logger instanceof MainLogger){
@@ -161,10 +161,10 @@ class Network {
 				if($packet->getProtocol() <= 70){
 					$buf = $stream->get($stream->getInt());
 					$protocol = $p->getProtocol() ?? $packet->getProtocol();
-				} elseif($p82flag || ($p->getProtocol() !== null && $p->getProtocol() <= 84)){
+				}elseif($p82flag || ($p->getProtocol() !== null && $p->getProtocol() <= 84)){
 					$buf = $stream->get($stream->getInt());
 					$protocol = $p->getProtocol() ?? 84;
-				} else {
+				}else{
 					$buf = $stream->getString();
 					$protocol = $p->getProtocol() ?? Info::CURRENT_PROTOCOL;
 				}

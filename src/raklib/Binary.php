@@ -134,10 +134,10 @@ class Binary {
 		if($signed){
 			if(PHP_INT_SIZE === 8){
 				return $b << 56 >> 56;
-			} else {
+			}else{
 				return $b << 24 >> 24;
 			}
-		} else {
+		}else{
 			return $b;
 		}
 	}
@@ -168,7 +168,7 @@ class Binary {
 	public static function readSignedShort($str){
 		if(PHP_INT_SIZE === 8){
 			return unpack("n", $str)[1] << 48 >> 48;
-		} else {
+		}else{
 			return unpack("n", $str)[1] << 16 >> 16;
 		}
 	}
@@ -195,10 +195,10 @@ class Binary {
 		if($signed){
 			if(PHP_INT_SIZE === 8){
 				return $unpacked << 48 >> 48;
-			} else {
+			}else{
 				return $unpacked << 16 >> 16;
 			}
-		} else {
+		}else{
 			return $unpacked;
 		}
 	}
@@ -215,7 +215,7 @@ class Binary {
 	public static function readInt($str){
 		if(PHP_INT_SIZE === 8){
 			return unpack("N", $str)[1] << 32 >> 32;
-		} else {
+		}else{
 			return unpack("N", $str)[1];
 		}
 	}
@@ -227,7 +227,7 @@ class Binary {
 	public static function readLInt($str){
 		if(PHP_INT_SIZE === 8){
 			return unpack("V", $str)[1] << 32 >> 32;
-		} else {
+		}else{
 			return unpack("V", $str)[1];
 		}
 	}
@@ -273,7 +273,7 @@ class Binary {
 			list(, $int1, $int2) = unpack("N*", $x);
 
 			return ($int1 << 32) | $int2;
-		} else {
+		}else{
 			$value = "0";
 			for($i = 0; $i < 8; $i += 2){
 				$value = bcmul($value, "65536", 0);
@@ -291,7 +291,7 @@ class Binary {
 	public static function writeLong($value){
 		if(PHP_INT_SIZE === 8){
 			return pack("NN", $value >> 32, $value & 0xFFFFFFFF);
-		} else {
+		}else{
 			$x = "";
 
 			if(bccomp($value, "0") == -1){

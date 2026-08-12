@@ -2106,14 +2106,14 @@ class Server{
 					$cloned->encode($protocol);
 					if($protocol > 84){
 						$str .= Binary::writeUnsignedVarInt(strlen($cloned->buffer)) . $cloned->buffer;
-					} else {
+					}else{
 						$str .= Binary::writeInt(strlen($cloned->buffer)) . $cloned->buffer;
 					}
-				} else {
+				}else{
 					// what f**k is this
 					if($protocol > 84){
 						$str .= Binary::writeUnsignedVarInt(strlen($pk)) . $pk;
-					} else {
+					}else{
 						$str .= Binary::writeInt(strlen($pk)) . $pk;
 					}
 				}
@@ -2127,7 +2127,7 @@ class Server{
 			if(!$forceSync && $this->networkCompressionAsync){
 				$task = new CompressBatchedTask($str, $targets, $this->networkCompressionLevel, $protocol);
 				$this->getScheduler()->scheduleAsyncTask($task);
-			} else {
+			}else{
 				$this->broadcastPacketsCallback(zlib_encode($str, ZLIB_ENCODING_DEFLATE, $this->networkCompressionLevel), $targets, $protocol);
 			}
 		}

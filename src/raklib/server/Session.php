@@ -132,6 +132,11 @@ class Session {
 
 	private $pingAverage = [0.025];
 
+	private $retryCount = [];
+
+	const MAX_RETRIES = 4;
+	const PACKET_LIFETIME = 30.0;
+
 	public function __construct(private ?SessionManager $sessionManager, private $address, private $port){
 		$this->sendQueue = new DATA_PACKET_4();
 		$this->lastUpdate = microtime(true);
@@ -188,6 +193,7 @@ class Session {
 				$pk->sendTime = $time;
 				$pk->encode();
 				$this->recoveryQueue[$pk->seqNumber] = $pk;
+				$this->retryCount[$pk->seqNumber] = ($this->retryCount[$pk->seqNumber] ?? 0);
 				unset($this->packetToSend[$k]);
 				$this->sendPacket($pk);
 
@@ -211,10 +217,25 @@ class Session {
 		}
 
 		foreach($this->recoveryQueue as $seq => $pk){
-			if($pk->sendTime < (time() - 8)){
-				$this->packetToSend[] = $pk;
+			if($pk->sendTime < (time() - self::PACKET_LIFETIME)){
 				unset($this->recoveryQueue[$seq]);
-			} else {
+				unset($this->retryCount[$seq]);
+				continue;
+			}
+
+			$retries = $this->retryCount[$seq] ?? 0;
+			if($retries >= self::MAX_RETRIES){
+				unset($this->recoveryQueue[$seq]);
+				unset($this->retryCount[$seq]);
+				continue;
+			}
+
+			$backoff = pow(2, $retries);
+			if($pk->sendTime < (time() - $backoff)){
+				$this->packetToSend[] = $pk;
+				$this->retryCount[$seq] = $retries + 1;
+				unset($this->recoveryQueue[$seq]);
+			}else{
 				break;
 			}
 		}
@@ -222,7 +243,7 @@ class Session {
 		foreach($this->receivedWindow as $seq => $bool){
 			if($seq < $this->windowStart){
 				unset($this->receivedWindow[$seq]);
-			} else {
+			}else{
 				break;
 			}
 		}
@@ -244,6 +265,7 @@ class Session {
 			$this->sendPacket($this->sendQueue);
 			$this->sendQueue->sendTime = microtime(true);
 			$this->recoveryQueue[$this->sendQueue->seqNumber] = $this->sendQueue;
+			$this->retryCount[$this->sendQueue->seqNumber] = 0;
 			$this->sendQueue = new DATA_PACKET_4();
 		}
 	}
@@ -263,13 +285,14 @@ class Session {
 			if($pk->needACK){
 				$packet->packets[] = clone $pk;
 				$pk->needACK = false;
-			} else {
+			}else{
 				$packet->packets[] = $pk->toBinary();
 			}
 
 			$this->sendPacket($packet);
 			$packet->sendTime = microtime(true);
 			$this->recoveryQueue[$packet->seqNumber] = $packet;
+			$this->retryCount[$packet->seqNumber] = 0;
 
 			return;
 		}
@@ -281,7 +304,7 @@ class Session {
 		if($pk->needACK){
 			$this->sendQueue->packets[] = clone $pk;
 			$pk->needACK = false;
-		} else {
+		}else{
 			$this->sendQueue->packets[] = $pk->toBinary();
 		}
 	}
@@ -321,7 +344,7 @@ class Session {
 				$pk->buffer = $buffer;
 				if($count > 0){
 					$pk->messageIndex = $this->messageIndex++;
-				} else {
+				}else{
 					$pk->messageIndex = $packet->messageIndex;
 				}
 				if($pk->reliability === 3){
@@ -330,7 +353,7 @@ class Session {
 				}
 				$this->addToQueue($pk, $flags | RakLib::PRIORITY_IMMEDIATE);
 			}
-		} else {
+		}else{
 			$this->addToQueue($packet, $flags);
 		}
 	}
@@ -345,7 +368,7 @@ class Session {
 				return;
 			}
 			$this->splitPackets[$packet->splitID] = [$packet->splitIndex => $packet];
-		} else {
+		}else{
 			$this->splitPackets[$packet->splitID][$packet->splitIndex] = $packet;
 		}
 
@@ -366,7 +389,7 @@ class Session {
 	private function handleEncapsulatedPacket(EncapsulatedPacket $packet){
 		if($packet->messageIndex === null){
 			$this->handleEncapsulatedPacketRoute($packet);
-		} else {
+		}else{
 			if($packet->messageIndex < $this->reliableWindowStart || $packet->messageIndex > $this->reliableWindowEnd){
 				return;
 			}
@@ -391,7 +414,7 @@ class Session {
 						unset($this->reliableWindow[$index]);
 					}
 				}
-			} else {
+			}else{
 				$this->reliableWindow[$packet->messageIndex] = $packet;
 			}
 		}
@@ -438,7 +461,7 @@ class Session {
 					$sendPacket->reliability = 0;
 					$sendPacket->buffer = $pk->buffer;
 					$this->addToQueue($sendPacket, RakLib::PRIORITY_IMMEDIATE);
-				} elseif($id === CLIENT_HANDSHAKE_DataPacket::$ID){
+				}elseif($id === CLIENT_HANDSHAKE_DataPacket::$ID){
 					$dataPacket = new CLIENT_HANDSHAKE_DataPacket();
 					$dataPacket->buffer = $packet->buffer;
 					$dataPacket->decode();
@@ -449,9 +472,9 @@ class Session {
 						$this->sessionManager->openSession($this);
 					}
 				}
-			} elseif($id === CLIENT_DISCONNECT_DataPacket::$ID){
+			}elseif($id === CLIENT_DISCONNECT_DataPacket::$ID){
 				$this->disconnect("client disconnect");
-			} elseif($id === PING_DataPacket::$ID){
+			}elseif($id === PING_DataPacket::$ID){
 				$dataPacket = new PING_DataPacket();
 				$dataPacket->buffer = $packet->buffer;
 				$dataPacket->decode();
@@ -465,11 +488,11 @@ class Session {
 				$sendPacket->buffer = $pk->buffer;
 				$this->addToQueue($sendPacket);
 			}// TODO: add PING/PONG (0x00/0x03) automatic latency measure
-		} elseif($this->state === self::STATE_CONNECTED){
+		}elseif($this->state === self::STATE_CONNECTED){
 			$this->sessionManager->streamEncapsulated($this, $packet);
 
 			// TODO: stream channels
-		} else {
+		}else{
 			// $this->sessionManager->getLogger()->notice("Received packet before connection: " . bin2hex($packet->buffer));
 		}
 	}
@@ -509,7 +532,7 @@ class Session {
 				foreach($packet->packets as $pk){
 					$this->handleEncapsulatedPacket($pk);
 				}
-			} else {
+			}else{
 				if($packet instanceof ACK){
 					$packet->decode();
 					foreach($packet->packets as $seq){
@@ -528,19 +551,26 @@ class Session {
 							unset($this->recoveryQueue[$seq]);
 						}
 					}
-				} elseif($packet instanceof NACK){
+				}elseif($packet instanceof NACK){
 					$packet->decode();
 					foreach($packet->packets as $seq){
 						if(isset($this->recoveryQueue[$seq])){
 							$pk = $this->recoveryQueue[$seq];
+							$retries = $this->retryCount[$seq] ?? 0;
+							if ($retries >= self::MAX_RETRIES) {
+								unset($this->recoveryQueue[$seq]);
+								unset($this->retryCount[$seq]);
+								continue;
+							}
 							$pk->seqNumber = $this->sendSeqNumber++;
 							$this->packetToSend[] = $pk;
+							$this->retryCount[$seq] = $retries + 1;
 							unset($this->recoveryQueue[$seq]);
 						}
 					}
 				}
 			}
-		} elseif($packet::$ID > 0x00 && $packet::$ID < 0x80){
+		}elseif($packet::$ID > 0x00 && $packet::$ID < 0x80){
 			// Not Data packet :)
 			$packet->decode();
 			if($packet instanceof OPEN_CONNECTION_REQUEST_1){
@@ -550,7 +580,7 @@ class Session {
 				$pk->serverID = $this->sessionManager->getID();
 				$this->sendPacket($pk);
 				$this->state = self::STATE_CONNECTING_1;
-			} elseif($this->state === self::STATE_CONNECTING_1 && $packet instanceof OPEN_CONNECTION_REQUEST_2){
+			}elseif($this->state === self::STATE_CONNECTING_1 && $packet instanceof OPEN_CONNECTION_REQUEST_2){
 				$this->id = $packet->clientID;
 				if($packet->serverPort === $this->sessionManager->getPort() || !$this->sessionManager->portChecking){
 					$this->mtuSize = min(abs($packet->mtuSize), 300);

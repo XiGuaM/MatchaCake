@@ -58,7 +58,7 @@ class BanCommand extends VanillaCommand{
 				$until = null;
 				$sender->getServer()->getNameBans()->addBan($name, $reason = implode(" ", $args), $until, $sender->getName());
 			}
-		} else {
+		}else{
 			$sender->getServer()->getNameBans()->addBan($name);
 		}
 

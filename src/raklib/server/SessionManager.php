@@ -117,6 +117,9 @@ class SessionManager {
 
 	protected $serverId;
 
+	private $pingCount = [];
+	const PING_LIMIT = 10;
+
 	public function __construct(RakLibServer $server, UDPServerSocket $socket){
 		$this->server = $server;
 		$this->socket = $socket;
@@ -188,7 +191,7 @@ class SessionManager {
 				foreach($this->block as $address => $timeout){
 					if($timeout <= $now){
 						unset($this->block[$address]);
-					} else {
+					}else{
 						break;
 					}
 				}
@@ -208,38 +211,86 @@ class SessionManager {
 
 			if(isset($this->ipSec[$source])){
 				$this->ipSec[$source]++;
-			} else {
+			}else{
 				$this->ipSec[$source] = 4;
 			}
 
 			if($len > 0){
-				$pid = ord($buffer [
-					0
-				]);
+				$pid = ord($buffer[0]);
 
-				if($pid === UNCONNECTED_PING::$ID){
-					// No need to create a session for just pings
-					$packet = new UNCONNECTED_PING();
-					$packet->buffer = $buffer;
-					$packet->decode();
-					$pk = new UNCONNECTED_PONG();
-					$pk->serverID = $this->getID();
-					$pk->pingID = $packet->pingID;
-					$pk->serverName = $this->getName();
-					$this->sendPacket($pk, $source, $port);
-				} elseif($pid === UNCONNECTED_PING::$ID){
-					// Ignore it...
-				} elseif(($packet = $this->getPacketFromPool($pid)) !== null){
-					$packet->buffer = $buffer;
-					$this->getSession($source, $port)->handlePacket($packet);
-				} else {
-					$this->streamRaw($source, $port, $buffer);
+				set_error_handler(function($errno, $errstr, $errfile, $errline){
+					throw new \ErrorException($errstr, 0, $errno, $errfile, $errline);
+				}, E_WARNING);
+				try{
+					if($len < 3) throw new \Exception("包长度不足: 需要至少3字节，实际 {$len} 字节");
+					if($pid === UNCONNECTED_PING::$ID){
+						// No need to create a session for just pings
+						$key = $source;
+						$now = time();
+						if(!isset($this->pingCount[$key]) || $this->pingCount[$key]['time'] < $now - 1){
+							$this->pingCount[$key] = ['count' => 1, 'time' => $now];
+						}else{
+							$this->pingCount[$key]['count']++;
+							if($this->pingCount[$key]['count'] > self::PING_LIMIT){
+								return true;
+							}
+						}
+						$packet = new UNCONNECTED_PING();
+						$packet->buffer = $buffer;
+						$packet->decode();
+						$pk = new UNCONNECTED_PONG();
+						$pk->serverID = $this->getID();
+						$pk->pingID = $packet->pingID;
+						$pk->serverName = $this->getName();
+						$this->sendPacket($pk, $source, $port);
+					}elseif($pid === UNCONNECTED_PING::$ID){
+						// Ignore it...
+					}elseif(($packet = $this->getPacketFromPool($pid)) !== null){
+						$packet->buffer = $buffer;
+						$this->getSession($source, $port)->handlePacket($packet);
+					}else{
+						$this->streamRaw($source, $port, $buffer);
+					}
+				}catch(\Exception $e){
+					$this->handleMalformedPacket($source, $port, $buffer, $e);
+				}finally{
+					restore_error_handler();
 				}
 			}
 			return true;
 		}
 
 		return false;
+	}
+
+	private function handleMalformedPacket($source, $port, $buffer, $e){
+		$id = $source . ":" . $port;
+
+		$this->getLogger()->warning("§6检测到畸形包从§e $id §6发出: §e" . $e->getMessage());
+		$this->getLogger()->debug("buffer: " . bin2hex(substr($buffer, 0, 64)) . "...");
+
+		if(isset($this->sessions[$id])){
+			$this->removeSession($this->sessions[$id], "malformed packet");
+		}
+
+		$this->handlePotentialAttack($source);
+	}
+
+	private function handlePotentialAttack($source){
+		static $malformedCount = [];
+		static $malformedTime = [];
+
+		$now = time();
+		if(!isset($malformedTime[$source]) || $malformedTime[$source] < $now - 60){
+			$malformedCount[$source] = 0;
+			$malformedTime[$source] = $now;
+		}
+
+		$malformedCount[$source]++;
+
+		if($malformedCount[$source] > 20){
+			$this->blockAddress($source, 300);
+		}
 	}
 
 	public function sendPacket(Packet $packet, $dest, $port){
@@ -323,10 +374,10 @@ class SessionManager {
 					]);
 					$buffer = substr($packet, $offset);
 					$this->sessions[$identifier]->addEncapsulatedToQueue(EncapsulatedPacket::fromBinary($buffer, true), $flags);
-				} else {
+				}else{
 					$this->streamInvalid($identifier);
 				}
-			} elseif($id === RakLib::PACKET_RAW){
+			}elseif($id === RakLib::PACKET_RAW){
 				$len = ord($packet [
 					$offset++
 				]);
@@ -336,17 +387,17 @@ class SessionManager {
 				$offset += 2;
 				$payload = substr($packet, $offset);
 				$this->socket->writePacket($payload, $address, $port);
-			} elseif($id === RakLib::PACKET_CLOSE_SESSION){
+			}elseif($id === RakLib::PACKET_CLOSE_SESSION){
 				$len = ord($packet [
 					$offset++
 				]);
 				$identifier = substr($packet, $offset, $len);
 				if(isset($this->sessions[$identifier])){
 					$this->removeSession($this->sessions[$identifier]);
-				} else {
+				}else{
 					$this->streamInvalid($identifier);
 				}
-			} elseif($id === RakLib::PACKET_INVALID_SESSION){
+			}elseif($id === RakLib::PACKET_INVALID_SESSION){
 				$len = ord($packet [
 					$offset++
 				]);
@@ -354,7 +405,7 @@ class SessionManager {
 				if(isset($this->sessions[$identifier])){
 					$this->removeSession($this->sessions[$identifier]);
 				}
-			} elseif($id === RakLib::PACKET_SET_OPTION){
+			}elseif($id === RakLib::PACKET_SET_OPTION){
 				$len = ord($packet [
 					$offset++
 				]);
@@ -372,7 +423,7 @@ class SessionManager {
 						$this->packetLimit = (int) $value;
 						break;
 				}
-			} elseif($id === RakLib::PACKET_BLOCK_ADDRESS){
+			}elseif($id === RakLib::PACKET_BLOCK_ADDRESS){
 				$len = ord($packet [
 					$offset++
 				]);
@@ -380,23 +431,23 @@ class SessionManager {
 				$offset += $len;
 				$timeout = Binary::readInt(substr($packet, $offset, 4));
 				$this->blockAddress($address, $timeout);
-			} elseif($id === RakLib::PACKET_UNBLOCK_ADDRESS){
+			}elseif($id === RakLib::PACKET_UNBLOCK_ADDRESS){
 				$len = ord($packet [
 					$offset++
 				]);
 				$address = substr($packet, $offset, $len);
 				$offset += $len;
 				$this->unblockAddress($address);
-			} elseif($id === RakLib::PACKET_SHUTDOWN){
+			}elseif($id === RakLib::PACKET_SHUTDOWN){
 				foreach($this->sessions as $session){
 					$this->removeSession($session);
 				}
 
 				$this->socket->close();
 				$this->shutdown = true;
-			} elseif($id === RakLib::PACKET_EMERGENCY_SHUTDOWN){
+			}elseif($id === RakLib::PACKET_EMERGENCY_SHUTDOWN){
 				$this->shutdown = true;
-			} else {
+			}else{
 				return false;
 			}
 
@@ -411,15 +462,15 @@ class SessionManager {
 		if(!isset($this->block[$address]) || $timeout === -1){
 			if($timeout === -1){
 				$final = PHP_INT_MAX;
-			} else {
-				$this->getLogger()->notice("§6防DDoS系统正在拦截来自 IP §e $address §6 的攻击，将持续 §e $timeout §6 秒");
+			}else{
+				$this->getLogger()->warning("§6正在拦截来自 IP §e $address §6 的攻击，将持续 §e $timeout §6 秒");
 				$d = date("m.d.y H:i:s");
 				$ab = @fopen("RakLib.log","a+");
-				fwrite($ab,"\n[$d] 防DDoS系统正在拦截攻击：IP $address 已被封锁 §e $timeout 秒");
+				fwrite($ab,"\n[$d] 正在拦截攻击：IP $address 已被封锁 $timeout 秒");
 				fclose($ab);
 			}
 			$this->block[$address] = $final;
-		} elseif($this->block[$address] < $final){
+		}elseif($this->block[$address] < $final){
 			$this->block[$address] = $final;
 		}
 	}

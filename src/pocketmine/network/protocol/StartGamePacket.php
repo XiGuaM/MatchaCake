@@ -101,7 +101,7 @@ class StartGamePacket extends DataPacket{
 			$this->putBool($this->isTexturePacksRequired);
 			$this->putString($this->unknown);
 			$this->putString($this->worldName);
-		} else {
+		}else{
 			$this->putInt($this->seed);
 			$this->putByte($this->dimension);
 			$this->putInt($this->generator);

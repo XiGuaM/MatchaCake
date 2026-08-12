@@ -119,7 +119,7 @@ class RakLibServer extends \Thread {
 
 		if(\Phar::running(true) !== ""){
 			$this->mainPath = \Phar::running(true);
-		} else {
+		}else{
 			$this->mainPath = getcwd() . DIRECTORY_SEPARATOR;
 		}
 		$this->start();
@@ -239,7 +239,7 @@ class RakLibServer extends \Thread {
 		if($trace === null){
 			if(function_exists("xdebug_get_function_stack")){
 				$trace = array_reverse(xdebug_get_function_stack());
-			} else {
+			}else{
 				$e = new \Exception();
 				$trace = $e->getTrace();
 			}
@@ -252,7 +252,7 @@ class RakLibServer extends \Thread {
 			if(isset($trace[$i]["args"]) || isset($trace[$i]["params"])){
 				if(isset($trace[$i]["args"])){
 					$args = $trace[$i]["args"];
-				} else {
+				}else{
 					$args = $trace[$i]["params"];
 				}
 				foreach($args as $name => $value){

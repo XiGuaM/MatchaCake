@@ -81,7 +81,7 @@ abstract class Creature extends Living{
 				$this->maxDamage[$i] = $damage[$i];
 			}
 			return;
-		} elseif($difficulty === null){
+		}elseif($difficulty === null){
 			$difficulty = Server::getInstance()->getDifficulty();
 		}
 

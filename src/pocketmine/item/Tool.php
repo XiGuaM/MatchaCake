@@ -72,29 +72,29 @@ abstract class Tool extends Item{
 					//Hoe and Sword
 					$this->meta++;
 					return true;
-				} elseif($this->isPickaxe() !== false or $this->isAxe() !== false or $this->isShovel() !== false){
+				}elseif($this->isPickaxe() !== false or $this->isAxe() !== false or $this->isShovel() !== false){
 					//Pickaxe Axe and Shovel
 					$this->meta += 2;
 					return true;
 				}
 				return true;//Other tool do not lost durability white hitting
-			} elseif($object instanceof Block){
+			}elseif($object instanceof Block){
 				if($this->isShears() !== false){
 					if($object->getToolType() === Tool::TYPE_SHEARS){//This should be checked in each block
 						$this->meta++;
 					}
 					return true;
-				} elseif($object->getHardness() > 0){//Sword Pickaxe Axe and Shovel
+				}elseif($object->getHardness() > 0){//Sword Pickaxe Axe and Shovel
 					if($this->isSword() !== false){
 						$this->meta += 2;
 						return true;
-					} elseif($this->isPickaxe() !== false or $this->isAxe() !== false or $this->isShovel() !== false){
+					}elseif($this->isPickaxe() !== false or $this->isAxe() !== false or $this->isShovel() !== false){
 						$this->meta += 1;
 						return true;
 					}
 				}
 			}
-		} elseif($type === 2){//For Touch. only trigger when OnActivate return true
+		}elseif($type === 2){//For Touch. only trigger when OnActivate return true
 			if($this->isHoe() !== false or $this->id === self::FLINT_STEEL or $this->isShovel() !== false){
 				$this->meta++;
 				return true;

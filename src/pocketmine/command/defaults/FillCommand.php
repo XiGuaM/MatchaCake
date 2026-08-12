@@ -69,7 +69,7 @@ class FillCommand extends VanillaCommand{
 											$sender->sendMessage(new TranslationContainer("$n out of $nmax blocks filled, now at $x $y $z", []));
 										}
 									}
-									else {
+									else{
 										$sender->sendMessage(TextFormat::RED . new TranslationContainer("Error after filling $n out of $nmax blocks.", []));
 										return false;
 									}

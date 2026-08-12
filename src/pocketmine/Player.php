@@ -130,6 +130,7 @@ use pocketmine\network\protocol\EntityEventPacket;
 use pocketmine\network\protocol\FullChunkDataPacket;
 use pocketmine\network\protocol\Info as ProtocolInfo;
 use pocketmine\network\protocol\InteractPacket;
+use pocketmine\network\protocol\LevelEventPacket;
 use pocketmine\network\protocol\MovePlayerPacket;
 use pocketmine\network\protocol\PlayerActionPacket;
 use pocketmine\network\protocol\PlayStatusPacket;
@@ -2446,7 +2447,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 					$this->level->sendBlocks([$this], [$target, $block], UpdateBlockPacket::FLAG_ALL_PRIORITY);
 					break;
-				}elseif($packet->face === -1){
+				}elseif($packet->face === -1 || $packet->face === 0xff){
 					$aimPos = (new Vector3($packet->x / 32768, $packet->y / 32768, $packet->z / 32768))->normalize();
 
 					if($this->isCreative()){
@@ -2495,7 +2496,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 								if($this->isFishing()){
 									$this->fishingHook->reelLine();
 									$this->setFishingHook();
-								} else {
+								}else{
 									$f = 0.6;
 									$entity = Entity::createEntity("FishingHook", $this->getLevel(), $nbt, $this);
 									$entity->setMotion($entity->getMotion()->multiply($f));
@@ -2598,6 +2599,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 								$side->getLevel()->setBlock($side, new Air());
 								break;
 							}
+							if(!$this->isCreative()){
+								$breakTime = ceil($target->getBreakTime($this->inventory->getItemInHand()) * 20);
+								if($breakTime > 0){
+									$this->level->broadcastLevelEvent($pos, LevelEventPacket::EVENT_BLOCK_START_BREAK, (int) (65535 / $breakTime));
+								}
+							}
 							$this->lastBreak = microtime(true);
 						}else{
 							$this->inventory->sendHeldItem($this);
@@ -2605,8 +2612,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						break;
 					case PlayerActionPacket::ACTION_ABORT_BREAK:
 						$this->lastBreak = PHP_INT_MAX;
+						$this->level->broadcastLevelEvent($pos, LevelEventPacket::EVENT_BLOCK_STOP_BREAK);
 						break;
 					case PlayerActionPacket::ACTION_STOP_BREAK:
+						$this->level->broadcastLevelEvent($pos, LevelEventPacket::EVENT_BLOCK_STOP_BREAK);
 						break;
 					case PlayerActionPacket::ACTION_RELEASE_ITEM:
 						if($this->startAction > -1 and $this->getDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ACTION)){
@@ -2823,6 +2832,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 							$this->setGliding(false);
 						}
 						break 2;
+					case PlayerActionPacket::ACTION_BUILD_DENIED:
+						break;
+					case PlayerActionPacket::ACTION_CONTINUE_BREAK:
+						$block = $this->level->getBlock($pos);
+						$this->level->broadcastLevelEvent($pos, LevelEventPacket::EVENT_PARTICLE_PUNCH_BLOCK, $block->getId() | ($block->getDamage() << 8) | ($packet->face << 16));
+						break;
 					default:
 						assert(false, "Unhandled player action " . $packet->action . " from " . $this->getName());
 				}

@@ -443,11 +443,11 @@ class ProtocolManager{
 				$newKey = $key;
 				if($key === Entity::DATA_BOUNDING_BOX_WIDTH){
 					$newKey = 53;
-				} elseif($key === Entity::DATA_BOUNDING_BOX_HEIGHT){
+				}elseif($key === Entity::DATA_BOUNDING_BOX_HEIGHT){
 					$newKey = 54;
-				} elseif($key === Entity::DATA_FUSE_LENGTH){
+				}elseif($key === Entity::DATA_FUSE_LENGTH){
 					$newKey = 55;
-				} elseif($key === Entity::DATA_FLAGS){
+				}elseif($key === Entity::DATA_FLAGS){
 					$flagsLong = (int) $value;
 					$flagsLong &= ~(1 << Entity::DATA_FLAG_IDLING);
 					$targetMetadata[0] = [Entity::DATA_TYPE_LONG, $flagsLong];
@@ -624,7 +624,7 @@ class ProtocolManager{
 						$fullData .= substr($sub['data'], ($x << 7) | ($z << 3), 8);
 						$fullSkyLight .= substr($sub['skyLight'], ($x << 7) | ($z << 3), 8);
 						$fullBlockLight .= substr($sub['blockLight'], ($x << 7) | ($z << 3), 8);
-					} else {
+					}else{
 						$fullIds .= str_repeat("\x00", 16);
 						$fullData .= str_repeat("\x00", 8);
 						$fullSkyLight .= str_repeat("\xff", 8);

@@ -222,7 +222,7 @@ abstract class Projectile extends Entity {
 	protected function updateMotion(){
 		if($this->isInsideOfWater()){
 			$this->motionY -= $this->gravity - ($this->gravity / 2);
-		} else {
+		}else{
 			$this->motionY -= $this->gravity;
 		}
 	}

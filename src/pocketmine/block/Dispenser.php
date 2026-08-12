@@ -63,8 +63,8 @@ class Dispenser extends Solid{
 			if(abs($pitch) >= 45){
 				if($pitch < 0) $f = 4;
 				else $f = 5;
-			} else $f = $player->getDirection();
-		} else $f = 0;
+			}else $f = $player->getDirection();
+		}else $f = 0;
 		$faces = [
 			3 => 3,
 			0 => 4,
