@@ -3072,7 +3072,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					$pk->colors = $data->getColors();
 					$pk->mapId = $data->getId();
 					$pk->decorations = [];
-					foreach($mapData->getDecorations() as $decoration){
+					foreach($data->getDecorations() as $decoration){
 						$pk->decorations[] = [
 							"rot" => $decoration->getRotation(),
 							"img" => $decoration->getIcon(),
