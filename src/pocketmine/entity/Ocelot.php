@@ -30,8 +30,6 @@ use pocketmine\Player;
 class Ocelot extends Animal{
 	const NETWORK_ID = 22;
 
-	const DATA_CAT_TYPE = 18;
-
 	const TYPE_WILD = 0;
 	const TYPE_TUXEDO = 1;
 	const TYPE_TABBY = 2;

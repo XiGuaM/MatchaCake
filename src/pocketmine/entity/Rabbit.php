@@ -34,9 +34,6 @@ use pocketmine\Player;
 class Rabbit extends Animal{
 	const NETWORK_ID = 18;
 
-	const DATA_RABBIT_TYPE = 18;
-	const DATA_JUMP_TYPE = 19;
-
 	const TYPE_BROWN = 0;
 	const TYPE_WHITE = 1;
 	const TYPE_BLACK = 2;

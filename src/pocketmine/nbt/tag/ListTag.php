@@ -23,13 +23,22 @@ namespace pocketmine\nbt\tag;
 
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\ListTag as TagEnum;
+use function count;
+use const COUNT_NORMAL;
+use const COUNT_RECURSIVE;
 
 #include <rules/NBT.h>
 
-class ListTag extends NamedTag implements \ArrayAccess, \Countable{
+class ListTag extends NamedTag implements \ArrayAccess, \Countable {
 
 	private $tagType;
 
+	/**
+	 * ListTag constructor.
+	 *
+	 * @param string $name
+	 * @param array  $value
+	 */
 	public function __construct($name = "", $value = []){
 		$this->__name = $name;
 		foreach($value as $k => $v){
@@ -37,6 +46,9 @@ class ListTag extends NamedTag implements \ArrayAccess, \Countable{
 		}
 	}
 
+	/**
+	 * @return array
+	 */
 	public function &getValue(){
 		$value = [];
 		foreach($this as $k => $v){
@@ -48,6 +60,9 @@ class ListTag extends NamedTag implements \ArrayAccess, \Countable{
 		return $value;
 	}
 
+	/**
+	 * @return int
+	 */
 	public function getCount(){
 		$count = 0;
 		foreach($this as $tag){
@@ -59,12 +74,20 @@ class ListTag extends NamedTag implements \ArrayAccess, \Countable{
 		return $count;
 	}
 
-	public function offsetExists(mixed $offset) : bool{
+	/**
+	 * @param mixed $offset
+	 */
+	public function offsetExists($offset) : bool {
 		return isset($this->{$offset});
 	}
 
-	public function offsetGet(mixed $offset) : mixed{
-		if(isset($this->{$offset}) and $this->{$offset} instanceof Tag){
+	/**
+	 * @param mixed $offset
+	 *
+	 * @return null
+	 */
+	public function offsetGet($offset) : mixed {
+		if(isset($this->{$offset}) && $this->{$offset} instanceof Tag){
 			if($this->{$offset} instanceof \ArrayAccess){
 				return $this->{$offset};
 			}else{
@@ -75,7 +98,11 @@ class ListTag extends NamedTag implements \ArrayAccess, \Countable{
 		return null;
 	}
 
-	public function offsetSet(mixed $offset, mixed $value) : void{
+	/**
+	 * @param mixed $offset
+	 * @param mixed $value
+	 */
+	public function offsetSet($offset, $value) : void {
 		if($value instanceof Tag){
 			$this->{$offset} = $value;
 		}elseif($this->{$offset} instanceof Tag){
@@ -83,11 +110,17 @@ class ListTag extends NamedTag implements \ArrayAccess, \Countable{
 		}
 	}
 
-	public function offsetUnset($offset) : void{
+	/**
+	 * @param mixed $offset
+	 */
+	public function offsetUnset($offset) : void {
 		unset($this->{$offset});
 	}
 
-	public function count($mode = COUNT_NORMAL) : int{
+	/**
+	 * @param int $mode
+	 */
+	public function count($mode = COUNT_NORMAL) : int {
 		for($i = 0; true; $i++){
 			if(!isset($this->{$i})){
 				return $i;
@@ -102,6 +135,9 @@ class ListTag extends NamedTag implements \ArrayAccess, \Countable{
 		return $i;
 	}
 
+	/**
+	 * @return int
+	 */
 	public function getType(){
 		return NBT::TAG_List;
 	}
@@ -110,15 +146,21 @@ class ListTag extends NamedTag implements \ArrayAccess, \Countable{
 		$this->tagType = $type;
 	}
 
+	/**
+	 * @return mixed
+	 */
 	public function getTagType(){
 		return $this->tagType;
 	}
 
+	/**
+	 * @return mixed|void
+	 */
 	public function read(NBT $nbt, bool $network = false){
 		$this->value = [];
 		$this->tagType = $nbt->getByte();
 		$size = $nbt->getInt($network);
-		for($i = 0; $i < $size and !$nbt->feof(); ++$i){
+		for($i = 0; $i < $size && !$nbt->feof(); ++$i){
 			switch($this->tagType){
 				case NBT::TAG_Byte:
 					$tag = new ByteTag("");
@@ -179,6 +221,9 @@ class ListTag extends NamedTag implements \ArrayAccess, \Countable{
 		}
 	}
 
+	/**
+	 * @return bool
+	 */
 	public function write(NBT $nbt, bool $network = false){
 		if(!isset($this->tagType)){
 			$id = null;
@@ -211,11 +256,11 @@ class ListTag extends NamedTag implements \ArrayAccess, \Countable{
 		return true;
 	}
 
-	public function __toString(){
-		$str = get_class($this) . "{\n";
+	public function __toString() : string{
+		$str = static::class . "{\n";
 		foreach($this as $tag){
 			if($tag instanceof Tag){
-				$str .= get_class($tag) . ":" . $tag->__toString() . "\n";
+				$str .= $tag::class . ":" . $tag->__toString() . "\n";
 			}
 		}
 		return $str . "}";

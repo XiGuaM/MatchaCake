@@ -61,7 +61,7 @@ class Piston extends Solid{
 
 	public function getExtendSide(){
 		$face = $this->getFace();
-		switch ($face){
+		switch($face){
 			case 0:
 				return self::SIDE_DOWN;
 			case 1:
@@ -80,7 +80,7 @@ class Piston extends Solid{
 
 	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
 		$this->meta = $face;
-		/*switch ($this->meta){
+		/*switch($this->meta){
 			case 2:
 				$this->meta = 3;
 				break;

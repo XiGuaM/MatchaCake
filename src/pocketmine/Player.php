@@ -94,6 +94,7 @@ use pocketmine\inventory\ShapedRecipe;
 use pocketmine\inventory\ShapelessRecipe;
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item;
+use pocketmine\item\FilledMap;
 use pocketmine\item\Map;
 use pocketmine\level\ChunkLoader;
 use pocketmine\level\format\Chunk;
@@ -102,6 +103,8 @@ use pocketmine\level\Location;
 use pocketmine\level\Position;
 use pocketmine\level\sound\LaunchSound;
 use pocketmine\level\WeakPosition;
+use pocketmine\maps\MapData;
+use pocketmine\maps\MapManager;
 use pocketmine\math\AxisAlignedBB;
 use pocketmine\math\Vector2;
 use pocketmine\math\Vector3;
@@ -157,7 +160,6 @@ use pocketmine\plugin\Plugin;
 use pocketmine\resourcepacks\ResourcePack;
 use pocketmine\tile\ItemFrame;
 use pocketmine\tile\Spawnable;
-use pocketmine\utils\MapUtils;
 use pocketmine\utils\TextFormat;
 use pocketmine\utils\UUID;
 
@@ -1794,6 +1796,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->timings->startTiming();
 
 		if($this->spawned){
+			if($this->getInventory() !== null){
+				$this->inventory->getItemInHand()->onUpdate($this);
+			}
 			if($this->server->netherEnabled){
 				if(($this->isCreative() or $this->isSurvival() and $this->server->getTick() - $this->portalTime >= 80) and $this->portalTime > 0){
 					$netherLevel = null;
@@ -2545,11 +2550,25 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 								}
 							}
 							break;
-						case Item::EMPTY_MAP:
-						$item = Item::get(Item::FILLED_MAP, 0, 1);
-						 $item->setMapId(1000);
-						 $this->inventory->addItem($item);
-						 break;
+						case Item::MAP:
+							$map = new FilledMap();
+							$map->initMap($this, 0);
+
+							if($item->getDamage() === Map::TYPE_EXPLORER_MAP){
+								$map->setMapDisplayPlayers(true);
+							}
+
+							if($this->getInventory()->canAddItem($map)){
+								$this->getInventory()->addItem($map);
+							}else{
+								$this->dropItem($map);
+							}
+
+							if($reduceCount && $this->isSurvival()){
+								$item->setCount($item->getCount() - 1);
+								$this->inventory->setItemInHand($item->getCount() > 0 ? $item : Item::get(Item::AIR));
+							}
+							break;
 						case Item::ENDER_PEARL:
 							if(floor(($time = microtime(true)) - $this->lastEnderPearlUse) >= 1){
 								$f = 1.1;
@@ -2728,6 +2747,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						break;
 					case PlayerActionPacket::ACTION_STOP_SLEEPING:
 						$this->stopSleep();
+						break;
+					case PlayerActionPacket::ACTION_SPAWN_NETHER:
 						break;
 					case PlayerActionPacket::ACTION_SPAWN_SAME_DIMENSION:
 					case PlayerActionPacket::ACTION_SPAWN_OVERWORLD:
@@ -3043,19 +3064,26 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 				break;
 			case ProtocolInfo::MAP_INFO_REQUEST_PACKET:
-				/** @var MapInfoRequestPacket $packet */
-				/*$path = Server::getInstance()->getFilePath() . "src/pocketmine/resources/map.png"; //何意为
-				if($this->getServer()->mapEnabled){
-					if($packet->uuid == -1 || !file_exists($path)){
-						$map = new Map($packet->uuid);
-						$map->update(ClientboundMapItemDataPacket::BITFLAG_TEXTURE_UPDATE, $this);
-					}else{
-						$map = new Map($packet->uuid);
-						$map->fromPng($path);
-						$map->update(ClientboundMapItemDataPacket::BITFLAG_TEXTURE_UPDATE, $this);
-						MapUtils::cacheMap($map);
+				$data = MapManager::getMapDataById($packet->uuid);
+				if($data instanceof MapData){
+					// this is for first appearance
+					$pk = new ClientboundMapItemDataPacket();
+					$pk->scale = $data->getScale();
+					$pk->colors = $data->getColors();
+					$pk->mapId = $data->getId();
+					$pk->decorations = [];
+					foreach($mapData->getDecorations() as $decoration){
+						$pk->decorations[] = [
+							"rot" => $decoration->getRotation(),
+							"img" => $decoration->getIcon(),
+							"xOffset" => $decoration->getXOffset(),
+							"yOffset" => $decoration->getYOffset(),
+							"label" => $decoration->getLabel(),
+							"color" => $decoration->getColor()
+						];
 					}
-				}*/
+					$this->dataPacket($pk);
+				}
 				break;
 			case ProtocolInfo::DROP_ITEM_PACKET:
 				if($this->spawned === false or !$this->isAlive()){

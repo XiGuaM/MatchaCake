@@ -60,9 +60,11 @@ class Bed extends Transparent{
 	}
 
 	public function onActivate(Item $item, Player $player = null){
-		if($this->getLevel()->getDimension() == Level::DIMENSION_NETHER or Level::DIMENSION_END){
+		$dimension = $this->getLevel()->getDimension();
+		if($dimension == Level::DIMENSION_NETHER or $dimension == Level::DIMENSION_END){
 			$explosion = new Explosion($this, 6, $this);
 			$explosion->explodeA();
+			$explosion->explodeB();
 			return true;
 		}
 
@@ -71,7 +73,7 @@ class Bed extends Transparent{
 		$isNight = ($time >= Level::TIME_NIGHT and $time < Level::TIME_SUNRISE);
 
 		if($player instanceof Player and !$isNight){
-			$player->sendMessage(TextFormat::GRAY . "You can only sleep at night");
+			$player->sendMessage(TextFormat::GRAY . "You can only sleep at night"); //TODO; Translate it
 			return true;
 		}
 
@@ -92,7 +94,7 @@ class Bed extends Transparent{
 				$b = $blockWest;
 			}else{
 				if($player instanceof Player){
-					$player->sendMessage(TextFormat::GRAY . "This bed is incomplete");
+					$player->sendMessage(TextFormat::GRAY . "This bed is incomplete"); //TODO; Translate it
 				}
 
 				return true;
@@ -100,7 +102,7 @@ class Bed extends Transparent{
 		}
 
 		if($player instanceof Player and $player->sleepOn($b) === false){
-			$player->sendMessage(TextFormat::GRAY . "This bed is occupied");
+			$player->sendMessage(TextFormat::GRAY . "This bed is occupied"); //TODO; Translate it
 		}
 
 		return true;

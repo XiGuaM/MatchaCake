@@ -35,8 +35,6 @@ use pocketmine\nbt\tag\ShortTag;
 
 abstract class Projectile extends Entity {
 
-	const DATA_SHOOTER_ID = 17;
-
 	/** @var Entity */
 	public $shootingEntity = null;
 	protected $damage = 0;

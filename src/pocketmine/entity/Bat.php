@@ -31,8 +31,6 @@ class Bat extends FlyingAnimal{
 
 	const NETWORK_ID = 19;
 
-	const DATA_IS_RESTING = 16;
-
 	public $width = 0.6;
 	public $length = 0.6;
 	public $height = 0.6;

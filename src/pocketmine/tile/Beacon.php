@@ -143,7 +143,7 @@ class Beacon extends Spawnable implements Nameable, InventoryHolder {
 	}
 
 	public function isEffectAvailable(int $effectId){
-		switch ($effectId){
+		switch($effectId){
 			case Effect::SPEED:
 			case Effect::HASTE:
 				return $this->getLayers() >= 1 && !$this->solidAbove();

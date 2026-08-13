@@ -412,7 +412,7 @@ class SessionManager {
 				$name = substr($packet, $offset, $len);
 				$offset += $len;
 				$value = substr($packet, $offset);
-				switch ($name){
+				switch($name){
 					case "name":
 						$this->name = $value;
 						break;

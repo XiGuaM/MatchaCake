@@ -25,7 +25,7 @@ use pocketmine\nbt\NBT;
 
 #include <rules/NBT.h>
 
-class CompoundTag extends NamedTag implements \ArrayAccess{
+class CompoundTag extends NamedTag implements \ArrayAccess {
 
 	/**
 	 * @param string     $name
@@ -38,6 +38,9 @@ class CompoundTag extends NamedTag implements \ArrayAccess{
 		}
 	}
 
+	/**
+	 * @return int
+	 */
 	public function getCount(){
 		$count = 0;
 		foreach($this as $tag){
@@ -49,12 +52,236 @@ class CompoundTag extends NamedTag implements \ArrayAccess{
 		return $count;
 	}
 
-	public function offsetExists(mixed $offset) : bool{
-		return isset($this->{$offset}) and $this->{$offset} instanceof Tag;
+	/**
+	 * Returns the tag with the specified name, or null if it does not exist.
+	 *
+	 * @param string|null $expectedClass Class that extends NamedTag
+	 *
+	 * @return NamedTag|ListTag|CompoundTag|null
+	 * @throws \RuntimeException if the tag exists and is not of the expected type (if specified)
+	 */
+	public function getTag(string $name, string $expectedClass = NamedTag::class){
+		assert(is_a($expectedClass, NamedTag::class, true));
+		$tag = $this->{$name} ?? null;
+		if($tag !== null and !($tag instanceof $expectedClass)){
+			throw new \RuntimeException("Expected a tag of type $expectedClass, got " . get_class($tag));
+		}
+
+		return $tag;
 	}
 
-	public function offsetGet(mixed $offset) : mixed{
-		if(isset($this->{$offset}) and $this->{$offset} instanceof Tag){
+	/**
+	 * Returns the ListTag with the specified name, or null if it does not exist. Triggers an exception if a tag exists
+	 * with that name and the tag is not a ListTag.
+	 */
+	public function getListTag(string $name) : ?ListTag {
+		return $this->getTag($name, ListTag::class);
+	}
+
+	/**
+	 * Returns the CompoundTag with the specified name, or null if it does not exist. Triggers an exception if a tag
+	 * exists with that name and the tag is not a CompoundTag.
+	 */
+	public function getCompoundTag(string $name) : ?CompoundTag {
+		return $this->getTag($name, CompoundTag::class);
+	}
+
+	/**
+	 * Sets the specified NamedTag as a child tag of the CompoundTag at the offset specified by the tag's name. If a tag
+	 * already exists at the offset, it will be overwritten with the new one.
+	 */
+	public function setTag(NamedTag $tag) : void {
+		$this->{$tag->__name} = $tag;
+	}
+
+	/**
+	 * Removes the child tags with the specified names from the CompoundTag. This function accepts a variadic list of
+	 * strings.
+	 *
+	 * @param string[] ...$names
+	 */
+	public function removeTag(string ...$names) : void {
+		foreach($names as $name){
+			unset($this->{$name});
+		}
+	}
+
+	/**
+	 * Returns whether the CompoundTag contains a child tag with the specified name.
+	 */
+	public function hasTag(string $name, string $expectedClass = NamedTag::class) : bool {
+		assert(is_a($expectedClass, NamedTag::class, true));
+		return ($this->{$name} ?? null) instanceof $expectedClass;
+	}
+
+	/**
+	 * Returns the value of the child tag with the specified name, or $default if the tag doesn't exist. If the child
+	 * tag is not of type $expectedType, an exception will be thrown, unless a default is given and $badTagDefault is
+	 * true.
+	 *
+	 * @param mixed $default
+	 * @param bool  $badTagDefault Return the specified default if the tag is not of the expected type.
+	 *
+	 * @return mixed
+	 */
+	public function getTagValue(string $name, string $expectedClass, $default = null, bool $badTagDefault = false){
+		$tag = $this->getTag($name, $badTagDefault ? NamedTag::class : $expectedClass);
+		if($tag instanceof $expectedClass){
+			return $tag->getValue();
+		}
+
+		if($default === null){
+			throw new \RuntimeException("Tag with name \"$name\" " . ($tag !== null ? "not of expected type" : "not found") . " and no valid default value given");
+		}
+
+		return $default;
+	}
+
+	/*
+	 * The following methods are wrappers around getTagValue() with type safety.
+	 */
+
+	/**
+	 * @param int|null $default
+	 */
+	public function getByte(string $name, $default = null, bool $badTagDefault = false) : int {
+		return $this->getTagValue($name, ByteTag::class, $default, $badTagDefault);
+	}
+
+	/**
+	 * @param int|null $default
+	 */
+	public function getShort(string $name, $default = null, bool $badTagDefault = false) : int {
+		return $this->getTagValue($name, ShortTag::class, $default, $badTagDefault);
+	}
+
+	/**
+	 * @param int|null $default
+	 */
+	public function getInt(string $name, $default = null, bool $badTagDefault = false) : int {
+		return $this->getTagValue($name, IntTag::class, $default, $badTagDefault);
+	}
+
+	/**
+	 * @param int|null $default
+	 */
+	public function getLong(string $name, $default = null, bool $badTagDefault = false) : int {
+		return $this->getTagValue($name, LongTag::class, $default, $badTagDefault);
+	}
+
+	/**
+	 * @param float|null $default
+	 */
+	public function getFloat(string $name, $default = null, bool $badTagDefault = false) : float {
+		return $this->getTagValue($name, FloatTag::class, $default, $badTagDefault);
+	}
+
+	/**
+	 * @param float|null $default
+	 */
+	public function getDouble(string $name, $default = null, bool $badTagDefault = false) : float {
+		return $this->getTagValue($name, DoubleTag::class, $default, $badTagDefault);
+	}
+
+	/**
+	 * @param string|null $default
+	 */
+	public function getByteArray(string $name, $default = null, bool $badTagDefault = false) : string {
+		return $this->getTagValue($name, ByteArrayTag::class, $default, $badTagDefault);
+	}
+
+	/**
+	 * @param string|null $default
+	 */
+	public function getString(string $name, $default = null, bool $badTagDefault = false) : string {
+		return $this->getTagValue($name, StringTag::class, $default, $badTagDefault);
+	}
+
+	/**
+	 * @param int[]|null $default
+	 *
+	 * @return int[]
+	 */
+	public function getIntArray(string $name, $default = null, bool $badTagDefault = false) : array {
+		return $this->getTagValue($name, IntArrayTag::class, $default, $badTagDefault);
+	}
+
+	/**
+	 * Sets the value of the child tag at the specified offset, creating it if it does not exist. If the child tag
+	 * exists and the value is of the wrong type, an exception will be thrown.
+	 *
+	 * @param string $name     Name of the tag to set
+	 * @param string $tagClass Class that extends NamedTag
+	 * @param mixed  $value    Value to set. This should be compatible with the specified tag type.
+	 * @param bool   $force    Force set the value even if the existing tag is not the correct type (overwrite the old tag)
+	 */
+	public function setTagValue(string $name, string $tagClass, $value, bool $force) : void {
+		assert(is_a($tagClass, NamedTag::class, true));
+		$tag = $this->getTag($name, $force ? NamedTag::class : $tagClass);
+		if($tag instanceof $tagClass){
+			$tag->setValue($value);
+		}else{
+			$this->setTag(new $tagClass($name, $value));
+		}
+	}
+
+	/*
+	 * The following methods are wrappers around setTagValue() with type safety.
+	 */
+
+	public function setByte(string $name, int $value, bool $force = false) : void {
+		$this->setTagValue($name, ByteTag::class, $value, $force);
+	}
+
+	public function setShort(string $name, int $value, bool $force = false) : void {
+		$this->setTagValue($name, ShortTag::class, $value, $force);
+	}
+
+	public function setInt(string $name, int $value, bool $force = false) : void {
+		$this->setTagValue($name, IntTag::class, $value, $force);
+	}
+
+	public function setLong(string $name, int $value, bool $force = false) : void {
+		$this->setTagValue($name, LongTag::class, $value, $force);
+	}
+
+	public function setFloat(string $name, float $value, bool $force = false) : void {
+		$this->setTagValue($name, FloatTag::class, $value, $force);
+	}
+
+	public function setDouble(string $name, float $value, bool $force = false) : void {
+		$this->setTagValue($name, DoubleTag::class, $value, $force);
+	}
+
+	public function setByteArray(string $name, string $value, bool $force = false) : void {
+		$this->setTagValue($name, ByteArrayTag::class, $value, $force);
+	}
+
+	public function setString(string $name, string $value, bool $force = false) : void {
+		$this->setTagValue($name, StringTag::class, $value, $force);
+	}
+
+	/**
+	 * @param int[] $value
+	 */
+	public function setIntArray(string $name, array $value, bool $force = false) : void {
+		$this->setTagValue($name, IntArrayTag::class, $value, $force);
+	}
+
+	/**
+	 * @param mixed $offset
+	 */
+	public function offsetExists($offset) : bool {
+		return isset($this->{$offset}) && $this->{$offset} instanceof Tag;
+	}
+
+	/**
+	 * @param mixed $offset
+	 *
+	 * @return null
+	 */
+	public function offsetGet($offset) : mixed {
+		if(isset($this->{$offset}) && $this->{$offset} instanceof Tag){
 			if($this->{$offset} instanceof \ArrayAccess){
 				return $this->{$offset};
 			}else{
@@ -65,35 +292,51 @@ class CompoundTag extends NamedTag implements \ArrayAccess{
 		return null;
 	}
 
-	public function offsetSet(mixed $offset, mixed $value) : void{
+	/**
+	 * @param mixed $offset
+	 * @param mixed $value
+	 */
+	public function offsetSet($offset, $value) : void {
 		if($value instanceof Tag){
 			$this->{$offset} = $value;
-		}elseif(isset($this->{$offset}) and $this->{$offset} instanceof Tag){
+		}elseif(isset($this->{$offset}) && $this->{$offset} instanceof Tag){
 			$this->{$offset}->setValue($value);
 		}
 	}
 
-	public function offsetUnset(mixed $offset) : void{
+	/**
+	 * @param mixed $offset
+	 */
+	public function offsetUnset($offset) : void {
 		unset($this->{$offset});
 	}
 
+	/**
+	 * @return int
+	 */
 	public function getType(){
 		return NBT::TAG_Compound;
 	}
 
+	/**
+	 * @return mixed|void
+	 */
 	public function read(NBT $nbt, bool $network = false){
 		$this->value = [];
 		do{
 			$tag = $nbt->readTag($network);
-			if($tag instanceof NamedTag and $tag->getName() !== ""){
+			if($tag instanceof NamedTag && $tag->getName() !== ""){
 				$this->{$tag->getName()} = $tag;
 			}
-		}while(!($tag instanceof EndTag) and !$nbt->feof());
+		}while(!($tag instanceof EndTag) && !$nbt->feof());
 	}
 
+	/**
+	 * @return mixed|void
+	 */
 	public function write(NBT $nbt, bool $network = false){
 		foreach($this as $tag){
-			if($tag instanceof Tag and !($tag instanceof EndTag)){
+			if($tag instanceof Tag && !($tag instanceof EndTag)){
 				$nbt->writeTag($tag, $network);
 			}
 		}
@@ -101,11 +344,11 @@ class CompoundTag extends NamedTag implements \ArrayAccess{
 		$nbt->writeTag(new EndTag(), $network);
 	}
 
-	public function __toString(){
-		$str = get_class($this) . "{\n";
+	public function __toString() : string{
+		$str = static::class . "{\n";
 		foreach($this as $tag){
 			if($tag instanceof Tag){
-				$str .= get_class($tag) . ":" . $tag->__toString() . "\n";
+				$str .= $tag::class . ":" . $tag->__toString() . "\n";
 			}
 		}
 		return $str . "}";

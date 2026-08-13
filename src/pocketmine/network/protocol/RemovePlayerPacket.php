@@ -27,7 +27,7 @@ class RemovePlayerPacket extends DataPacket{
 	const NETWORK_ID = Info70::REMOVE_PLAYER_PACKET;
 
 	public $eid;
-	public $clientID;
+	public $clientId;
 
 	public function decode($protocol){
 

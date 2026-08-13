@@ -313,7 +313,7 @@ class ProtocolManager{
 
 	public static function convertInventoryTypeTo(int $type, int $protocol) : string{
 		if($protocol < 41){
-			switch ($type){
+			switch($type){
 				case InventoryNetworkIds::ENCHANTMENT:
 					$type = 4;
 					break;
@@ -384,7 +384,7 @@ class ProtocolManager{
 			$targetMetadata = [];
 			foreach($metadata as $key => $entry){
 				[$type, $value] = $entry;
-				switch ($key){
+				switch($key){
 					case Entity::DATA_FLAGS:
 						$flagsLong = (int) $value;
 						$flags = 0;
@@ -399,8 +399,9 @@ class ProtocolManager{
 							($flagsLong & (1 << Entity::DATA_FLAG_ALWAYS_SHOW_NAMETAG)) ||
 							($flagsLong & (1 << Entity::DATA_FLAG_CAN_SHOW_NAMETAG)) ? 1 : 0];
 						$targetMetadata[4] = [Entity::DATA_TYPE_BYTE, ($flagsLong >> Entity::DATA_FLAG_SILENT) & 1];
-						$targetMetadata[15] = [Entity::DATA_TYPE_BYTE, ($flagsLong >> Entity::DATA_FLAG_NO_AI) & 1];
 						$targetMetadata[14] = [Entity::DATA_TYPE_BYTE, ($flagsLong & (1 << Entity::DATA_FLAG_BABY)) ? 1 : 0];
+						$targetMetadata[15] = [Entity::DATA_TYPE_BYTE, ($flagsLong >> Entity::DATA_FLAG_NO_AI) & 1];
+						$targetMetadata[19] = [Entity::DATA_TYPE_BYTE, ($flagsLong & (1 << Entity::DATA_FLAG_POWERED)) ? 1 : 0];
 						break;
 
 					case Entity::DATA_AIR:
@@ -412,65 +413,96 @@ class ProtocolManager{
 						break;
 
 					case Entity::DATA_POTION_COLOR:
-						$targetMetadata[7] = [$type, $value];
+						$targetMetadata[7] = [$type, $value & 0x00ffffff];
 						break;
 
 					case Entity::DATA_POTION_AMBIENT:
 						$targetMetadata[8] = [$type, $value];
 						break;
 
+					case Entity::DATA_PLAYER_FLAGS:
+						$targetMetadata[16] = [$type, $value];
+						break;
+
+					case Entity::DATA_SWELL_DIRECTION:
+						$targetMetadata[16] = [$type, $value];
+						break;
+
+					case Entity::DATA_PLAYER_BED_POSITION:
+						$targetMetadata[17] = [$type, $value];
+						break;
+
+					case Entity::DATA_SWELL:
+						$targetMetadata[17] = [$type, $value];
+						break;
+
+					case Entity::DATA_HURT_TIME:
+						$targetMetadata[17] = [$type, $value];
+						break;
+
+					case Entity::DATA_HURT_DIRECTION:
+						$targetMetadata[18] = [$type, $value];
+						break;
+
+					case Entity::DATA_HEALTH:
+						$targetMetadata[19] = [Entity::DATA_TYPE_FLOAT, $value];
+						break;
+
 					case Entity::DATA_LEAD_HOLDER_EID:
+						$targetMetadata[23] = [$type, $value];
+						$targetMetadata[24] = [0, 0];
+						break;
+
+					case Entity::DATA_OWNER_EID:
 						$targetMetadata[23] = [$type, $value];
 						break;
 
-					/*case Entity::DATA_LEAD:
+					case Entity::DATA_TARGET_EID:
 						$targetMetadata[24] = [$type, $value];
-						break;*/
-
-					case Entity::DATA_VARIANT:
-						$targetMetadata[20] = [Entity::DATA_TYPE_BYTE, $value];
 						break;
 
+					case Entity::DATA_BLOCK_INFO:
+						$targetMetadata[$key] = [$type, $value];
+						break;
+
+					case Entity::DATA_POTION_ID:
+						$targetMetadata[$key] = [$type, $value];
+						break;
+
+					case Entity::DATA_ENDERMAN_HELD_ITEM_ID:
+						$targetMetadata[48] = [$type, $value];
+						break;
+
+					case Entity::DATA_ENDERMAN_HELD_ITEM_DAMAGE:
+						$targetMetadata[49] = [$type, $value];
+						break;
 				}
 			}
-			$targetMetadata[23] = [7, -1];
-			$targetMetadata[24] = [0, 0];
 			return $targetMetadata;
 		}elseif($protocol < 92){
 			$targetMetadata = [];
 			foreach($metadata as $key => $entry){
 				[$type, $value] = $entry;
-				$newKey = $key;
-				if($key === Entity::DATA_BOUNDING_BOX_WIDTH){
-					$newKey = 53;
-				}elseif($key === Entity::DATA_BOUNDING_BOX_HEIGHT){
-					$newKey = 54;
-				}elseif($key === Entity::DATA_FUSE_LENGTH){
-					$newKey = 55;
-				}elseif($key === Entity::DATA_FLAGS){
-					$flagsLong = (int) $value;
-					$flagsLong &= ~(1 << Entity::DATA_FLAG_IDLING);
-					$targetMetadata[0] = [Entity::DATA_TYPE_LONG, $flagsLong];
-					continue;
-				}
+				switch($key){
+					case Entity::DATA_BOUNDING_BOX_WIDTH:
+						$targetMetadata[53] = [$type, $value];
+						break;
 
-				$knownKeys = [
-					Entity::DATA_FLAGS,
-					Entity::DATA_AIR,
-					Entity::DATA_NAMETAG,
-					Entity::DATA_POTION_COLOR,
-					Entity::DATA_POTION_AMBIENT,
-					Entity::DATA_OWNER_EID,
-					Entity::DATA_VARIANT,
-					Entity::DATA_LEAD_HOLDER_EID,
-					Entity::DATA_SCALE,
-					Entity::DATA_BOUNDING_BOX_WIDTH,
-					Entity::DATA_BOUNDING_BOX_HEIGHT,
-					Entity::DATA_FUSE_LENGTH
-				];
+					case Entity::DATA_BOUNDING_BOX_HEIGHT:
+						$targetMetadata[54] = [$type, $value];
+						break;
 
-				if(in_array($key, $knownKeys, true)){
-					$targetMetadata[$newKey] = [$type, $value];
+					case Entity::DATA_FUSE_LENGTH:
+						$targetMetadata[55] = [$type, $value];
+						break;
+
+					case Entity::DATA_POTION_COLOR:
+						$targetMetadata[$key] = [$type, $value & 0x00ffffff];
+						break;
+
+					default:
+						$targetMetadata[$key] = [$type, $value];
+						break;
 				}
 			}
 			return $targetMetadata;
@@ -480,7 +512,7 @@ class ProtocolManager{
 			$targetMetadata = [];
 			foreach($metadata as $key => $entry){
 				[$type, $value] = $entry;
-				switch ($key){
+				switch($key){
 					case Entity::DATA_FLAGS:
 						$flagsLong = (int) $value;
 						$flags = 0;
@@ -535,7 +567,7 @@ class ProtocolManager{
 						$targetMetadata[44] = [$type, $value];
 						break;
 
-					case 20:
+					case Entity::DATA_BLOCK_INFO:
 						$targetMetadata[Entity::DATA_VARIANT] = [$type, $value];
 						break;
 

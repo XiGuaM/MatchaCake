@@ -1,7 +1,7 @@
 MatchaCake
 ===================
 
-一个支持 0.12-1.1 基于 GenisysPro 修改的~~抹茶蛋糕~~服务端
+一个支持 0.12-1.1 基于 [GenisysPro](https://github.com/GenisysPro/GenisysPro) 修改的~~抹茶蛋糕~~服务端
 
 启动此核心需要 [PHP 8.0](https://github.com/pmmp/PHP-Binaries/releases/tag/pm4-php-8.0-latest), 也可以选择 [PHP 8.2](https://github.com/pmmp/PHP-Binaries/releases/tag/pm4-php-8.2-latest)
 

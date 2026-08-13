@@ -19,11 +19,24 @@
  *
  */
 
-namespace pocketmine\item;
+namespace pocketmine\network\protocol\types;
 
-class EmptyMap extends Item{
-	public function __construct($meta = 0, $count = 1){
-		parent::__construct(self::EMPTY_MAP, $meta, $count, "Empty Map");
-	}
+class MapTrackedObject{
+
+	public const TYPE_PLAYER = 0;
+	public const TYPE_BLOCK = 1;
+
+	/** @var int */
+	public $type;
+
+	/** @var int Only set if is TYPE_PLAYER */
+	public $entityUniqueId;
+
+	/** @var int */
+	public $x;
+	/** @var int */
+	public $y;
+	/** @var int */
+	public $z;
 
 }

@@ -19,6 +19,10 @@
  *
  */
 
+/**
+ * Named Binary Tag handling classes
+ */
+
 namespace pocketmine\nbt;
 
 use pocketmine\nbt\tag\ByteArrayTag;
@@ -36,6 +40,21 @@ use pocketmine\nbt\tag\ShortTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\tag\Tag;
 use pocketmine\utils\Binary;
+use function call_user_func;
+use function is_array;
+use function is_bool;
+use function is_float;
+use function is_int;
+use function is_numeric;
+use function is_string;
+use function str_contains;
+use function strlen;
+use function strtolower;
+use function substr;
+use function trim;
+use function zlib_decode;
+use function zlib_encode;
+use const ZLIB_ENCODING_GZIP;
 
 #ifndef COMPILE
 
@@ -46,7 +65,7 @@ use pocketmine\utils\Binary;
 /**
  * Named Binary Tag encoder/decoder
  */
-class NBT{
+class NBT {
 
 	const LITTLE_ENDIAN = 0;
 	const BIG_ENDIAN = 1;
@@ -68,8 +87,11 @@ class NBT{
 	public $endianness;
 	private $data;
 
+	/**
+	 * @return bool
+	 */
 	public static function matchList(ListTag $tag1, ListTag $tag2){
-		if($tag1->getName() !== $tag2->getName() or $tag1->getCount() !== $tag2->getCount()){
+		if($tag1->getName() !== $tag2->getName() || $tag1->getCount() !== $tag2->getCount()){
 			return false;
 		}
 
@@ -78,7 +100,7 @@ class NBT{
 				continue;
 			}
 
-			if(!isset($tag2->{$k}) or !($tag2->{$k} instanceof $v)){
+			if(!isset($tag2->{$k}) || !($tag2->{$k} instanceof $v)){
 				return false;
 			}
 
@@ -100,8 +122,11 @@ class NBT{
 		return true;
 	}
 
+	/**
+	 * @return bool
+	 */
 	public static function matchTree(CompoundTag $tag1, CompoundTag $tag2){
-		if($tag1->getName() !== $tag2->getName() or $tag1->getCount() !== $tag2->getCount()){
+		if($tag1->getName() !== $tag2->getName() || $tag1->getCount() !== $tag2->getCount()){
 			return false;
 		}
 
@@ -110,7 +135,7 @@ class NBT{
 				continue;
 			}
 
-			if(!isset($tag2->{$k}) or !($tag2->{$k} instanceof $v)){
+			if(!isset($tag2->{$k}) || !($tag2->{$k} instanceof $v)){
 				return false;
 			}
 
@@ -138,13 +163,19 @@ class NBT{
 			if(!($v instanceof Tag)){
 				continue;
 			}
-			if(!isset($tag1->{$k}) or (isset($tag1->{$k}) and $override)){
+			if(!isset($tag1->{$k}) || (isset($tag1->{$k}) && $override)){
 				$tag1->{$k} = clone $v;
 			}
 		}
 		return $tag1;
 	}
 
+	/**
+	 * @param int $offset
+	 *
+	 * @return null|CompoundTag
+	 * @throws \Exception
+	 */
 	public static function parseJSON($data, &$offset = 0){
 		$len = strlen($data);
 		for(; $offset < $len; ++$offset){
@@ -153,7 +184,7 @@ class NBT{
 				++$offset;
 				$data = self::parseCompound($data, $offset);
 				return new CompoundTag("", $data);
-			}elseif($c !== " " and $c !== "\r" and $c !== "\n" and $c !== "\t"){
+			}elseif($c !== " " && $c !== "\r" && $c !== "\n" && $c !== "\t"){
 				throw new \Exception("Syntax error: unexpected '$c' at offset $offset");
 			}
 		}
@@ -161,6 +192,11 @@ class NBT{
 		return null;
 	}
 
+	/**
+	 * @param int $offset
+	 *
+	 * @return array
+	 */
 	private static function parseList($str, &$offset = 0){
 		$len = strlen($str);
 
@@ -221,6 +257,11 @@ class NBT{
 		return $data;
 	}
 
+	/**
+	 * @param int $offset
+	 *
+	 * @return array
+	 */
 	private static function parseCompound($str, &$offset = 0){
 		$len = strlen($str);
 
@@ -277,6 +318,12 @@ class NBT{
 		return $data;
 	}
 
+	/**
+	 * @param null $type
+	 *
+	 * @return array|int|string
+	 * @throws \Exception
+	 */
 	private static function readValue($data, &$offset, &$type = null){
 		$value = "";
 		$type = null;
@@ -286,8 +333,8 @@ class NBT{
 		for(; $offset < $len; ++$offset){
 			$c = $data[$offset];
 
-			if(!$inQuotes and ($c === " " or $c === "\r" or $c === "\n" or $c === "\t" or $c === "," or $c === "}" or $c === "]")){
-				if($c === "," or $c === "}" or $c === "]"){
+			if(!$inQuotes && ($c === " " || $c === "\r" || $c === "\n" || $c === "\t" || $c === "," || $c === "}" || $c === "]")){
+				if($c === "," || $c === "}" || $c === "]"){
 					break;
 				}
 			}elseif($c === '"'){
@@ -300,7 +347,7 @@ class NBT{
 			}elseif($c === "\\"){
 				$value .= isset($data[$offset + 1]) ? $data[$offset + 1] : "";
 				++$offset;
-			}elseif($c === "{" and !$inQuotes){
+			}elseif($c === "{" && !$inQuotes){
 				if($value !== ""){
 					throw new \Exception("Syntax error: invalid compound start at offset $offset");
 				}
@@ -308,7 +355,7 @@ class NBT{
 				$value = self::parseCompound($data, $offset);
 				$type = self::TAG_Compound;
 				break;
-			}elseif($c === "[" and !$inQuotes){
+			}elseif($c === "[" && !$inQuotes){
 				if($value !== ""){
 					throw new \Exception("Syntax error: invalid list start at offset $offset");
 				}
@@ -325,17 +372,17 @@ class NBT{
 			throw new \Exception("Syntax error: invalid empty value at offset $offset");
 		}
 
-		if($type === null and strlen($value) > 0){
+		if($type === null && strlen($value) > 0){
 			$value = trim($value);
 			$last = strtolower(substr($value, -1));
 			$part = substr($value, 0, -1);
 
-			if($last !== "b" and $last !== "s" and $last !== "l" and $last !== "f" and $last !== "d"){
+			if($last !== "b" && $last !== "s" && $last !== "l" && $last !== "f" && $last !== "d"){
 				$part = $value;
 				$last = null;
 			}
 
-			if($last !== "f" and $last !== "d" and ((string) ((int) $part)) === $part){
+			if($last !== "f" && $last !== "d" && ((string) ((int) $part)) === $part){
 				if($last === "b"){
 					$type = self::TAG_Byte;
 				}elseif($last === "s"){
@@ -347,7 +394,7 @@ class NBT{
 				}
 				$value = (int) $part;
 			}elseif(is_numeric($part)){
-				if($last === "f" or $last === "d" or strpos($part, ".") !== false){
+				if($last === "f" || $last === "d" || str_contains($part, ".")){
 					if($last === "f"){
 						$type = self::TAG_Float;
 					}elseif($last === "d"){
@@ -373,6 +420,10 @@ class NBT{
 		return $value;
 	}
 
+	/**
+	 * @return string
+	 * @throws \Exception
+	 */
 	private static function readKey($data, &$offset){
 		$key = "";
 
@@ -383,7 +434,7 @@ class NBT{
 			if($c === ":"){
 				++$offset;
 				break;
-			}elseif($c !== " " and $c !== "\r" and $c !== "\n" and $c !== "\t" and $c !== "\""){
+			}elseif($c !== " " && $c !== "\r" && $c !== "\n" && $c !== "\t" && $c !== "\""){
 				$key .= $c;
 			}
 		}
@@ -395,6 +446,9 @@ class NBT{
 		return $key;
 	}
 
+	/**
+	 * @return bool|string
+	 */
 	public function get($len){
 		if($len < 0){
 			$this->offset = strlen($this->buffer) - 1;
@@ -410,20 +464,31 @@ class NBT{
 		$this->buffer .= $v;
 	}
 
+	/**
+	 * @return bool
+	 */
 	public function feof(){
 		return !isset($this->buffer[$this->offset]);
 	}
 
+	/**
+	 * NBT constructor.
+	 *
+	 * @param int $endianness
+	 */
 	public function __construct($endianness = self::LITTLE_ENDIAN){
 		$this->offset = 0;
 		$this->endianness = $endianness & 0x01;
 	}
 
+	/**
+	 * @param bool $doMultiple
+	 */
 	public function read($buffer, $doMultiple = false, bool $network = false){
 		$this->offset = 0;
 		$this->buffer = $buffer;
 		$this->data = $this->readTag($network);
-		if($doMultiple and $this->offset < strlen($this->buffer)){
+		if($doMultiple && $this->offset < strlen($this->buffer)){
 			$this->data = [$this->data];
 			do{
 				$this->data[] = $this->readTag($network);
@@ -432,10 +497,16 @@ class NBT{
 		$this->buffer = "";
 	}
 
+	/**
+	 * @param int $compression
+	 */
 	public function readCompressed($buffer, $compression = ZLIB_ENCODING_GZIP){
 		$this->read(zlib_decode($buffer));
 	}
 
+	/**
+	 * @param int $compression
+	 */
 	public function readNetworkCompressed($buffer, $compression = ZLIB_ENCODING_GZIP){
 		$this->read(zlib_decode($buffer), false, true);
 	}
@@ -461,6 +532,12 @@ class NBT{
 		return false;
 	}
 
+	/**
+	 * @param int $compression
+	 * @param int $level
+	 *
+	 * @return bool|string
+	 */
 	public function writeCompressed($compression = ZLIB_ENCODING_GZIP, $level = 7){
 		if(($write = $this->write()) !== false){
 			return zlib_encode($write, $compression, $level);
@@ -469,6 +546,12 @@ class NBT{
 		return false;
 	}
 
+	/**
+	 * @param int $compression
+	 * @param int $level
+	 *
+	 * @return bool|string
+	 */
 	public function writeNetworkCompressed($compression = ZLIB_ENCODING_GZIP, $level = 7){
 		if(($write = $this->write(true)) !== false){
 			return zlib_encode($write, $compression, $level);
@@ -477,6 +560,9 @@ class NBT{
 		return false;
 	}
 
+	/**
+	 * @return ByteArrayTag|ByteTag|DoubleTag|FloatTag|IntTag|LongTag|ShortTag
+	 */
 	public function readTag(bool $network = false){
 		if($this->feof()){
 			$tagType = -1; //prevent crashes for empty tags
@@ -545,6 +631,9 @@ class NBT{
 		$tag->write($this, $network);
 	}
 
+	/**
+	 * @return int
+	 */
 	public function getByte(){
 		return Binary::readByte($this->get(1));
 	}
@@ -553,6 +642,9 @@ class NBT{
 		$this->buffer .= Binary::writeByte($v);
 	}
 
+	/**
+	 * @return int
+	 */
 	public function getShort(){
 		return $this->endianness === self::BIG_ENDIAN ? Binary::readShort($this->get(2)) : Binary::readLShort($this->get(2));
 	}
@@ -561,6 +653,9 @@ class NBT{
 		$this->buffer .= $this->endianness === self::BIG_ENDIAN ? Binary::writeShort($v) : Binary::writeLShort($v);
 	}
 
+	/**
+	 * @return int
+	 */
 	public function getInt(bool $network = false){
 		if($network === true){
 			return Binary::readVarInt($this);
@@ -576,6 +671,9 @@ class NBT{
 		}
 	}
 
+	/**
+	 * @return int|string
+	 */
 	public function getLong(){
 		return $this->endianness === self::BIG_ENDIAN ? Binary::readLong($this->get(8)) : Binary::readLLong($this->get(8));
 	}
@@ -584,6 +682,9 @@ class NBT{
 		$this->buffer .= $this->endianness === self::BIG_ENDIAN ? Binary::writeLong($v) : Binary::writeLLong($v);
 	}
 
+	/**
+	 * @return float
+	 */
 	public function getFloat(){
 		return $this->endianness === self::BIG_ENDIAN ? Binary::readFloat($this->get(4)) : Binary::readLFloat($this->get(4));
 	}
@@ -592,6 +693,9 @@ class NBT{
 		$this->buffer .= $this->endianness === self::BIG_ENDIAN ? Binary::writeFloat($v) : Binary::writeLFloat($v);
 	}
 
+	/**
+	 * @return mixed
+	 */
 	public function getDouble(){
 		return $this->endianness === self::BIG_ENDIAN ? Binary::readDouble($this->get(8)) : Binary::readLDouble($this->get(8));
 	}
@@ -600,6 +704,9 @@ class NBT{
 		$this->buffer .= $this->endianness === self::BIG_ENDIAN ? Binary::writeDouble($v) : Binary::writeLDouble($v);
 	}
 
+	/**
+	 * @return bool|string
+	 */
 	public function getString(bool $network = false){
 		$len = $network ? Binary::readUnsignedVarInt($this) : $this->getShort();
 		return $this->get($len);
@@ -622,7 +729,7 @@ class NBT{
 	private static function toArray(array &$data, Tag $tag){
 		/** @var CompoundTag[]|ListTag[]|IntArrayTag[] $tag */
 		foreach($tag as $key => $value){
-			if($value instanceof CompoundTag or $value instanceof ListTag or $value instanceof IntArrayTag){
+			if($value instanceof CompoundTag || $value instanceof ListTag || $value instanceof IntArrayTag){
 				$data[$key] = [];
 				self::toArray($data[$key], $value);
 			}else{
@@ -631,6 +738,9 @@ class NBT{
 		}
 	}
 
+	/**
+	 * @return null|ByteTag|FloatTag|IntTag|StringTag
+	 */
 	public static function fromArrayGuesser($key, $value){
 		if(is_int($value)){
 			return new IntTag($key, $value);

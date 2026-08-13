@@ -35,8 +35,6 @@ use pocketmine\Player;
 class Sheep extends Animal implements Colorable{
 	const NETWORK_ID = 13;
 
-	const DATA_COLOR_INFO = 16;
-
 	public $width = 0.625;
 	public $length = 1.4375;
 	public $height = 1.8;

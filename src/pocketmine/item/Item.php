@@ -38,6 +38,7 @@ use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ListTag;
+use pocketmine\nbt\tag\NamedTag;
 use pocketmine\nbt\tag\ShortTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\Player;
@@ -209,7 +210,7 @@ class Item implements ItemIds, \JsonSerializable{
 			self::$list[self::SUGAR] = Sugar::class;
 			self::$list[self::COOKIE] = Cookie::class;
 			self::$list[self::FILLED_MAP] = FilledMap::class;
-			self::$list[self::EMPTY_MAP] = EmptyMap::class;
+			self::$list[self::EMPTY_MAP] = Map::class;
 			self::$list[self::MELON] = Melon::class;
 			self::$list[self::RAW_BEEF] = RawBeef::class;
 			self::$list[self::STEAK] = Steak::class;
@@ -779,13 +780,27 @@ class Item implements ItemIds, \JsonSerializable{
 		}
 	}
 
-	public function getNamedTagEntry($name){
-		$tag = $this->getNamedTag();
-		if($tag !== null){
-			return isset($tag->{$name}) ? $tag->{$name} : null;
-		}
+	/**
+	 * @return null
+	 */
+	public function getNamedTagEntry(string $name) : ?NamedTag{
+		return $this->hasCompoundTag() ? $this->getNamedTag()->getTag($name) : null;
+	}
 
-		return null;
+	public function setNamedTagEntry(NamedTag $new) : void{
+		$tag = $this->getNamedTag();
+		if($tag != null){
+			$tag->setTag($new);
+			$this->setNamedTag($tag);
+		}
+	}
+
+	public function removeNamedTagEntry(string $name) : void{
+		$tag = $this->getNamedTag();
+		if($tag != null){
+			$tag->removeTag($name);
+			$this->setNamedTag($tag);
+		}
 	}
 
 	public function getNamedTag(){
@@ -980,6 +995,10 @@ class Item implements ItemIds, \JsonSerializable{
 
 	public function getDestroySpeed(Block $block, Player $player){
 		return 1;
+	}
+
+	public function onUpdate(Player $player) : void{
+
 	}
 
 	public function onActivate(Level $level, Player $player, Block $block, Block $target, $face, $fx, $fy, $fz){

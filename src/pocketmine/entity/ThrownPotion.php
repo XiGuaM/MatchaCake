@@ -32,8 +32,6 @@ use pocketmine\Player;
 class ThrownPotion extends Projectile{
 	const NETWORK_ID = 86;
 
-	const DATA_POTION_ID = 16;
-
 	public $width = 0.25;
 	public $length = 0.25;
 	public $height = 0.25;

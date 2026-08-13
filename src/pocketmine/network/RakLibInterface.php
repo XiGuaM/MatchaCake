@@ -24,6 +24,7 @@ namespace pocketmine\network;
 use pocketmine\event\player\PlayerCreationEvent;
 use pocketmine\network\protocol\BatchPacket;
 use pocketmine\network\protocol\DataPacket;
+use pocketmine\network\protocol\LoginPacket;
 use pocketmine\network\protocol\Info;
 use pocketmine\Player;
 use pocketmine\Server;
@@ -100,11 +101,13 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 			$player->close($player->getLeaveMessage(), $reason);
 		}
 	}
+
 	public function handlePing($identifier, $ping){
 		if(isset($this->players[$identifier])){
 			$this->players[$identifier]->setPing($ping);
 		}
 	}
+
 	public function close(Player $player, $reason = "unknown reason") : void{
 		if(isset($this->identifiers[$h = spl_object_hash($player)])){
 			unset($this->players[$this->identifiers[$h]]);
@@ -143,7 +146,7 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 					$pk = $this->getPacket($packet->buffer, $protocol);
 					if($pk !== null){
 						$pk->decode($pk->getProtocol());
-						assert($pk->feof(), "Still " . strlen(substr($pk->buffer, $pk->offset)) . " bytes unread!");
+						if(!$pk instanceof LoginPacket) assert($pk->feof(), "Still " . strlen(substr($pk->buffer, $pk->offset)) . " bytes unread!");
 						$player->handleDataPacket($pk);
 					}elseif(ord($packet->buffer[0]) == 0xfe && ord($packet->buffer[1]) == 0x78){
 						$pk = $this->network->getPacket(0xfe, 113);

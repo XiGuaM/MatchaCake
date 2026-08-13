@@ -29,8 +29,6 @@ use pocketmine\Player;
 class Slime extends Living{
 	const NETWORK_ID = 37;
 
-	const DATA_SLIME_SIZE = 16;
-
 	public $width = 0.3;
 	public $length = 0.9;
 	public $height = 5;
@@ -62,7 +60,7 @@ class Slime extends Living{
 		$drops = [ItemItem::get(ItemItem::SLIMEBALL, 0, 1)];
 		if($this->lastDamageCause instanceof EntityDamageByEntityEvent and $this->lastDamageCause->getEntity() instanceof Player){
 			if(\mt_rand(0, 199) < 5){
-				switch (\mt_rand(0, 2)){
+				switch(\mt_rand(0, 2)){
 					case 0:
 						$drops[] = ItemItem::get(ItemItem::IRON_INGOT, 0, 1);
 						break;

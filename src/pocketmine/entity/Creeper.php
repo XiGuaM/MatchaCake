@@ -36,10 +36,6 @@ class Creeper extends Monster{
 	public $length = 0.6;
 	public $height = 1.70;
 
-	const DATA_SWELL = 19;
-	const DATA_SWELL_OLD = 20;
-	const DATA_SWELL_DIRECTION = 21;
-
 	public $dropExp = [5, 5];
 
 	public function getName() : string{

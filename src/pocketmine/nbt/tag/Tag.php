@@ -19,29 +19,45 @@
  *
  */
 
+/**
+ * All the NBT Tags
+ */
+
 namespace pocketmine\nbt\tag;
 
 use pocketmine\nbt\NBT;
 
-abstract class Tag extends \stdClass{
+abstract class Tag extends \stdClass implements \Stringable {
 
 	protected $value;
 
+	/**
+	 * @return mixed
+	 */
 	public function &getValue(){
 		return $this->value;
 	}
 
+	/**
+	 * @return mixed
+	 */
 	public abstract function getType();
 
 	public function setValue($value){
 		$this->value = $value;
 	}
 
+	/**
+	 * @return mixed
+	 */
 	abstract public function write(NBT $nbt, bool $network = false);
 
+	/**
+	 * @return mixed
+	 */
 	abstract public function read(NBT $nbt, bool $network = false);
 
-	public function __toString(){
+	public function __toString() : string{
 		return (string) $this->value;
 	}
 }
