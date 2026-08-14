@@ -815,9 +815,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$this->dataPacket($pk);
 
 			$targetLevelDimension = $targetLevel->getDimension();
-			if($targetLevelDimension == ChangeDimensionPacket::DIMENSION_END && $this->protocol < 100) $targetLevelDimension = ChangeDimensionPacket::DIMENSION_NORMAL;
+			if($targetLevelDimension == ChangeDimensionPacket::DIMENSION_END && $this->protocol < 92) $targetLevelDimension = ChangeDimensionPacket::DIMENSION_NORMAL;
 			$oldLevelDimension = $oldLevel->getDimension();
-			if($oldLevelDimension == ChangeDimensionPacket::DIMENSION_END && $this->protocol < 100) $oldLevelDimension = ChangeDimensionPacket::DIMENSION_NORMAL;
+			if($oldLevelDimension == ChangeDimensionPacket::DIMENSION_END && $this->protocol < 92) $oldLevelDimension = ChangeDimensionPacket::DIMENSION_NORMAL;
 			if($targetLevelDimension != $oldLevelDimension){
 				$pk = new ChangeDimensionPacket();
 				$pk->dimension = $targetLevelDimension;
@@ -2089,7 +2089,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$pk->yaw = $this->yaw;
 		$pk->seed = -1;
 		$pk->dimension = $this->level->getDimension();
-		if($pk->dimension == ChangeDimensionPacket::DIMENSION_END && $this->protocol < 100) $pk->dimension = ChangeDimensionPacket::DIMENSION_NORMAL;
+		if($pk->dimension == ChangeDimensionPacket::DIMENSION_END && $this->protocol < 92) $pk->dimension = ChangeDimensionPacket::DIMENSION_NORMAL;
 		$pk->gamemode = $this->gamemode & 0x01;
 		$pk->worldGamemode = Player::getClientFriendlyGamemode($this->server->getGamemode());
 		$pk->difficulty = $this->server->getDifficulty();

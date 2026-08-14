@@ -24,7 +24,6 @@ namespace pocketmine\network;
 use pocketmine\event\player\PlayerCreationEvent;
 use pocketmine\network\protocol\BatchPacket;
 use pocketmine\network\protocol\DataPacket;
-use pocketmine\network\protocol\LoginPacket;
 use pocketmine\network\protocol\Info;
 use pocketmine\Player;
 use pocketmine\Server;
@@ -146,7 +145,7 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 					$pk = $this->getPacket($packet->buffer, $protocol);
 					if($pk !== null){
 						$pk->decode($pk->getProtocol());
-						if(!$pk instanceof LoginPacket) assert($pk->feof(), "Still " . strlen(substr($pk->buffer, $pk->offset)) . " bytes unread!");
+						assert($pk->feof(), "Still " . strlen(substr($pk->buffer, $pk->offset)) . " bytes unread!");
 						$player->handleDataPacket($pk);
 					}elseif(ord($packet->buffer[0]) == 0xfe && ord($packet->buffer[1]) == 0x78){
 						$pk = $this->network->getPacket(0xfe, 113);

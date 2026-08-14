@@ -30,15 +30,18 @@ class ItemFrameDropItemPacket extends DataPacket{
 	public $x;
 	public $y;
 	public $z;
+	public $item;
 
 	public function decode($protocol){
+		$this->protocol = $protocol;
 		if($protocol > 84){
 			$this->getBlockCoords($this->x, $this->y, $this->z);
 		}else{
-			$this->x = $this->getInt();
-			$this->y = $this->getInt();
 			$this->z = $this->getInt();
+			$this->y = $this->getInt();
+			$this->x = $this->getInt();
 		}
+		if($protocol < 92) $this->item = $this->getSlot();
 	}
 
 	public function encode($protocol){
