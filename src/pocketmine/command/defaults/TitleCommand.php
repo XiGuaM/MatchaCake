@@ -22,6 +22,7 @@
 namespace pocketmine\command\defaults;
 
 use pocketmine\command\CommandSender;
+use pocketmine\Player;
 
 class TitleCommand extends VanillaCommand {
 
