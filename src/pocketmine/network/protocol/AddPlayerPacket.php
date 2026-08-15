@@ -63,7 +63,7 @@ class AddPlayerPacket extends DataPacket{
 			$this->putLFloat($this->headYaw ?? $this->yaw);
 			$this->putLFloat($this->yaw);
 			$this->putSlot($this->item);
-			$this->putEntityMetadata($this->metadata);
+			$this->putEntityMetadata(ProtocolManager::convertMetadataTo($this->metadata, $protocol));
 		}else{
 			if($protocol > 27){
 				$this->putUUID($this->uuid);

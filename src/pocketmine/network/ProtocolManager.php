@@ -552,15 +552,15 @@ class ProtocolManager{
 						if($flagsLong & (1 << Entity::DATA_FLAG_TAMED)) $flags |= 1 << 27;
 						if($flagsLong & (1 << Entity::DATA_FLAG_LEASHED)) $flags |= 1 << 28;
 						if($flagsLong & (1 << Entity::DATA_FLAG_SHEARED)) $flags |= 1 << 29;
-						//if($flagsLong & (1 << Entity::DATA_FLAG_GLIDING)) $flags |= 1 << 30;
+						if($flagsLong & (1 << Entity::DATA_FLAG_GLIDING)) $flags |= 1 << 30;
 						if($flagsLong & (1 << Entity::DATA_FLAG_ELDER)) $flags |= 1 << 31;
 						if($flagsLong & (1 << Entity::DATA_FLAG_MOVING)) $flags |= 1 << 32;
 						if($flagsLong & (1 << Entity::DATA_FLAG_BREATHING)) $flags |= 1 << 33;
 						if($flagsLong & (1 << Entity::DATA_FLAG_CHESTED)) $flags |= 1 << 34;
 						if($flagsLong & (1 << Entity::DATA_FLAG_STACKABLE)) $flags |= 1 << 35;
-						//if($flagsLong & (1 << Entity::DATA_FLAG_IDLING)) $flags |= 1 << 39;
+						if($flagsLong & (1 << Entity::DATA_FLAG_IDLING)) $flags |= 1 << 39;
 
-						$targetMetadata[Entity::DATA_FLAGS] = [Entity::DATA_TYPE_LONG, $flags];
+						$targetMetadata[$key] = [Entity::DATA_TYPE_LONG, $flags];
 						break;
 
 					case Entity::DATA_URL_TAG:

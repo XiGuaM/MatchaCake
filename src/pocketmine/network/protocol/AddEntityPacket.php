@@ -65,7 +65,7 @@ class AddEntityPacket extends DataPacket{
 				$this->putLFloat($entry->getValue());
 				$this->putLFloat($entry->getMaxValue());
 			}
-			$this->putEntityMetadata($this->metadata);
+			$this->putEntityMetadata(ProtocolManager::convertMetadataTo($this->metadata, $protocol));
 			$this->putUnsignedVarInt(count($this->links));
 			foreach($this->links as $link){
 				$this->putEntityId($link[0]);
