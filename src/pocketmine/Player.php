@@ -1396,9 +1396,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$pk->x = $this->x;
 			$pk->y = $this->y;
 			$pk->z = $this->z;
-			$pk->spawnX = (int) $spawnPosition->x;
-			$pk->spawnY = (int) $spawnPosition->y;
-			$pk->spawnZ = (int) $spawnPosition->z;
+			$pk->spawnX = (int) $this->spawnPosition->x;
+			$pk->spawnY = (int) $this->spawnPosition->y;
+			$pk->spawnZ = (int) $this->spawnPosition->z;
 			$pk->generator = 1; // 0 old, 1 infinite, 2 flat
 			$pk->gamemode = $this->gamemode & 0x01;
 			$pk->eid = $this->getId();

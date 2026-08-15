@@ -202,6 +202,8 @@ class SessionManager {
 	}
 
 	private function receivePacket(){
+		$buffer = $port = $source = null;
+
 		$len = $this->socket->readPacket($buffer, $source, $port);
 		if($buffer !== null){
 			$this->receiveBytes += $len;
