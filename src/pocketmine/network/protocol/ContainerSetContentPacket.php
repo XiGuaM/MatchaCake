@@ -74,7 +74,6 @@ class ContainerSetContentPacket extends DataPacket{
 				}
 			}
 		}
-		var_dump($this);
 	}
 
 	public function encode($protocol){

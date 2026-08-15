@@ -2109,15 +2109,19 @@ class Server{
 					$cloned->encode($protocol);
 					if($protocol > 84){
 						$str .= Binary::writeUnsignedVarInt(strlen($cloned->buffer)) . $cloned->buffer;
-					}else{
+					}elseif($protocol > 27){
 						$str .= Binary::writeInt(strlen($cloned->buffer)) . $cloned->buffer;
+					}else{
+						$str .= $cloned->buffer;
 					}
 				}else{
 					// what f**k is this
 					if($protocol > 84){
 						$str .= Binary::writeUnsignedVarInt(strlen($pk)) . $pk;
-					}else{
+					}elseif($protocol > 27){
 						$str .= Binary::writeInt(strlen($pk)) . $pk;
+					}else{
+						$str .= $pk;
 					}
 				}
 			}
