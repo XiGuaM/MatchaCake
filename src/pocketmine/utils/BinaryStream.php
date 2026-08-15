@@ -192,7 +192,12 @@ class BinaryStream extends \stdClass{
 	}
 
 	public function getSlot(){
-		if($this->protocol < 90){
+		if($this->protocol < 28){
+			$id = $this->getShort();
+			$cnt = $this->getByte();
+			$data = $this->getShort();
+			return Item::get($id, $data, $cnt);
+		}elseif($this->protocol < 90){
 			$id = $this->getSignedShort();
 			if($id <= 0){
 				return Item::get(0, 0, 0);
@@ -202,15 +207,12 @@ class BinaryStream extends \stdClass{
 
 			$nbtLen = $this->getLShort();
 			$nbt = "";
-
 			if($nbtLen > 0){
 				$nbt = $this->get($nbtLen);
 			}
-
 			return Item::get($id, $data, $cnt, $nbt);
 		}else{
 			$id = $this->getVarInt();
-
 			if($id <= 0){
 				return Item::get(0, 0, 0);
 			}
@@ -220,7 +222,6 @@ class BinaryStream extends \stdClass{
 
 			$nbtLen = $this->getLShort();
 			$nbt = "";
-
 			if($nbtLen > 0){
 				$nbt = $this->get($nbtLen);
 			}
@@ -246,7 +247,11 @@ class BinaryStream extends \stdClass{
 	}
 
 	public function putSlot(Item $item){
-		if($this->protocol < 90){
+		if($this->protocol < 28){
+			$this->putShort($item->getId());
+			$this->putByte($item->getCount());
+			$this->putShort($item->getDamage() === null ? -1 : $item->getDamage());
+		}elseif($this->protocol < 90){
 			if($item->getId() === 0){
 				$this->putShort(0);
 				return;

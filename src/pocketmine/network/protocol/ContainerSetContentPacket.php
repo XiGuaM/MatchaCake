@@ -30,6 +30,7 @@ class ContainerSetContentPacket extends DataPacket{
 	const SPECIAL_ARMOR = 0x78;
 	const SPECIAL_CREATIVE = 0x79;
 	const SPECIAL_HOTBAR = 0x7a;
+	const SPECIAL_CRAFTING = 0x7a;
 
 	public $windowid;
 	public $targetEid;
@@ -73,6 +74,7 @@ class ContainerSetContentPacket extends DataPacket{
 				}
 			}
 		}
+		var_dump($this);
 	}
 
 	public function encode($protocol){

@@ -42,7 +42,6 @@ use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\network\protocol\AddPlayerPacket;
 use pocketmine\network\protocol\RemoveEntityPacket;
-use pocketmine\network\protocol\RemovePlayerPacket;
 use pocketmine\Player;
 use pocketmine\utils\UUID;
 
@@ -636,6 +635,7 @@ class Human extends Creature implements ProjectileSource, InventoryHolder{
 			}
 
 			$pk = new AddPlayerPacket();
+			$pk->clientId = $this->getId();
 			$pk->uuid = $this->getUniqueId();
 			$pk->username = $this->getName();
 			$pk->eid = $this->getId();
@@ -648,6 +648,8 @@ class Human extends Creature implements ProjectileSource, InventoryHolder{
 			$pk->yaw = $this->yaw;
 			$pk->pitch = $this->pitch;
 			$pk->item = $this->getInventory()->getItemInHand();
+			$pk->slim = ($this->getSkinId() == "Standard_CustomSlim");
+			$pk->skin = $this->getSkinData();
 			$pk->metadata = $this->dataProperties;
 			$player->dataPacket($pk);
 
@@ -664,16 +666,11 @@ class Human extends Creature implements ProjectileSource, InventoryHolder{
 	public function despawnFrom(Player $player, bool $send = true){
 		if(isset($this->hasSpawned[$player->getLoaderId()])){
 			if($send){
-				if($player->getProtocol() < 81){
-					$pk = new RemovePlayerPacket();
-					$pk->eid = $this->id;
-					$pk->clientId = $this->uuid;
-					$player->dataPacket($pk);
-				}else{
-					$pk = new RemoveEntityPacket();
-					$pk->eid = $this->id;
-					$player->dataPacket($pk);
-				}
+				$pk = new RemoveEntityPacket();
+				$pk->eid = $this->id;
+				$pk->clientId = $this->getId();
+				$pk->uuid = $this->uuid;
+				$player->dataPacket($pk);
 			}
 			unset($this->hasSpawned[$player->getLoaderId()]);
 		}

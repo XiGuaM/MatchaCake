@@ -795,7 +795,7 @@ class Chunk{
 			$nbt = new NBT(NBT::LITTLE_ENDIAN);
 			$list = [];
 			foreach($this->tiles as $tile){
-				if($tile instanceof Spawnable){
+				if($tile instanceof Spawnable && $this->getBlockId($tile->x & 15, $tile->y, $tile->z & 15) != 0){
 					$list[] = $tile->getSpawnCompound();
 				}
 			}

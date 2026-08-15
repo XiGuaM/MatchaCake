@@ -22,6 +22,7 @@
 namespace pocketmine\network\protocol;
 
 #include <rules/DataPacket.h>
+use pocketmine\item\Item;
 
 class UseItemPacket extends DataPacket{
 	const NETWORK_ID = Info::USE_ITEM_PACKET;
@@ -55,14 +56,25 @@ class UseItemPacket extends DataPacket{
 			$this->z = $this->getInt();
 			$this->blockId = 0;
 			$this->face = $this->getByte();
-			$this->fx = $this->getFloat();
-			$this->fy = $this->getFloat();
-			$this->fz = $this->getFloat();
-			$this->posX = $this->getFloat();
-			$this->posY = $this->getFloat();
-			$this->posZ = $this->getFloat();
-			$this->slot = $protocol < 70 ? -1 : $this->getInt();
-			$this->item = $this->getSlot();
+			if($protocol > 27){
+				$this->fx = $this->getFloat();
+				$this->fy = $this->getFloat();
+				$this->fz = $this->getFloat();
+				$this->posX = $this->getFloat();
+				$this->posY = $this->getFloat();
+				$this->posZ = $this->getFloat();
+				$this->slot = $protocol < 70 ? -1 : $this->getInt();
+				$this->item = $this->getSlot();
+			}else{
+				$this->item = Item::get($this->getShort(), $this->getShort());
+				$this->getLong(); // eid
+				$this->fx = $this->getFloat();
+				$this->fy = $this->getFloat();
+				$this->fz = $this->getFloat();
+				$this->posX = $this->getFloat();
+				$this->posY = $this->getFloat();
+				$this->posZ = $this->getFloat();
+			}
 		}
 	}
 

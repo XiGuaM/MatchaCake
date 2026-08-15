@@ -21,6 +21,7 @@
 
 namespace pocketmine\tile;
 
+use pocketmine\block\Air;
 use pocketmine\level\Level;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;
@@ -31,6 +32,10 @@ abstract class Spawnable extends Tile{
 
 	public function spawnTo(Player $player){
 		if($this->closed){
+			return false;
+		}
+
+		if($player->getProtocol() < 28 && $this->getLevel()->getBlock($this) instanceof Air){
 			return false;
 		}
 

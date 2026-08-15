@@ -158,7 +158,10 @@ class Network {
 			$stream = new BinaryStream($str);
 
 			while($stream->offset < $len){
-				if($packet->getProtocol() <= 70){
+				if($packet->getProtocol() < 28){
+					$buf = $stream->get(true);
+					$protocol = $p->getProtocol() ?? $packet->getProtocol();
+				}elseif($packet->getProtocol() < 81){
 					$buf = $stream->get($stream->getInt());
 					$protocol = $p->getProtocol() ?? $packet->getProtocol();
 				}elseif($p82flag || ($p->getProtocol() !== null && $p->getProtocol() <= 84)){

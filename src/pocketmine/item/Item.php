@@ -269,6 +269,7 @@ class Item implements ItemIds, \JsonSerializable{
 		self::initCreativeItems(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p70/creativeitems.json", 70, [41, 42, 43, 44, 45, 46, 60, 70]);
 		self::initCreativeItems(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p38/creativeitems.json", 38, [37, 38, 39]);
 		self::initCreativeItems(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p34/creativeitems.json", 34, [28, 29, 30, 31, 32, 33, 34]);
+		self::initCreativeItems(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p27/creativeitems.json", 27, [21, 22, 23, 24, 25, 26, 27]);
 	}
 
 	private static $creative = [];

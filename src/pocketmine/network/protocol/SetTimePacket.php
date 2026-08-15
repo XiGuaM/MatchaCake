@@ -40,7 +40,11 @@ class SetTimePacket extends DataPacket{
 			$this->putBool($this->started);
 		}else{
 			$this->putInt($this->time);
-			$this->putByte($this->started ? 1 : 0);
+			if($protocol > 27){
+				$this->putByte($this->started ? 1 : 0);
+			}else{
+				$this->put($this->started == true ? 0x80 : 0x00);
+			}
 		}
 	}
 

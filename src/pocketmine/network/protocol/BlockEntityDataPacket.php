@@ -36,7 +36,11 @@ class BlockEntityDataPacket extends DataPacket{
 			$this->getBlockCoords($this->x, $this->y, $this->z);
 		}else{
 			$this->x = $this->getInt();
-			$this->y = $this->getInt();
+			if($protocol > 27){
+				$this->y = $this->getInt();
+			}else{
+				$this->y = $this->getByte();
+			}
 			$this->z = $this->getInt();
 		}
 		$this->namedtag = $this->get(true);
@@ -48,7 +52,11 @@ class BlockEntityDataPacket extends DataPacket{
 			$this->putBlockCoords($this->x, $this->y, $this->z);
 		}else{
 			$this->putInt($this->x);
-			$this->putInt($this->y);
+			if($protocol > 27){
+				$this->putInt($this->y);
+			}else{
+				$this->putByte($this->y);
+			}
 			$this->putInt($this->z);
 		}
 		$this->put($this->namedtag);

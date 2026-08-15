@@ -54,10 +54,14 @@ class LoginPacket extends DataPacket{
 			$this->username = $this->getString();
 			$this->protocol = $this->getInt();
 			$this->getInt(); // protocol2
-			$this->clientId = $this->getLong();
-			$this->clientUUID = $this->getUUID();
-			$this->serverAddress = $this->getString();
-			$this->getString(); // clientSecret
+			if($this->protocol > 27){
+				$this->clientId = $this->getLong();
+				$this->clientUUID = $this->getUUID();
+				$this->serverAddress = $this->getString();
+				$this->getString(); // clientSecret
+			}else{
+				$this->clientId = $this->getInt();
+			}
 			if($this->protocol < 37){
 				$this->skinId = $this->getByte() > 0 ? "Standard_CustomSlim" : "Standard_Custom";
 			}elseif($this->protocol < 41){

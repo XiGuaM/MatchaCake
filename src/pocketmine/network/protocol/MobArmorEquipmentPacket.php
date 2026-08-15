@@ -22,6 +22,7 @@
 namespace pocketmine\network\protocol;
 
 #include <rules/DataPacket.h>
+use pocketmine\item\Item;
 
 class MobArmorEquipmentPacket extends DataPacket{
 	const NETWORK_ID = Info::MOB_ARMOR_EQUIPMENT_PACKET;
@@ -36,10 +37,21 @@ class MobArmorEquipmentPacket extends DataPacket{
 		}else{
 			$this->eid = $this->getLong();
 		}
-		$this->slots[0] = $this->getSlot();
-		$this->slots[1] = $this->getSlot();
-		$this->slots[2] = $this->getSlot();
-		$this->slots[3] = $this->getSlot();
+		if($protocol > 27){
+			$this->slots[0] = $this->getSlot();
+			$this->slots[1] = $this->getSlot();
+			$this->slots[2] = $this->getSlot();
+			$this->slots[3] = $this->getSlot();
+		}else{
+			$id = $this->getByte();
+			$this->slots[0] = Item::get($id == 255 ? 0 : $id);
+			$id = $this->getByte();
+			$this->slots[1] = Item::get($id == 255 ? 0 : $id);
+			$id = $this->getByte();
+			$this->slots[2] = Item::get($id == 255 ? 0 : $id);
+			$id = $this->getByte();
+			$this->slots[3] = Item::get($id == 255 ? 0 : $id);
+		}
 	}
 
 	public function encode($protocol){
@@ -49,10 +61,21 @@ class MobArmorEquipmentPacket extends DataPacket{
 		}else{
 			$this->putLong($this->eid);
 		}
-		$this->putSlot($this->slots[0]);
-		$this->putSlot($this->slots[1]);
-		$this->putSlot($this->slots[2]);
-		$this->putSlot($this->slots[3]);
+		if($protocol > 27){
+			$this->putSlot($this->slots[0]);
+			$this->putSlot($this->slots[1]);
+			$this->putSlot($this->slots[2]);
+			$this->putSlot($this->slots[3]);
+		}else{
+			$id = $this->slots[0]->getId();
+			$this->putByte($id == 0 ? 255 : $id);
+			$id = $this->slots[1]->getId();
+			$this->putByte($id == 0 ? 255 : $id);
+			$id = $this->slots[2]->getId();
+			$this->putByte($id == 0 ? 255 : $id);
+			$id = $this->slots[3]->getId();
+			$this->putByte($id == 0 ? 255 : $id);
+		}
 	}
 
 }

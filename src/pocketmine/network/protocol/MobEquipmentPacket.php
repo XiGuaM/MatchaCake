@@ -22,6 +22,7 @@
 namespace pocketmine\network\protocol;
 
 #include <rules/DataPacket.h>
+use pocketmine\item\Item;
 
 class MobEquipmentPacket extends DataPacket{
 	const NETWORK_ID = Info::MOB_EQUIPMENT_PACKET;
@@ -42,7 +43,11 @@ class MobEquipmentPacket extends DataPacket{
 			$this->unknownByte = $this->getByte();
 		}else{
 			$this->eid = $this->getLong();
-			$this->item = $this->getSlot();
+			if($protocol > 27){
+				$this->item = $this->getSlot();
+			}else{
+				$this->item = Item::get($this->getShort(), $this->getShort());
+			}
 			$this->slot = $this->getByte();
 			$this->selectedSlot = $this->getByte();
 			$this->unknownByte = 0;
@@ -59,7 +64,12 @@ class MobEquipmentPacket extends DataPacket{
 			$this->putByte($this->unknownByte);
 		}else{
 			$this->putLong($this->eid);
-			$this->putSlot($this->item);
+			if($protocol > 27){
+				$this->putSlot($this->item);
+			}else{
+				$this->putShort($this->item->getId());
+				$this->putShort($this->item->getDamage());
+			}
 			$this->putByte($this->slot);
 			$this->putByte($this->selectedSlot);
 		}

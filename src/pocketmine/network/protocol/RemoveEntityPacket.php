@@ -27,6 +27,8 @@ class RemoveEntityPacket extends DataPacket{
 	const NETWORK_ID = Info::REMOVE_ENTITY_PACKET;
 
 	public $eid;
+	public $clientId;
+	public $uuid;
 
 	public function decode($protocol){
 
@@ -36,6 +38,18 @@ class RemoveEntityPacket extends DataPacket{
 		$this->reset($protocol);
 		if($protocol > 84){
 			$this->putEntityId($this->eid);
+		}elseif(isset($this->clientId)){
+			if($protocol > 27){
+				$this->buffer = chr(Info70::REMOVE_PLAYER_PACKET);
+			}else{
+				$this->buffer = chr(Info27::REMOVE_PLAYER_PACKET);
+			}
+			$this->putLong($this->eid);
+			if($protocol > 27){
+				$this->putUUID($this->uuid);
+			}else{
+				$this->putLong($this->clientId);
+			}
 		}else{
 			$this->putLong($this->eid);
 		}

@@ -30,6 +30,7 @@ class DropItemPacket extends DataPacket{
 	public $item;
 
 	public function decode($protocol){
+		if($protocol < 28) $this->getLong(); // eid
 		$this->type = $this->getByte();
 		$this->item = $this->getSlot();
 	}

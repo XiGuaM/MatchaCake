@@ -49,7 +49,7 @@ class FullChunkDataPacket extends DataPacket{
 		}else{
 			$this->putInt($this->chunkX);
 			$this->putInt($this->chunkZ);
-			$this->putByte(0); // ORDER_COLUMNS
+			if($protocol > 27) $this->putByte(0); // ORDER_COLUMNS
 			$data = ProtocolManager::convertChunkTo($this->data, $protocol);
 			$this->putInt(strlen($data));
 			$this->put($data);

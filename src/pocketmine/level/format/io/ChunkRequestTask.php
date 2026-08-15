@@ -21,6 +21,7 @@
 
 namespace pocketmine\level\format\io;
 
+use pocketmine\block\Air;
 use pocketmine\level\format\Chunk;
 use pocketmine\level\Level;
 use pocketmine\nbt\NBT;
@@ -49,7 +50,7 @@ class ChunkRequestTask extends AsyncTask{
 		$tiles = "";
 		$nbt = new NBT(NBT::LITTLE_ENDIAN);
 		foreach($chunk->getTiles() as $tile){
-			if($tile instanceof Spawnable){
+			if($tile instanceof Spawnable && !$level->getBlock($tile) instanceof Air){
 				$nbt->setData($tile->getSpawnCompound());
 				$tiles .= $nbt->write(true);
 			}

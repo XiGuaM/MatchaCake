@@ -142,6 +142,15 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 				if($packet->buffer !== ""){
 					$player = $this->players[$identifier];
 					$protocol = $player->getProtocol() ?? (ord($packet->buffer[0]) == 0x8e ? 70 : Info::CURRENT_PROTOCOL);
+					if(ord($packet->buffer[0]) == 0xb1 && ord($packet->buffer[5]) == 0x78){
+						$pk = $this->network->getPacket(0xb1, 27);
+						$pk->setBuffer($packet->buffer, 1);
+						$pk->setProtocol(27);
+						$pk->decode(27);
+						assert($pk->feof(), "Still " . strlen(substr($pk->buffer, $pk->offset)) . " bytes unread!");
+						$player->handleDataPacket($pk);
+						return;
+					}
 					$pk = $this->getPacket($packet->buffer, $protocol);
 					if($pk !== null){
 						$pk->decode($pk->getProtocol());
@@ -293,7 +302,11 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 		}
 		if(($data = $this->network->getPacket($pid, $protocol)) === null){
 			if(($data = $this->network->getPacket($pid, 70)) === null){
-				return null;
+				if(($data = $this->network->getPacket($pid, 27)) === null){
+					return null;
+				}else{
+					$data->setProtocol(27);
+				}
 			}else{
 				$data->setProtocol(70);
 			}

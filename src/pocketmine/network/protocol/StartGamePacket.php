@@ -103,7 +103,7 @@ class StartGamePacket extends DataPacket{
 			$this->putString($this->worldName);
 		}else{
 			$this->putInt($this->seed);
-			$this->putByte($this->dimension);
+			if($protocol > 27) $this->putByte($this->dimension);
 			$this->putInt($this->generator);
 			$this->putInt($this->gamemode);
 			$this->putLong($this->entityUniqueId);
@@ -113,7 +113,7 @@ class StartGamePacket extends DataPacket{
 			$this->putFloat($this->x);
 			$this->putFloat($this->y);
 			$this->putFloat($this->z);
-			$this->putByte(1);
+			if($protocol > 27) $this->putByte(1);
 			if($protocol > 39){
 				$this->putByte(1);
 				$this->putByte(0);

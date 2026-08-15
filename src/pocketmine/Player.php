@@ -90,6 +90,7 @@ use pocketmine\inventory\EnchantInventory;
 use pocketmine\inventory\FurnaceInventory;
 use pocketmine\inventory\Inventory;
 use pocketmine\inventory\InventoryHolder;
+use pocketmine\inventory\Recipe;
 use pocketmine\inventory\ShapedRecipe;
 use pocketmine\inventory\ShapelessRecipe;
 use pocketmine\item\enchantment\Enchantment;
@@ -145,6 +146,7 @@ use pocketmine\network\protocol\ResourcePackStackPacket;
 use pocketmine\network\protocol\RespawnPacket;
 use pocketmine\network\protocol\SetEntityMotionPacket;
 use pocketmine\network\protocol\SetPlayerGameTypePacket;
+use pocketmine\network\protocol\SetHealthPacket;
 use pocketmine\network\protocol\SetSpawnPositionPacket;
 use pocketmine\network\protocol\SetTimePacket;
 use pocketmine\network\protocol\SetTitlePacket;
@@ -829,6 +831,19 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			}
 			$targetLevel->getWeather()->sendWeather($this);
 
+			if($this->protocol < 28){
+				foreach($oldLevel->getTiles() as $tile){
+					$pk = new UpdateBlockPacket();
+					$pk->x = $tile->x;
+					$pk->z = $tile->z;
+					$pk->y = $tile->y;
+					$pk->blockId = $targetLevel->getBlockIdAt($tile->x, $tile->y, $tile->z);
+					$pk->blockData = $targetLevel->getBlockDataAt($tile->x, $tile->y, $tile->z);
+					$pk->flags = UpdateBlockPacket::FLAG_ALL_PRIORITY;
+					$this->dataPacket($pk);
+				}
+			}
+
 			if($this->spawned){
 				$this->spawnToAll();
 			}
@@ -1373,6 +1388,21 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$this->dataPacket($pk);
 		}else{
 			Command::broadcastCommandMessage($this, new TranslationContainer("commands.gamemode.success.self", [Server::getGamemodeString($gm)]));
+		}
+
+		if($this->protocol < 28){
+			$pk = new StartGamePacket();
+			$pk->seed = -1;
+			$pk->x = $this->x;
+			$pk->y = $this->y;
+			$pk->z = $this->z;
+			$pk->spawnX = (int) $spawnPosition->x;
+			$pk->spawnY = (int) $spawnPosition->y;
+			$pk->spawnZ = (int) $spawnPosition->z;
+			$pk->generator = 1; // 0 old, 1 infinite, 2 flat
+			$pk->gamemode = $this->gamemode & 0x01;
+			$pk->eid = $this->getId();
+			$this->dataPacket($pk);
 		}
 
 		if($this->gamemode === Player::SPECTATOR){
@@ -2228,7 +2258,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 				$this->randomClientId = $packet->clientId;
 
-				$this->uuid = $packet->clientUUID;
+				if($this->protocol > 27){
+					$this->uuid = $packet->clientUUID;
+				}else{
+					$this->uuid = UUID::fromData($this->randomClientId, $this->iusername, $this->getAddress());
+				}
 				$this->rawUUID = $this->uuid->toBinary();
 
 				$valid = true;
@@ -3185,6 +3219,53 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 				break;
 
+			case ProtocolInfo::CONTAINER_SET_CONTENT_PACKET:
+				if($packet->windowid === ContainerSetContentPacket::SPECIAL_CRAFTING){
+					if(count($packet->slots) < 10){
+						$this->inventory->sendContents($this);
+						break;
+					}
+
+					$input = [];
+					for($x = 0; $x < 3; ++$x){
+						for($y = 0; $y < 3; ++$y){
+							$item = $packet->slots[$x * 3 + $y];
+							if($item->getId() > 0){
+								$item->setCount(1);
+							}
+							$input[$y * 3 + $x] = $item;
+						}
+					}
+
+					$result = $packet->slots[9];
+
+					$recipe = null;
+					$possibleRecipes = $this->server->getCraftingManager()->getRecipesByResult($result, $this->protocol);
+					foreach($possibleRecipes as $r){
+						if(($r instanceof BigShapelessRecipe or $r instanceof BigShapedRecipe) && $this->craftingType === 0){
+							continue;
+						}
+						if($this->matchRecipeShape($r, $input)){
+							$recipe = $r;
+							break;
+						}
+					}
+
+					if($recipe === null){
+						$this->server->getLogger()->debug("Unmatched crafting recipe from " . $this->getName());
+						$this->inventory->sendContents($this);
+						break;
+					}
+
+					if(!$this->doCraft($recipe, $input)){
+						$this->inventory->sendContents($this);
+						break;
+					}
+
+					$this->awardCraftingAchievement($recipe->getResult());
+				}
+				break;
+
 			case ProtocolInfo::CRAFTING_EVENT_PACKET:
 				if($this->spawned === false or !$this->isAlive()){
 					break;
@@ -3301,159 +3382,29 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						break;
 					}
 				}else{
-					if($recipe instanceof ShapedRecipe){
-						for($x = 0; $x < 3 and $canCraft; ++$x){
-							for($y = 0; $y < 3; ++$y){
-								$item = $packet->input[$y * 3 + $x];
-								$ingredient = $recipe->getIngredient($x, $y);
-								if($item->getCount() > 0 and $item->getId() > 0){
-									if($ingredient == null){
-										$canCraft = false;
-										break;
-									}
-									if($ingredient->getId() != 0 and !$ingredient->equals($item, !$ingredient->hasAnyDamageValue(), $ingredient->hasCompoundTag())){
-										$canCraft = false;
-										break;
-									}
-
-								}elseif($ingredient !== null and $item->getId() !== 0){
-									$canCraft = false;
-									break;
-								}
-							}
-						}
-					}elseif($recipe instanceof ShapelessRecipe){
-						$needed = $recipe->getIngredientList();
-
-						for($x = 0; $x < 3 and $canCraft; ++$x){
-							for($y = 0; $y < 3; ++$y){
-								$item = clone $packet->input[$y * 3 + $x];
-
-								foreach($needed as $k => $n){
-									if($n->equals($item, !$n->hasAnyDamageValue(), $n->hasCompoundTag())){
-										$remove = min($n->getCount(), $item->getCount());
-										$n->setCount($n->getCount() - $remove);
-										$item->setCount($item->getCount() - $remove);
-
-										if($n->getCount() === 0){
-											unset($needed[$k]);
-										}
-									}
-								}
-
-								if($item->getCount() > 0){
-									$canCraft = false;
-									break;
-								}
-							}
-						}
-						if(count($needed) > 0){
-							$canCraft = false;
-						}
-					}else{
-						$canCraft = false;
+					if(!$this->matchRecipeShape($recipe, $packet->input)){
+						$this->server->getLogger()->debug("Unmatched recipe " . $recipe->getId() . " from player " . $this->getName() . ": expected " . $recipe->getResult() . ", got " . $packet->output[0] . ", using: " . implode(", ", $packet->input));
+						$this->inventory->sendContents($this);
+						break;
 					}
 
 					/** @var Item[] $ingredients */
 					$ingredients = $packet->input;
 					$result = $packet->output[0];
 
-					if(!$canCraft or !$recipe->getResult()->equals($result)){
+					if(!$recipe->getResult()->equals($result)){
 						$this->server->getLogger()->debug("Unmatched recipe " . $recipe->getId() . " from player " . $this->getName() . ": expected " . $recipe->getResult() . ", got " . $result . ", using: " . implode(", ", $ingredients));
 						$this->inventory->sendContents($this);
 						break;
 					}
 
-					$used = array_fill(0, $this->inventory->getSize(), 0);
-
-					foreach($ingredients as $ingredient){
-						$slot = -1;
-						foreach($this->inventory->getContents() as $index => $item){
-							if($ingredient->getId() !== 0 and $ingredient->equals($item, !$ingredient->hasAnyDamageValue(), $ingredient->hasCompoundTag()) and ($item->getCount() - $used[$index]) >= 1){
-								$slot = $index;
-								$used[$index]++;
-								break;
-							}
-						}
-
-						if($ingredient->getId() !== 0 and $slot === -1){
-							$canCraft = false;
-							break;
-						}
-					}
-
-					if(!$canCraft){
+					if(!$this->doCraft($recipe, $ingredients)){
 						$this->server->getLogger()->debug("Unmatched recipe " . $recipe->getId() . " from player " . $this->getName() . ": client does not have enough items, using: " . implode(", ", $ingredients));
 						$this->inventory->sendContents($this);
 						break;
 					}
-
-					$this->server->getPluginManager()->callEvent($ev = new CraftItemEvent($this, $ingredients, $recipe));
-
-					if($ev->isCancelled()){
-						$this->inventory->sendContents($this);
-						break;
-					}
-
-					foreach($used as $slot => $count){
-						if($count === 0){
-							continue;
-						}
-
-						$item = $this->inventory->getItem($slot);
-
-						if($item->getCount() > $count){
-							$newItem = clone $item;
-							$newItem->setCount($item->getCount() - $count);
-						}else{
-							$newItem = Item::get(Item::AIR, 0, 0);
-						}
-
-						$this->inventory->setItem($slot, $newItem);
-					}
-
-					$extraItem = $this->inventory->addItem($recipe->getResult());
-					if(count($extraItem) > 0 and !$this->isCreative()){ //Could not add all the items to our inventory (not enough space)
-						foreach($extraItem as $item){
-							$this->level->dropItem($this, $item);
-						}
-					}
 				}
-
-				switch($recipe->getResult()->getId()){
-					case Item::WORKBENCH:
-						$this->awardAchievement("buildWorkBench");
-						break;
-					case Item::WOODEN_PICKAXE:
-						$this->awardAchievement("buildPickaxe");
-						break;
-					case Item::FURNACE:
-						$this->awardAchievement("buildFurnace");
-						break;
-					case Item::WOODEN_HOE:
-						$this->awardAchievement("buildHoe");
-						break;
-					case Item::BREAD:
-						$this->awardAchievement("makeBread");
-						break;
-					case Item::CAKE:
-						//TODO: detect complex recipes like cake that leave remains
-						$this->awardAchievement("bakeCake");
-						$this->inventory->addItem(Item::get(Item::BUCKET, 0, 3));
-						break;
-					case Item::STONE_PICKAXE:
-					case Item::GOLD_PICKAXE:
-					case Item::IRON_PICKAXE:
-					case Item::DIAMOND_PICKAXE:
-						$this->awardAchievement("buildBetterPickaxe");
-						break;
-					case Item::WOODEN_SWORD:
-						$this->awardAchievement("buildSword");
-						break;
-					case Item::DIAMOND:
-						$this->awardAchievement("diamond");
-						break;
-				}
+				$this->awardCraftingAchievement($recipe->getResult());
 
 				break;
 
@@ -3557,6 +3508,153 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		$timings->stopTiming();
+	}
+
+	private function matchRecipeShape(Recipe $recipe, array $input) : bool{
+		if($recipe instanceof ShapedRecipe){
+			for($x = 0; $x < 3; ++$x){
+				for($y = 0; $y < 3; ++$y){
+					$item = $input[$y * 3 + $x] ?? Item::get(Item::AIR, 0, 0);
+					$ingredient = $recipe->getIngredient($x, $y);
+
+					if($item->getCount() > 0 and $item->getId() > 0){
+						if($ingredient == null){
+							return false;
+						}
+						if($ingredient->getId() != 0 && !$ingredient->equals($item, !$ingredient->hasAnyDamageValue(), $ingredient->hasCompoundTag())){
+							return false;
+						}
+					}elseif($ingredient !== null and $item->getId() !== 0){
+						return false;
+					}
+				}
+			}
+			return true;
+		}
+
+		if($recipe instanceof ShapelessRecipe){
+			$needed = array_map(function($item){
+				return clone $item;
+			}, $recipe->getIngredientList());
+
+			foreach($input as $item){
+				if($item->getCount() > 0 and $item->getId() > 0){
+					$item = clone $item;
+					foreach($needed as $k => $n){
+						if($n->equals($item, !$n->hasAnyDamageValue(), $n->hasCompoundTag())){
+							$remove = min($n->getCount(), $item->getCount());
+							$n->setCount($n->getCount() - $remove);
+							$item->setCount($item->getCount() - $remove);
+
+							if($n->getCount() === 0){
+								unset($needed[$k]);
+							}
+						}
+					}
+
+					if($item->getCount() > 0){
+						return false;
+					}
+				}
+			}
+
+			return count($needed) === 0;
+		}
+
+		return false;
+	}
+
+	private function doCraft(Recipe $recipe, array $input) : bool{
+		$canCraft = true;
+		$used = array_fill(0, $this->inventory->getSize(), 0);
+
+		foreach($input as $ingredient){
+			$slot = -1;
+			foreach($this->inventory->getContents() as $index => $item){
+				if($ingredient->getId() !== 0 && $ingredient->equals($item, !$ingredient->hasAnyDamageValue(), $ingredient->hasCompoundTag()) && ($item->getCount() - $used[$index]) >= 1){
+					$slot = $index;
+					$used[$index]++;
+					break;
+				}
+			}
+
+			if($ingredient->getId() !== 0 && $slot === -1){
+				$canCraft = false;
+				break;
+			}
+		}
+
+		if(!$canCraft){
+			return false;
+		}
+
+		$this->server->getPluginManager()->callEvent($ev = new CraftItemEvent($this, $input, $recipe));
+
+		if($ev->isCancelled()){
+			return false;
+		}
+
+		foreach($used as $slot => $count){
+			if($count === 0){
+				continue;
+			}
+
+			$item = $this->inventory->getItem($slot);
+
+			if($item->getCount() > $count){
+				$newItem = clone $item;
+				$newItem->setCount($item->getCount() - $count);
+			}else{
+				$newItem = Item::get(Item::AIR, 0, 0);
+			}
+
+			$this->inventory->setItem($slot, $newItem);
+		}
+
+		$extraItem = $this->inventory->addItem($recipe->getResult());
+		if(count($extraItem) > 0 && !$this->isCreative()){
+			foreach($extraItem as $item){
+				$this->level->dropItem($this, $item);
+			}
+		}
+
+		return true;
+	}
+
+	private function awardCraftingAchievement(Item $result){
+		switch($result->getId()){
+			case Item::WORKBENCH:
+				$this->awardAchievement("buildWorkBench");
+				break;
+			case Item::WOODEN_PICKAXE:
+				$this->awardAchievement("buildPickaxe");
+				break;
+			case Item::FURNACE:
+				$this->awardAchievement("buildFurnace");
+				break;
+			case Item::WOODEN_HOE:
+				$this->awardAchievement("buildHoe");
+				break;
+			case Item::BREAD:
+				$this->awardAchievement("makeBread");
+				break;
+			case Item::CAKE:
+				$this->awardAchievement("bakeCake");
+				$this->inventory->addItem(Item::get(Item::BUCKET, 0, 3));
+				break;
+			case Item::STONE_PICKAXE:
+			case Item::GOLD_PICKAXE:
+			case Item::IRON_PICKAXE:
+			case Item::DIAMOND_PICKAXE:
+				$this->awardAchievement("buildBetterPickaxe");
+				break;
+			case Item::WOODEN_SWORD:
+				$this->awardAchievement("buildSword");
+				break;
+			case Item::DIAMOND:
+				$this->awardAchievement("diamond");
+				break;
+		}
 	}
 
 	/**
@@ -4099,6 +4197,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		if($this->spawned === true){
 			$this->foodTick = 0;
 			$this->getAttributeMap()->getAttribute(Attribute::HEALTH)->setMaxValue($this->getMaxHealth())->setValue($amount, true);
+			if($this->protocol < 28){
+				$pk = new SetHealthPacket();
+				$pk->health = $this->getHealth();
+				$this->dataPacket($pk);
+			}
 		}
 	}
 

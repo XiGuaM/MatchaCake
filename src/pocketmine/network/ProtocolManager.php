@@ -108,12 +108,13 @@ use pocketmine\network\protocol\UpdateBlockPacket;
 use pocketmine\network\protocol\UpdateTradePacket;
 use pocketmine\network\protocol\UseItemPacket;
 
-use pocketmine\network\protocol\Info;
-use pocketmine\network\protocol\Info113;
-use pocketmine\network\protocol\Info102;
+use pocketmine\network\protocol\Info27;
 use pocketmine\network\protocol\Info70;
 use pocketmine\network\protocol\Info82;
 use pocketmine\network\protocol\Info91;
+use pocketmine\network\protocol\Info102;
+use pocketmine\network\protocol\Info as Info107;
+use pocketmine\network\protocol\Info113;
 
 use pocketmine\network\protocol\types\InventoryNetworkIds;
 use pocketmine\entity\Entity;
@@ -126,6 +127,13 @@ use pocketmine\utils\BinaryStream;
 class ProtocolManager{
 
 	/**
+	 * 0.11.0.b1 - 0.11.0.b3 -> 21
+	 * 0.11.0.b4 -> 22
+	 * 0.11.0.b5 - 0.11.0.b6 -> 23
+	 * 0.11.0.b7 -> 24
+	 * 0.11.0.b8 - 0.11.0.b10 -> 25
+	 * 0.11.0.b11 - 0.11.0.b13 -> 26
+	 * 0.11.0.b14 - 0.11.1 -> 27
 	 * 0.12.0 -> 28
 	 * 0.12.0.1 -> unknown
 	 * 0.12.1.b1 -> 29
@@ -165,7 +173,7 @@ class ProtocolManager{
 	 * 1.1.0 - 1.1.7 -> 113
 	 */
 
-	const MINECRAFT_VERSION = ["v0.12", "v0.13", "v0.14", "v0.15", "v0.16", "v0.17", "v1.0", "v1.1"];
+	const MINECRAFT_VERSION = ["v0.11", "v0.12", "v0.13", "v0.14", "v0.15", "v0.16", "v0.17", "v1.0", "v1.1"];
 	const MINECRAFT_VERSION_NETWORK = "";
 
 	private $protocolInfos = [];
@@ -173,7 +181,7 @@ class ProtocolManager{
 	private $acceptedProtocols = [];
 
 	public function __construct(){
-		$this->protocolInfos = [Info::class, Info113::class, Info102::class, Info91::class, Info82::class, Info70::class];
+		$this->protocolInfos = [Info113::class, Info107::class, Info102::class, Info91::class, Info82::class, Info70::class, Info27::class];
 		foreach($this->protocolInfos as $info){
 			$this->registerPackets($info::CURRENT_PROTOCOL, $info);
 			foreach($info::ACCEPTED_PROTOCOLS as $acceptedProtocol){
@@ -187,7 +195,7 @@ class ProtocolManager{
 	}
 
 	public function getCurrentProtocol(int $protocol){
-		$info = $this->acceptedProtocols[$protocol] ?? Info::class;
+		$info = $this->acceptedProtocols[$protocol] ?? Info107::class;
 		return $info::CURRENT_PROTOCOL;
 	}
 
@@ -739,6 +747,7 @@ class ProtocolManager{
 			$extraData .= Binary::writeInt($key);
 			$extraData .= Binary::writeShort($value);
 		}
+		if($protocol < 28) $extraData = "";
 
 		$tilesData = self::convertNbtNetworkTo($stream->get(true), $protocol);
 
