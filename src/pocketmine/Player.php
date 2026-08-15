@@ -1391,14 +1391,15 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		if($this->protocol < 28){
+			$spawnPosition = $this->getSpawn();
 			$pk = new StartGamePacket();
 			$pk->seed = -1;
 			$pk->x = $this->x;
 			$pk->y = $this->y;
 			$pk->z = $this->z;
-			$pk->spawnX = (int) $this->spawnPosition->x;
-			$pk->spawnY = (int) $this->spawnPosition->y;
-			$pk->spawnZ = (int) $this->spawnPosition->z;
+			$pk->spawnX = $spawnPosition->getFloorX();
+			$pk->spawnY = $spawnPosition->getFloorY();
+			$pk->spawnZ = $spawnPosition->getFloorZ();
 			$pk->generator = 1; // 0 old, 1 infinite, 2 flat
 			$pk->gamemode = $this->gamemode & 0x01;
 			$pk->eid = $this->getId();
@@ -3759,7 +3760,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 */
 	public function removeTitles(){
 		$pk = new SetTitlePacket();
-		$pk->type = SetTitlePacket::TYPE_CLEAR_TITLE;
+		$pk->type = SetTitlePacket::TYPE_CLEAR;
 		$this->dataPacket($pk);
 	}
 
