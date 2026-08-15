@@ -1187,13 +1187,13 @@ abstract class Entity extends Location implements Metadatable{
 
 		if(!$this->isAlive()){
 			++$this->deadTicks;
-			if($this->deadTicks >= 10){
+			if($this->deadTicks >= 24){
 				$this->despawnFromAll();
 				if(!$this->isPlayer){
 					$this->close();
 				}
 			}
-			return $this->deadTicks < 10;
+			return $this->deadTicks < 24;
 		}
 
 		$tickDiff = $currentTick - $this->lastUpdate;

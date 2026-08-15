@@ -39,7 +39,7 @@ abstract class Creature extends Living{
 			}
 			if(!$this->isAlive() and $this->hasSpawned){
 				++$this->deadTicks;
-				if($this->deadTicks >= 20){
+				if($this->deadTicks >= 24){
 					$this->despawnFromAll();
 				}
 				return true;

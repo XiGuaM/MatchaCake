@@ -144,6 +144,7 @@ use pocketmine\network\protocol\ResourcePackDataInfoPacket;
 use pocketmine\network\protocol\ResourcePacksInfoPacket;
 use pocketmine\network\protocol\ResourcePackStackPacket;
 use pocketmine\network\protocol\RespawnPacket;
+use pocketmine\network\protocol\SetDifficultyPacket;
 use pocketmine\network\protocol\SetEntityMotionPacket;
 use pocketmine\network\protocol\SetPlayerGameTypePacket;
 use pocketmine\network\protocol\SetHealthPacket;
@@ -768,14 +769,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public function setDisplayName($name){
 		$this->displayName = $name;
 		if($this->spawned){
-			$this->server->updatePlayerListData($this->getUniqueId(), $this->getId(), $this->getDisplayName(), $this->getSkinId(), $this->getSkinData(), $this->protocol);
+			$this->server->updatePlayerListData($this->getUniqueId(), $this->getId(), $this->getDisplayName(), $this->getSkinId(), $this->getSkinData());
 		}
 	}
 
 	public function setSkin($str, $skinId){
 		parent::setSkin($str, $skinId);
 		if($this->spawned){
-			$this->server->updatePlayerListData($this->getUniqueId(), $this->getId(), $this->getDisplayName(), $skinId, $str, $this->protocol);
+			$this->server->updatePlayerListData($this->getUniqueId(), $this->getId(), $this->getDisplayName(), $skinId, $str);
 		}
 	}
 
@@ -994,7 +995,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->teleport($pos);
 
 		$this->allowFlight = (($this->gamemode == 3) or ($this->gamemode == 1));
-		$this->setHealth($this->getHealth());
+		if($this->protocol > 27){
+			$this->setHealth($this->getHealth());
+		}
 
 		$this->server->getPluginManager()->callEvent($ev = new PlayerJoinEvent($this, new TranslationContainer(TextFormat::YELLOW . "%multiplayer.player.joined", [
 			$this->getDisplayName()
@@ -2141,6 +2144,22 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$pk->time = $this->level->getTime();
 		$pk->started = $this->level->stopTime == false;
 		$this->dataPacket($pk);
+
+		if($this->protocol < 90){
+			$pk = new SetSpawnPositionPacket();
+			$pk->x = $spawnPosition->getFloorX();
+			$pk->y = $spawnPosition->getFloorY();
+			$pk->z = $spawnPosition->getFloorZ();
+			$this->dataPacket($pk);
+
+			$pk = new SetHealthPacket();
+			$pk->health = $this->getHealth();
+			$this->dataPacket($pk);
+
+			$pk = new SetDifficultyPacket();
+			$pk->difficulty = $this->server->getDifficulty();
+			$this->dataPacket($pk);
+		}
 
 		$this->sendAttributes(true);
 		$this->setNameTagVisible(true);
