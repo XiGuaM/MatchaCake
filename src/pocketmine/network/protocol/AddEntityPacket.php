@@ -73,7 +73,11 @@ class AddEntityPacket extends DataPacket{
 				$this->putByte($link[2]);
 			}
 		}else{
-			$this->putLong($this->eid);
+			if($protocol > 20){
+				$this->putLong($this->eid);
+			}else{
+				$this->putInt($this->eid);
+			}
 			$this->putInt($this->type);
 			$this->putFloat($this->x);
 			$this->putFloat($this->y);

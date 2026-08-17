@@ -50,7 +50,7 @@ class MovePlayerPacket extends DataPacket{
 			$this->mode = $this->getByte();
 			$this->onGround = $this->getBool();
 			if($protocol > 107) $this->getEntityId();
-		}else{
+		}elseif($protocol > 20){
 			$this->eid = $this->getLong();
 			$this->x = $this->getFloat();
 			$this->y = $this->getFloat();
@@ -60,6 +60,17 @@ class MovePlayerPacket extends DataPacket{
 			$this->pitch = $this->getFloat();
 			$this->mode = $this->getByte();
 			$this->onGround = $this->getByte() > 0;
+		}else{
+			$this->eid = $this->getInt();
+			$this->x = $this->getFloat();
+			$this->y = $this->getFloat();
+			$this->z = $this->getFloat();
+			$this->yaw = $this->getFloat();
+			$this->pitch = $this->getFloat();
+			$this->bodyYaw = $this->getFloat();
+			$this->getByte();
+			$this->mode = self::MODE_NORMAL;
+			$this->onGround = true;
 		}
 	}
 
@@ -74,7 +85,7 @@ class MovePlayerPacket extends DataPacket{
 			$this->putByte($this->mode);
 			$this->putBool($this->onGround);
 			if($protocol > 107) $this->putEntityId(0);
-		}else{
+		}elseif($protocol > 20){
 			$this->putLong($this->eid);
 			$this->putFloat($this->x);
 			$this->putFloat($this->y);
@@ -84,6 +95,15 @@ class MovePlayerPacket extends DataPacket{
 			$this->putFloat($this->pitch);
 			$this->putByte($this->mode);
 			$this->putByte($this->onGround ? 1 : 0);
+		}else{
+			$this->putInt($this->eid);
+			$this->putFloat($this->x);
+			$this->putFloat($this->y);
+			$this->putFloat($this->z);
+			$this->putFloat($this->yaw);
+			$this->putFloat($this->pitch);
+			$this->putFloat($this->bodyYaw); //TODO
+			$this->putByte(0x00);
 		}
 	}
 

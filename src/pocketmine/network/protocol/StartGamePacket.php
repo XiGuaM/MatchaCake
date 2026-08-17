@@ -106,7 +106,11 @@ class StartGamePacket extends DataPacket{
 			if($protocol > 27) $this->putByte($this->dimension);
 			$this->putInt($this->generator);
 			$this->putInt($this->gamemode);
-			$this->putLong($this->entityUniqueId);
+			if($protocol > 20){
+				$this->putLong($this->entityUniqueId);
+			}else{
+				$this->putInt($this->entityUniqueId);
+			}
 			$this->putInt($this->spawnX);
 			$this->putInt($this->spawnY);
 			$this->putInt($this->spawnZ);

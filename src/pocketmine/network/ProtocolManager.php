@@ -108,6 +108,7 @@ use pocketmine\network\protocol\UpdateBlockPacket;
 use pocketmine\network\protocol\UpdateTradePacket;
 use pocketmine\network\protocol\UseItemPacket;
 
+use pocketmine\network\protocol\Info20;
 use pocketmine\network\protocol\Info27;
 use pocketmine\network\protocol\Info70;
 use pocketmine\network\protocol\Info82;
@@ -127,6 +128,8 @@ use pocketmine\utils\BinaryStream;
 class ProtocolManager{
 
 	/**
+	 * 0.10.0.b1 - 0.10.0.b5 -> 19
+	 * 0.10.0.b6 - 0.10.5 -> 20
 	 * 0.11.0.b1 - 0.11.0.b3 -> 21
 	 * 0.11.0.b4 -> 22
 	 * 0.11.0.b5 - 0.11.0.b6 -> 23
@@ -173,7 +176,7 @@ class ProtocolManager{
 	 * 1.1.0 - 1.1.7 -> 113
 	 */
 
-	const MINECRAFT_VERSION = ["v0.11", "v0.12", "v0.13", "v0.14", "v0.15", "v0.16", "v0.17", "v1.0", "v1.1"];
+	const MINECRAFT_VERSION = ["v0.10", "v0.11", "v0.12", "v0.13", "v0.14", "v0.15", "v0.16", "v0.17", "v1.0", "v1.1"];
 	const MINECRAFT_VERSION_NETWORK = "";
 
 	private $protocolInfos = [];
@@ -181,7 +184,7 @@ class ProtocolManager{
 	private $acceptedProtocols = [];
 
 	public function __construct(){
-		$this->protocolInfos = [Info113::class, Info107::class, Info102::class, Info91::class, Info82::class, Info70::class, Info27::class];
+		$this->protocolInfos = [Info113::class, Info107::class, Info102::class, Info91::class, Info82::class, Info70::class, Info27::class, Info20::class];
 		foreach($this->protocolInfos as $info){
 			$this->registerPackets($info::CURRENT_PROTOCOL, $info);
 			foreach($info::ACCEPTED_PROTOCOLS as $acceptedProtocol){
@@ -731,7 +734,11 @@ class ProtocolManager{
 			$finalG = (int) sqrt($colorG / $weightSum);
 			$finalB = (int) sqrt($colorB / $weightSum);
 
-			$finalColor = (0xFF << 24) | ($finalR << 16) | ($finalG << 8) | $finalB;
+			if($protocol > 20){
+				$finalColor = (0xFF << 24) | ($finalR << 16) | ($finalG << 8) | $finalB;
+			}else{
+				$finalColor = (0x00 << 24) | ($finalR << 16) | ($finalG << 8) | $finalB;
+			}
 			$biomeColorsStr .= pack('N', $finalColor);
 		}
 
@@ -747,15 +754,19 @@ class ProtocolManager{
 			$extraData .= Binary::writeInt($key);
 			$extraData .= Binary::writeShort($value);
 		}
-		if($protocol < 28) $extraData = "";
 
 		$tilesData = self::convertNbtNetworkTo($stream->get(true), $protocol);
+
+		if($protocol < 21) $heightMapStr = '';
+		if($protocol > 20) $biomeIds = '';
+		if($protocol < 28) $extraData = '';
 
 		return $fullIds .
 			   $fullData .
 			   $fullSkyLight .
 			   $fullBlockLight .
 			   $heightMapStr .
+			   $biomeIds .
 			   $biomeColorsStr .
 			   $extraData .
 			   $tilesData;

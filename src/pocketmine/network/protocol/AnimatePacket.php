@@ -35,7 +35,11 @@ class AnimatePacket extends DataPacket{
 			$this->eid = $this->getEntityId();
 		}else{
 			$this->action = $this->getByte();
-			$this->eid = $this->getLong();
+			if($protocol > 20){
+				$this->eid = $this->getLong();
+			}else{
+				$this->eid = $this->getInt();
+			}
 		}
 	}
 
@@ -46,7 +50,11 @@ class AnimatePacket extends DataPacket{
 			$this->putEntityId($this->eid);
 		}else{
 			$this->putByte($this->action);
-			$this->putLong($this->eid);
+			if($protocol > 20){
+				$this->putLong($this->eid);
+			}else{
+				$this->putInt($this->eid);
+			}
 		}
 	}
 

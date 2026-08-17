@@ -41,8 +41,10 @@ class RemoveEntityPacket extends DataPacket{
 		}elseif(isset($this->clientId)){
 			if($protocol > 27){
 				$this->buffer = chr(Info70::REMOVE_PLAYER_PACKET);
-			}else{
+			}elseif($protocol > 20){
 				$this->buffer = chr(Info27::REMOVE_PLAYER_PACKET);
+			}else{
+				$this->buffer = chr(Info20::REMOVE_PLAYER_PACKET);
 			}
 			$this->putLong($this->eid);
 			if($protocol > 27){

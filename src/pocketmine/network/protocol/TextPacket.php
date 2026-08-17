@@ -40,7 +40,12 @@ class TextPacket extends DataPacket{
 	public $parameters = [];
 
 	public function decode($protocol){
-		$this->type = $this->getByte();
+		$this->protocol = $protocol;
+		if($protocol > 20){
+			$this->type = $this->getByte();
+		}else{
+			$this->type = self::TYPE_CHAT;
+		}
 		if($protocol > 84){
 			switch($this->type){
 				case self::TYPE_POPUP:
@@ -88,47 +93,52 @@ class TextPacket extends DataPacket{
 
 	public function encode($protocol){
 		$this->reset($protocol);
-		$this->putByte($this->type);
-		if($protocol > 84){
-			switch($this->type){
-				case self::TYPE_POPUP:
-				case self::TYPE_CHAT:
-				/** @noinspection PhpMissingBreakStatementInspection */
-				case self::TYPE_WHISPER:
-					$this->putString($this->source);
-				case self::TYPE_RAW:
-				case self::TYPE_TIP:
-				case self::TYPE_SYSTEM:
-					$this->putString($this->message);
-					break;
+		if($protocol > 20){
+			$this->putByte($this->type);
+			if($protocol > 84){
+				switch($this->type){
+					case self::TYPE_POPUP:
+					case self::TYPE_CHAT:
+					/** @noinspection PhpMissingBreakStatementInspection */
+					case self::TYPE_WHISPER:
+						$this->putString($this->source);
+					case self::TYPE_RAW:
+					case self::TYPE_TIP:
+					case self::TYPE_SYSTEM:
+						$this->putString($this->message);
+						break;
 
-				case self::TYPE_TRANSLATION:
-					$this->putString($this->message);
-					$this->putUnsignedVarInt(count($this->parameters));
-					foreach($this->parameters as $p){
-						$this->putString($p);
-					}
+					case self::TYPE_TRANSLATION:
+						$this->putString($this->message);
+						$this->putUnsignedVarInt(count($this->parameters));
+						foreach($this->parameters as $p){
+							$this->putString($p);
+						}
+				}
+			}else{
+				switch($this->type){
+					case self::TYPE_POPUP:
+					case self::TYPE_CHAT:
+					/** @noinspection PhpMissingBreakStatementInspection */
+					case self::TYPE_WHISPER:
+						$this->putString($this->source);
+					case self::TYPE_RAW:
+					case self::TYPE_TIP:
+					case self::TYPE_SYSTEM:
+						$this->putString($this->message);
+						break;
+
+					case self::TYPE_TRANSLATION:
+						$this->putString($this->message);
+						$this->putByte(count($this->parameters));
+						foreach($this->parameters as $p){
+							$this->putString($p);
+						}
+				}
 			}
 		}else{
-			switch($this->type){
-				case self::TYPE_POPUP:
-				case self::TYPE_CHAT:
-				/** @noinspection PhpMissingBreakStatementInspection */
-				case self::TYPE_WHISPER:
-					$this->putString($this->source);
-				case self::TYPE_RAW:
-				case self::TYPE_TIP:
-				case self::TYPE_SYSTEM:
-					$this->putString($this->message);
-					break;
-
-				case self::TYPE_TRANSLATION:
-					$this->putString($this->message);
-					$this->putByte(count($this->parameters));
-					foreach($this->parameters as $p){
-						$this->putString($p);
-					}
-			}
+			$this->buffer = chr(Info20::CHAT_PACKET);
+			$this->putString($this->message);
 		}
 	}
 

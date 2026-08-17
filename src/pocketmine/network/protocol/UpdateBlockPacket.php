@@ -52,13 +52,19 @@ class UpdateBlockPacket extends DataPacket{
 			$this->putBlockCoords($this->x, $this->y, $this->z);
 			$this->putUnsignedVarInt($this->blockId);
 			$this->putUnsignedVarInt(($this->flags << 4) | $this->blockData);
-		}else{
+		}elseif($protocol > 20){
 			if($protocol < 81) $this->putInt(1);
 			$this->putInt($this->x);
 			$this->putInt($this->z);
 			$this->putByte($this->y);
 			$this->putByte($this->blockId);
 			$this->putByte(($this->flags << 4) | $this->blockData);
+		}else{
+			$this->putInt($this->x);
+			$this->putInt($this->z);
+			$this->putByte($this->y);
+			$this->putByte($this->blockId);
+			$this->putByte($this->blockData);
 		}
 	}
 

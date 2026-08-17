@@ -64,7 +64,7 @@ class AddPlayerPacket extends DataPacket{
 			$this->putLFloat($this->yaw);
 			$this->putSlot($this->item);
 			$this->putEntityMetadata(ProtocolManager::convertMetadataTo($this->metadata, $protocol));
-		}else{
+		}elseif($protocol > 20){
 			if($protocol > 27){
 				$this->putUUID($this->uuid);
 			}else{
@@ -89,6 +89,19 @@ class AddPlayerPacket extends DataPacket{
 				$this->putByte($this->slim ? 1 : 0);
 				$this->putString($this->skin);
 			}
+			$meta = Binary::writeMetadata(ProtocolManager::convertMetadataTo($this->metadata, $protocol));
+			$this->put($meta);
+		}else{
+			$this->putLong($this->clientID);
+			$this->putString($this->username);
+			$this->putInt($this->eid);
+			$this->putFloat($this->x);
+			$this->putFloat($this->y);
+			$this->putFloat($this->z);
+			$this->putByte((int) ($this->yaw * (256 / 360)));
+			$this->putByte((int) ($this->pitch * (256 / 360)));
+			$this->putShort($this->item->getId());
+			$this->putShort($this->item->getDamage());
 			$meta = Binary::writeMetadata(ProtocolManager::convertMetadataTo($this->metadata, $protocol));
 			$this->put($meta);
 		}

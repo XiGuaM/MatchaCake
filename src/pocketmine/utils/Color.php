@@ -245,6 +245,20 @@ class Color{
 		return new Color((int) ($r / $count), (int) ($g / $count), (int) ($b / $count), (int) ($a / $count));
 	}
 
+	public static function averageColor(Color ...$colors){
+		$tr = 0;//total red
+		$tg = 0;//green
+		$tb = 0;//blue
+		$count = 0;
+		foreach($colors as $c){
+			$tr += $c->getRed();
+			$tg += $c->getGreen();
+			$tb += $c->getBlue();
+			++$count;
+		}
+		return Color::getRGB($tr / $count, $tg / $count, $tb / $count);
+	}
+
 	public function equals(Color $color) : bool{
 		return $this->r === $color->r and $this->g === $color->g and $this->b === $color->b and $this->a === $color->a;
 	}

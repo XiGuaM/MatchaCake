@@ -42,14 +42,18 @@ class MobEquipmentPacket extends DataPacket{
 			$this->selectedSlot = $this->getByte();
 			$this->unknownByte = $this->getByte();
 		}else{
-			$this->eid = $this->getLong();
+			if($protocol > 20){
+				$this->eid = $this->getLong();
+			}else{
+				$this->eid = $this->getInt();
+			}
 			if($protocol > 27){
 				$this->item = $this->getSlot();
 			}else{
 				$this->item = Item::get($this->getShort(), $this->getShort());
 			}
 			$this->slot = $this->getByte();
-			$this->selectedSlot = $this->getByte();
+			$this->selectedSlot = $protocol > 20 ? $this->getByte() : 0;
 			$this->unknownByte = 0;
 		}
 	}
@@ -63,7 +67,11 @@ class MobEquipmentPacket extends DataPacket{
 			$this->putByte($this->selectedSlot);
 			$this->putByte($this->unknownByte);
 		}else{
-			$this->putLong($this->eid);
+			if($protocol > 20){
+				$this->putLong($this->eid);
+			}else{
+				$this->putInt($this->eid);
+			}
 			if($protocol > 27){
 				$this->putSlot($this->item);
 			}else{
@@ -71,7 +79,7 @@ class MobEquipmentPacket extends DataPacket{
 				$this->putShort($this->item->getDamage());
 			}
 			$this->putByte($this->slot);
-			$this->putByte($this->selectedSlot);
+			if($protocol > 20) $this->putByte($this->selectedSlot);
 		}
 	}
 

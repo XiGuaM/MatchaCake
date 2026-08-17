@@ -119,9 +119,15 @@ class LevelEventPacket extends DataPacket{
 			}else{
 				$this->putShort($this->evid);
 			}
-			$this->putFloat($this->x);
-			$this->putFloat($this->y);
-			$this->putFloat($this->z);
+			if($protocol > 20){
+				$this->putFloat($this->x);
+				$this->putFloat($this->y);
+				$this->putFloat($this->z);
+			}else{
+				$this->putInt($this->x);
+				$this->putShort($this->y);
+				$this->putInt($this->z);
+			}
 			$this->putInt($this->data);
 		}
 	}

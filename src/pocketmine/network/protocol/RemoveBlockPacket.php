@@ -34,7 +34,11 @@ class RemoveBlockPacket extends DataPacket{
 		if($protocol > 84){
 			$this->getBlockCoords($this->x, $this->y, $this->z);
 		}else{
-			$this->eid = $this->getLong();
+			if($protocol > 20){
+				$this->eid = $this->getLong();
+			}else{
+				$this->eid = $this->getInt();
+			}
 			$this->x = $this->getInt();
 			$this->z = $this->getInt();
 			$this->y = $this->getByte();

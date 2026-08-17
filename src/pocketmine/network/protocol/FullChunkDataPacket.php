@@ -23,6 +23,7 @@ namespace pocketmine\network\protocol;
 
 #include <rules/DataPacket.h>
 use pocketmine\network\ProtocolManager;
+use pocketmine\utils\Binary;
 
 class FullChunkDataPacket extends DataPacket{
 	const NETWORK_ID = Info::FULL_CHUNK_DATA_PACKET;
@@ -46,13 +47,16 @@ class FullChunkDataPacket extends DataPacket{
 				$this->putByte(0); // ORDER_COLUMNS
 				$this->putString(ProtocolManager::convertChunkTo($this->data, $protocol));
 			}
-		}else{
+		}elseif($protocol > 20){
 			$this->putInt($this->chunkX);
 			$this->putInt($this->chunkZ);
 			if($protocol > 27) $this->putByte(0); // ORDER_COLUMNS
 			$data = ProtocolManager::convertChunkTo($this->data, $protocol);
 			$this->putInt(strlen($data));
 			$this->put($data);
+		}else{
+			$data = ProtocolManager::convertChunkTo($this->data, $protocol);
+			$this->put(zlib_encode(Binary::writeLInt($this->chunkX) . Binary::writeLInt($this->chunkZ) . $data, ZLIB_ENCODING_DEFLATE, 8));
 		}
 	}
 

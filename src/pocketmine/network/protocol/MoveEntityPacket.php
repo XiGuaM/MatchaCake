@@ -68,7 +68,11 @@ class MoveEntityPacket extends DataPacket{
 			if($protocol > 107) $this->putByte(0);
 		}else{
 			$this->putInt(1);
-			$this->putLong($this->eid);
+			if($protocol > 20){
+				$this->putLong($this->eid);
+			}else{
+				$this->putInt($this->eid);
+			}
 			$this->putFloat($this->x);
 			$this->putFloat($this->y);
 			$this->putFloat($this->z);

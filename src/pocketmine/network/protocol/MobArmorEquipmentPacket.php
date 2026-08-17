@@ -34,8 +34,10 @@ class MobArmorEquipmentPacket extends DataPacket{
 		$this->protocol = $protocol;
 		if($protocol > 84){
 			$this->eid = $this->getEntityId();
-		}else{
+		}elseif($protocol > 20){
 			$this->eid = $this->getLong();
+		}else{
+			$this->eid = $this->getInt();
 		}
 		if($protocol > 27){
 			$this->slots[0] = $this->getSlot();
@@ -58,8 +60,10 @@ class MobArmorEquipmentPacket extends DataPacket{
 		$this->reset($protocol);
 		if($protocol > 84){
 			$this->putEntityId($this->eid);
-		}else{
+		}elseif($protocol > 20){
 			$this->putLong($this->eid);
+		}else{
+			$this->putInt($this->eid);
 		}
 		if($protocol > 27){
 			$this->putSlot($this->slots[0]);

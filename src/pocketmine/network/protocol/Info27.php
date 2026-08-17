@@ -36,7 +36,7 @@ interface Info27{
 	const SET_TIME_PACKET = 0x86;
 	const START_GAME_PACKET = 0x87;
 	const ADD_PLAYER_PACKET = 0x88;
-	const REMOVE_PLAYER_PACKET = 0xff;
+	const REMOVE_PLAYER_PACKET = 0x89;
 	const ADD_ENTITY_PACKET = 0x8a;
 	const REMOVE_ENTITY_PACKET = 0x8b;
 	const ADD_ITEM_ENTITY_PACKET = 0x8c;
@@ -115,7 +115,7 @@ interface Info27{
 	const RESOURCE_PACK_DATA_INFO_PACKET = 0xff;
 	const RESOURCE_PACK_CHUNK_DATA_PACKET = 0xff;
 	const RESOURCE_PACK_CHUNK_REQUEST_PACKET = 0xff;
-	const TRANSFER_PACKET = 0xff;
+	const TRANSFER_PACKET = 0x1b;
 	const PLAY_SOUND_PACKET = 0xff;
 	const STOP_SOUND_PACKET = 0xff;
 	const SET_TITLE_PACKET = 0xff;

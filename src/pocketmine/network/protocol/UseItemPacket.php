@@ -67,7 +67,11 @@ class UseItemPacket extends DataPacket{
 				$this->item = $this->getSlot();
 			}else{
 				$this->item = Item::get($this->getShort(), $this->getShort());
-				$this->getLong(); // eid
+				if($protocol > 20){
+					$this->getLong(); // eid
+				}else{
+					$this->getInt(); // eid
+				}
 				$this->fx = $this->getFloat();
 				$this->fy = $this->getFloat();
 				$this->fz = $this->getFloat();

@@ -191,6 +191,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public $loggedIn = false;
 	public $gamemode;
 	public $lastBreak;
+	public $lastBreakAction;
 
 	protected $windowCnt = 2;
 	/** @var \SplObjectStorage<Inventory> */
@@ -295,12 +296,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	/** @var string|int */
 	protected $ping = 0;
-		public function getPing(){
-			return $this->ping;
-		}
-		public function setPing($ping){
-			$this->ping = $ping;
-		}
+
+	public function getPing(){
+		return $this->ping;
+	}
+
+	public function setPing($ping){
+		$this->ping = $ping;
+	}
 
 	public function linkHookToPlayer(FishingHook $entity){
 		if($entity->isAlive()){
@@ -707,6 +710,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->namedtag = new CompoundTag();
 		$this->server = Server::getInstance();
 		$this->lastBreak = PHP_INT_MAX;
+		$this->lastBreakAction = PHP_INT_MIN;
 		$this->ip = $ip;
 		$this->port = $port;
 		$this->clientID = $clientID;
@@ -1973,9 +1977,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	}
 
 	public function onPlayerPreLogin(){
-		$pk = new PlayStatusPacket();
-		$pk->status = PlayStatusPacket::LOGIN_SUCCESS;
-		$this->dataPacket($pk);
+		if($this->protocol > 20){
+			$pk = new PlayStatusPacket();
+			$pk->status = PlayStatusPacket::LOGIN_SUCCESS;
+			$this->dataPacket($pk);
+		}
 
 		$this->processLogin();
 	}
@@ -2239,9 +2245,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 				$this->protocol = $packet->protocol;
 
-				$pk = new PlayStatusPacket();
-				$pk->status = PlayStatusPacket::LOGIN_SUCCESS;
-				$this->dataPacket($pk);
+				if($this->protocol > 20){
+					$pk = new PlayStatusPacket();
+					$pk->status = PlayStatusPacket::LOGIN_SUCCESS;
+					$this->dataPacket($pk);
+				}
 
 				$this->username = TextFormat::clean($packet->username);
 				$this->displayName = $this->username;
@@ -3081,6 +3089,15 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$this->server->getPluginManager()->callEvent($ev = new PlayerAnimationEvent($this, $packet->action));
 				if($ev->isCancelled()){
 					break;
+				}
+
+				if($this->protocol < 21){
+					switch($packet->action){
+						case 1:
+							if(microtime(true) - $this->lastBreakAction > 0.5) $this->lastBreak = microtime(true);
+							$this->lastBreakAction = microtime(true);
+							break;
+					}
 				}
 
 				$pk = new AnimatePacket();

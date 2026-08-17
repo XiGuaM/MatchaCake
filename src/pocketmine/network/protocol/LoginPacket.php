@@ -62,14 +62,20 @@ class LoginPacket extends DataPacket{
 			}else{
 				$this->clientId = $this->getInt();
 			}
-			if($this->protocol < 37){
-				$this->skinId = $this->getByte() > 0 ? "Standard_CustomSlim" : "Standard_Custom";
-			}elseif($this->protocol < 41){
-				$this->skinId = $this->getShort() == 256 ? "Standard_CustomSlim" : "Standard_Custom"; // genisys0.13的情报有误
+			if($this->protocol > 20){
+				if($this->protocol < 37){
+					$this->skinId = $this->getByte() > 0 ? "Standard_CustomSlim" : "Standard_Custom";
+				}elseif($this->protocol < 41){
+					$this->skinId = $this->getShort() == 256 ? "Standard_CustomSlim" : "Standard_Custom"; // genisys0.13的情报有误
+				}else{
+					$this->skinId = $this->getString();
+				}
+				$this->skin = $this->getString();
 			}else{
-				$this->skinId = $this->getString();
+				$this->getString(); // loginData
+				$this->skinId = "Standard_Custom";
+				$this->skin = str_repeat("\x80", 64 * 32 * 4);
 			}
-			$this->skin = $this->getString();
 		}else{
 			$this->protocol = $this->getInt();
 			if(!Server::getInstance()->getProtocolManager()->isAcceptedProtocol($protocol)){
