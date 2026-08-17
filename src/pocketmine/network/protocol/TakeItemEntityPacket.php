@@ -38,9 +38,12 @@ class TakeItemEntityPacket extends DataPacket{
 		if($protocol > 84){
 			$this->putEntityId($this->target);
 			$this->putEntityId($this->eid);
-		}else{
+		}elseif($protocol > 20){
 			$this->putLong($this->target);
 			$this->putLong($this->eid);
+		}else{
+			$this->putInt($this->target);
+			$this->putInt($this->eid);
 		}
 	}
 

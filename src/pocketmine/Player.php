@@ -1409,19 +1409,22 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$pk->spawnZ = $spawnPosition->getFloorZ();
 			$pk->generator = 1; // 0 old, 1 infinite, 2 flat
 			$pk->gamemode = $this->gamemode & 0x01;
-			$pk->eid = $this->getId();
+			$pk->entityUniqueId = 0;
+			$pk->entityRuntimeId = 0;
 			$this->dataPacket($pk);
 		}
 
-		if($this->gamemode === Player::SPECTATOR){
-			$pk = new ContainerSetContentPacket();
-			$pk->windowid = ContainerSetContentPacket::SPECIAL_CREATIVE;
-			$this->dataPacket($pk);
-		}else{
-			$pk = new ContainerSetContentPacket();
-			$pk->windowid = ContainerSetContentPacket::SPECIAL_CREATIVE;
-			$pk->slots = array_merge(Item::getCreativeItems($this->protocol) ?? [], $this->personalCreativeItems);
-			$this->dataPacket($pk);
+		if($this->protocol > 20){
+			if($this->gamemode === Player::SPECTATOR){
+				$pk = new ContainerSetContentPacket();
+				$pk->windowid = ContainerSetContentPacket::SPECIAL_CREATIVE;
+				$this->dataPacket($pk);
+			}else{
+				$pk = new ContainerSetContentPacket();
+				$pk->windowid = ContainerSetContentPacket::SPECIAL_CREATIVE;
+				$pk->slots = array_merge(Item::getCreativeItems($this->protocol) ?? [], $this->personalCreativeItems);
+				$this->dataPacket($pk);
+			}
 		}
 
 		$this->sendSettings();
@@ -2185,15 +2188,17 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		/*if($this->isOp()){
 			$this->setRemoveFormat(false);
 		}*/
-		if($this->gamemode === Player::SPECTATOR){
-			$pk = new ContainerSetContentPacket();
-			$pk->windowid = ContainerSetContentPacket::SPECIAL_CREATIVE;
-			$this->dataPacket($pk);
-		}else{
-			$pk = new ContainerSetContentPacket();
-			$pk->windowid = ContainerSetContentPacket::SPECIAL_CREATIVE;
-			$pk->slots = array_merge(Item::getCreativeItems($this->protocol) ?? [], $this->personalCreativeItems);
-			$this->dataPacket($pk);
+		if($this->protocol > 20){
+			if($this->gamemode === Player::SPECTATOR){
+				$pk = new ContainerSetContentPacket();
+				$pk->windowid = ContainerSetContentPacket::SPECIAL_CREATIVE;
+				$this->dataPacket($pk);
+			}else{
+				$pk = new ContainerSetContentPacket();
+				$pk->windowid = ContainerSetContentPacket::SPECIAL_CREATIVE;
+				$pk->slots = array_merge(Item::getCreativeItems($this->protocol) ?? [], $this->personalCreativeItems);
+				$this->dataPacket($pk);
+			}
 		}
 
 		$this->sendCommandData();
@@ -2425,8 +2430,15 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					$revert = true;
 					$this->forceMovement = new Vector3($this->x, $this->y, $this->z);
 				}
+				if($this->forceMovement instanceof Vector3){
+					if($this->protocol > 20 && $newPos->distanceSquared($this->forceMovement) > 0.1){
+						$revert = true;
+					}elseif($this->protocol < 21 && $newPos->distanceSquared($this->forceMovement) > 5){
+						$revert = true;
+					}
+				}
 
-				if($this->teleportPosition !== null or ($this->forceMovement instanceof Vector3 and ($newPos->distanceSquared($this->forceMovement) > 0.1 or $revert))){
+				if($this->teleportPosition !== null or $revert){
 					$this->sendPosition($this->forceMovement, $packet->yaw, $packet->pitch, MovePlayerPacket::MODE_RESET);
 				}else{
 					$packet->yaw %= 360;
@@ -3864,7 +3876,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	public function sendTranslation($message, array $parameters = []){
 		$pk = new TextPacket();
-		if(!$this->server->isLanguageForced()){
+		if($this->protocol > 20 && !$this->server->isLanguageForced()){
 			$pk->type = TextPacket::TYPE_TRANSLATION;
 			$pk->message = $this->server->getLanguage()->translateString($message, $parameters, "pocketmine.");
 			foreach($parameters as $i => $p){

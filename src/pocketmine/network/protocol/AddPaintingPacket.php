@@ -46,7 +46,11 @@ class AddPaintingPacket extends DataPacket{
 			$this->putVarInt($this->direction);
 			$this->putString($this->title);
 		}else{
-			$this->putLong($this->eid);
+			if($protocol > 20){
+				$this->putLong($this->eid);
+			}else{
+				$this->putInt($this->eid);
+			}
 			$this->putInt($this->x);
 			$this->putInt($this->y);
 			$this->putInt($this->z);

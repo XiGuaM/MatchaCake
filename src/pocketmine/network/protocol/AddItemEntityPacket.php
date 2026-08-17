@@ -47,7 +47,7 @@ class AddItemEntityPacket extends DataPacket{
 			$this->putSlot($this->item);
 			$this->putVector3f($this->x, $this->y, $this->z);
 			$this->putVector3f($this->speedX, $this->speedY, $this->speedZ);
-		}else{
+		}elseif($protocol > 20){
 			$this->putLong($this->eid);
 			$this->putSlot($this->item);
 			$this->putFloat($this->x);
@@ -56,6 +56,15 @@ class AddItemEntityPacket extends DataPacket{
 			$this->putFloat($this->speedX);
 			$this->putFloat($this->speedY);
 			$this->putFloat($this->speedZ);
+		}else{
+			$this->putInt($this->eid);
+			$this->putSlot($this->item);
+			$this->putFloat($this->x);
+			$this->putFloat($this->y);
+			$this->putFloat($this->z);
+			$this->putByte(0); // yaw
+			$this->putByte(0); // pitch
+			$this->putByte(0); // roll?
 		}
 	}
 

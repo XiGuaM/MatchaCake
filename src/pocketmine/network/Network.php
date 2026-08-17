@@ -207,7 +207,7 @@ class Network {
 			return null;
 		}
 		$class = new $className();
-		//var_dump("接收" . $id . "," . $protocol . "," . get_class($class));
+		var_dump("接收" . $id . "," . $protocol . "," . get_class($class));
 		if($class !== null){
 			return $class;
 		}
@@ -217,7 +217,7 @@ class Network {
 	public function getPacketId($class, $protocol){
 		$protocolManager = $this->server->getProtocolManager();
 		$id = array_search($class, $protocolManager->getPacketPool()[$protocolManager->getCurrentProtocol((int) $protocol)], true);
-		//var_dump("发送" . $id . "," . $protocol . "," . $class);
+		var_dump("发送" . $id . "," . $protocol . "," . $class);
 		if($id === false) return 0xff;
 		return $id;
 	}

@@ -54,7 +54,11 @@ class EntityEventPacket extends DataPacket{
 			$this->event = $this->getByte();
 			$this->unknown = $this->getVarInt();
 		}else{
-			$this->eid = $this->getLong();
+			if($protocol > 20){
+				$this->eid = $this->getLong();
+			}else{
+				$this->eid = $this->getInt();
+			}
 			$this->event = $this->getByte();
 			$this->unknown = 0;
 		}
@@ -67,7 +71,11 @@ class EntityEventPacket extends DataPacket{
 			$this->putByte($this->event);
 			$this->putVarInt($this->unknown);
 		}else{
-			$this->putLong($this->eid);
+			if($protocol > 20){
+				$this->putLong($this->eid);
+			}else{
+				$this->putInt($this->eid);
+			}
 			$this->putByte($this->event);
 		}
 	}

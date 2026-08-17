@@ -666,6 +666,20 @@ abstract class Entity extends Location implements Metadatable{
 	/**
 	 * @param int|string $type
 	 *
+	 * @return Entity Class
+	 */
+	public static function getEntityByType($type){
+		if(isset(self::$knownEntities[$type])){
+			$class = self::$knownEntities[$type];
+			return $class;
+		}
+
+		return null;
+	}
+
+	/**
+	 * @param int|string $type
+	 *
 	 * @return Entity|Projectile
 	 */
 	public static function createEntity($type, Level $level, CompoundTag $nbt, ...$args){

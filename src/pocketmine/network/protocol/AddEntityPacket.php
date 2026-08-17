@@ -23,6 +23,8 @@ namespace pocketmine\network\protocol;
 
 #include <rules/DataPacket.h>
 use pocketmine\entity\Attribute;
+use pocketmine\entity\Creature;
+use pocketmine\entity\Entity;
 use pocketmine\network\ProtocolManager;
 use pocketmine\utils\Binary;
 
@@ -72,12 +74,8 @@ class AddEntityPacket extends DataPacket{
 				$this->putEntityId($link[1]);
 				$this->putByte($link[2]);
 			}
-		}else{
-			if($protocol > 20){
-				$this->putLong($this->eid);
-			}else{
-				$this->putInt($this->eid);
-			}
+		}elseif($protocol > 20){
+			$this->putLong($this->eid);
 			$this->putInt($this->type);
 			$this->putFloat($this->x);
 			$this->putFloat($this->y);
@@ -100,6 +98,27 @@ class AddEntityPacket extends DataPacket{
 				$this->putLong($link[0]);
 				$this->putLong($link[1]);
 				$this->putByte($link[2]);
+			}
+		}else{
+			$isMob = is_a(Entity::getEntityByType($this->type), Creature::class, true);
+			if($isMob) $this->buffer = chr(Info20::ADD_MOB_PACKET);
+			$this->putInt($this->eid);
+			$this->putInt($this->type);
+			if($isMob){
+				$this->putInt($this->x);
+				$this->putInt($this->y);
+				$this->putInt($this->z);
+				$this->putByte(floor($this->yaw * (256 / 360)));
+				$this->putByte(floor($this->pitch * (256 / 360)));
+				$this->put(Binary::writeMetadata($this->metadata));
+			}else{
+				$this->putFloat($this->x);
+				$this->putFloat($this->y);
+				$this->putFloat($this->z);
+				$this->putInt(1);
+				$this->putShort($this->speedX * 8000);
+				$this->putShort($this->speedY * 8000);
+				$this->putShort($this->speedZ * 8000);
 			}
 		}
 	}

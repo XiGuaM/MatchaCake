@@ -68,8 +68,7 @@ class MovePlayerPacket extends DataPacket{
 			$this->yaw = $this->getFloat();
 			$this->pitch = $this->getFloat();
 			$this->bodyYaw = $this->getFloat();
-			$this->getByte();
-			$this->mode = self::MODE_NORMAL;
+			$this->mode = ($this->getByte() & 0x80) > 0 ? self::MODE_RESET : self::MODE_NORMAL;
 			$this->onGround = true;
 		}
 	}
@@ -103,7 +102,7 @@ class MovePlayerPacket extends DataPacket{
 			$this->putFloat($this->yaw);
 			$this->putFloat($this->pitch);
 			$this->putFloat($this->bodyYaw); //TODO
-			$this->putByte(0x00);
+			$this->putByte($this->mode == self::MODE_RESET ? 0x80 : 0x00);
 		}
 	}
 

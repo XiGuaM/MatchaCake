@@ -52,8 +52,10 @@ class RemoveEntityPacket extends DataPacket{
 			}else{
 				$this->putLong($this->clientId);
 			}
-		}else{
+		}elseif($protocol > 20){
 			$this->putLong($this->eid);
+		}else{
+			$this->putInt($this->eid);
 		}
 	}
 

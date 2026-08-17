@@ -52,6 +52,7 @@ class CraftingManager{
 		$this->loadRecipes(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p38/recipes.json", 38, [37, 38, 39]);
 		$this->loadRecipes(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p34/recipes.json", 34, [28, 29, 30, 31, 32, 33, 34]);
 		$this->loadRecipes(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p27/recipes.json", 27, [21, 22, 23, 24, 25, 26, 27]);
+		$this->loadRecipes(Server::getInstance()->getFilePath() . "src/pocketmine/resources/p27/recipes.json", 20, [19, 20]);
 	}
 
 	private function getBaseProtocol(int $protocol) : int{

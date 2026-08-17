@@ -31,8 +31,10 @@ class SetHealthPacket extends DataPacket{
 	public function decode($protocol){
 		if($protocol > 84){
 			$this->health = $this->getVarInt();
-		}else{
+		}elseif($protocol > 20){
 			$this->health = $this->getInt();
+		}else{
+			$this->health = $this->getByte();
 		}
 	}
 
@@ -40,8 +42,10 @@ class SetHealthPacket extends DataPacket{
 		$this->reset($protocol);
 		if($protocol > 84){
 			$this->putVarInt($this->health);
-		}else{
+		}elseif($protocol > 20){
 			$this->putInt($this->health);
+		}else{
+			$this->putByte($this->health);
 		}
 	}
 

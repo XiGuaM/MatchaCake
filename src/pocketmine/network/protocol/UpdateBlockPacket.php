@@ -43,7 +43,7 @@ class UpdateBlockPacket extends DataPacket{
 	public $flags;
 
 	public function decode($protocol){
-
+		$this->get(true); // what f**k is this
 	}
 
 	public function encode($protocol){
