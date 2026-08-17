@@ -99,6 +99,7 @@ use pocketmine\network\protocol\Info;
 use pocketmine\network\protocol\LevelEventPacket;
 use pocketmine\network\protocol\LevelSoundEventPacket;
 use pocketmine\network\protocol\MoveEntityPacket;
+use pocketmine\network\protocol\MovePlayerPacket;
 use pocketmine\network\protocol\SetEntityMotionPacket;
 use pocketmine\network\protocol\SetTimePacket;
 use pocketmine\network\protocol\UpdateBlockPacket;
@@ -806,16 +807,39 @@ class Level implements ChunkManager, Metadatable{
 
 		foreach($this->moveToSend as $index => $entry){
 			Level::getXZ($index, $chunkX, $chunkZ);
+			$chunkPlayers = $this->getChunkPlayers($chunkX, $chunkZ);
 			foreach($entry as $e){
 				$pk = new MoveEntityPacket();
 				$pk->eid = $e[0];
 				$pk->x = $e[1];
-				$pk->y = $e[2];
 				$pk->z = $e[3];
 				$pk->yaw = $e[4];
 				$pk->headYaw = $e[5];
 				$pk->pitch = $e[6];
-				$this->addChunkPacket($chunkX, $chunkZ, $pk);
+
+				$isPlayer = $this->getEntity($e[0]) instanceof Player;
+				if($isPlayer){
+					$pk2 = new MovePlayerPacket();
+					$pk2->eid = $e[0];
+					$pk2->x = $e[1];
+					$pk2->y = $e[2];
+					$pk2->z = $e[3];
+					$pk2->yaw = $e[4];
+					$pk2->headYaw = $e[4];
+					$pk2->pitch = $e[6];
+				}
+
+				foreach($chunkPlayers as $player){
+					if($player->getProtocol() > 20){
+						$pk->y = $e[2] + $e[7];
+						$player->dataPacket($pk);
+					}elseif($isPlayer){
+						$player->dataPacket($pk2);
+					}else{
+						$pk->y = $e[2];
+						$player->dataPacket($pk);
+					}
+				}
 			}
 		}
 		$this->moveToSend = [];
@@ -2915,11 +2939,11 @@ class Level implements ChunkManager, Metadatable{
 		$this->motionToSend[$index][$entityId] = [$entityId, $x, $y, $z];
 	}
 
-	public function addEntityMovement(int $chunkX, int $chunkZ, int $entityId, float $x, float $y, float $z, float $yaw, float $pitch, $headYaw = null)
+	public function addEntityMovement(int $chunkX, int $chunkZ, int $entityId, float $x, float $y, float $z, float $yaw, float $pitch, $headYaw = null, float $eyeHeight = 0.0)
 	{
 		if(!isset($this->moveToSend[$index = Level::chunkHash($chunkX, $chunkZ)])){
 			$this->moveToSend[$index] = [];
 		}
-		$this->moveToSend[$index][$entityId] = [$entityId, $x, $y, $z, $yaw, $headYaw === null ? $yaw : $headYaw, $pitch];
+		$this->moveToSend[$index][$entityId] = [$entityId, $x, $y, $z, $yaw, $headYaw === null ? $yaw : $headYaw, $pitch, $eyeHeight];
 	}
 }

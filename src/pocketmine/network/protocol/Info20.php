@@ -27,7 +27,7 @@ interface Info20{
 	 * Actual Minecraft: PE protocol version
 	 */
 	const CURRENT_PROTOCOL = 20;
-	const ACCEPTED_PROTOCOLS = [19, 20];
+	const ACCEPTED_PROTOCOLS = [15, 16, 17, 18, 19, 20];
 
 	const LOGIN_PACKET = 0x82;
 	const PLAY_STATUS_PACKET = 0x83;

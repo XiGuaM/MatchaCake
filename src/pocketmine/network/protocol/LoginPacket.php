@@ -74,7 +74,7 @@ class LoginPacket extends DataPacket{
 			}else{
 				$this->getString(); // loginData
 				$this->skinId = "Standard_Custom";
-				$this->skin = str_repeat("\x80", 64 * 32 * 4);
+				$this->skin = file_get_contents(\pocketmine\PATH . "src/pocketmine/resources/steve.txt");
 			}
 		}else{
 			$this->protocol = $this->getInt();

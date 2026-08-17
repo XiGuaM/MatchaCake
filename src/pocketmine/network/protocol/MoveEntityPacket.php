@@ -77,7 +77,7 @@ class MoveEntityPacket extends DataPacket{
 			$this->putFloat($this->y);
 			$this->putFloat($this->z);
 			$this->putFloat($this->yaw);
-			$this->putFloat($this->headYaw);
+			if($protocol > 20) $this->putFloat($this->headYaw);
 			$this->putFloat($this->pitch);
 		}
 	}

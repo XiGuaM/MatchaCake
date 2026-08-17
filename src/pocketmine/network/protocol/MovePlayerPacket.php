@@ -63,7 +63,7 @@ class MovePlayerPacket extends DataPacket{
 		}else{
 			$this->eid = $this->getInt();
 			$this->x = $this->getFloat();
-			$this->y = $this->getFloat();
+			$this->y = $this->getFloat() + 1.7;
 			$this->z = $this->getFloat();
 			$this->yaw = $this->getFloat();
 			$this->pitch = $this->getFloat();
@@ -97,7 +97,7 @@ class MovePlayerPacket extends DataPacket{
 		}else{
 			$this->putInt($this->eid);
 			$this->putFloat($this->x);
-			$this->putFloat($this->y);
+			$this->putFloat($this->y - 1.7);
 			$this->putFloat($this->z);
 			$this->putFloat($this->yaw);
 			$this->putFloat($this->pitch);
