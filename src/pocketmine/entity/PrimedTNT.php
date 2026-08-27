@@ -29,6 +29,7 @@ use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\protocol\AddEntityPacket;
 use pocketmine\Player;
+use pocketmine\level\AsyncExplosion;
 
 class PrimedTNT extends Entity implements Explosive{
 	const NETWORK_ID = 65;
@@ -133,7 +134,7 @@ class PrimedTNT extends Entity implements Explosive{
 	}
 
 	public function explode(){
-		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 4, $this->dropItem));
+/*		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 4, $this->dropItem));
 
 		if(!$ev->isCancelled()){
 			$explosion = new Explosion($this, $ev->getForce(), $this, $ev->dropItem());
@@ -141,7 +142,8 @@ class PrimedTNT extends Entity implements Explosive{
 				$explosion->explodeA();
 			}
 			$explosion->explodeB();
-		}
+		}*/
+		$this->server->getScheduler()->scheduleAsyncTask(new AsyncExplosion($this, 4, $this, $this->dropItem));
 	}
 
 	public function spawnTo(Player $player){

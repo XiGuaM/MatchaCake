@@ -998,7 +998,7 @@ class Item implements ItemIds, \JsonSerializable{
 		return 1;
 	}
 
-	public function onUpdate(Player $player) : void{
+	public function onUpdate(Player $player){
 
 	}
 

@@ -42,6 +42,7 @@ class ClientboundMapItemDataPacket extends DataPacket {
 	public $yOffset = 0;
 	/** @var Color[][] */
 	public $colors = [];
+	public $encodedColors = null;
 
 	public function decode($protocol){
 		if($protocol > 84){
@@ -103,6 +104,28 @@ class ClientboundMapItemDataPacket extends DataPacket {
 
 	public function encode($protocol){
 		$this->reset($protocol);
+		if(isset($this->encodedColors)){
+			if($protocol > 84){
+				$this->putVarInt($this->mapId);
+				$this->putUnsignedVarInt(self::BITFLAG_TEXTURE_UPDATE);
+				$this->putByte($this->scale);
+				$this->putVarInt($this->width);
+				$this->putVarInt($this->height);
+				$this->putVarInt($this->xOffset);
+				$this->putVarInt($this->yOffset);
+				$this->buffer .= $this->encodedColors;
+			}else{
+				$this->putLong($this->mapId);
+				$this->putInt(self::BITFLAG_TEXTURE_UPDATE);
+				$this->putByte($this->scale);
+				$this->putInt($this->width);
+				$this->putInt($this->height);
+				$this->putInt($this->xOffset);
+				$this->putInt($this->yOffset);
+				$this->buffer .= $this->encodedColors;
+			}
+			return;
+		}
 		if($protocol > 84){
 			$this->putVarInt($this->mapId); //entity unique ID, signed var-int
 			$type = 0;
@@ -200,5 +223,17 @@ class ClientboundMapItemDataPacket extends DataPacket {
 			}
 		}
 		$this->colors = $newColors;
+	}
+
+	public function setEncodedData(int $mapId, string $encodedData, int $protocol){
+		$this->mapId = $mapId;
+		$this->type = self::BITFLAG_TEXTURE_UPDATE;
+		$this->scale = 0;
+		$this->width = 128;
+		$this->height = 128;
+		$this->xOffset = 0;
+		$this->yOffset = 0;
+		$this->encodedColors = $encodedData;
+		$this->encodedProtocol = $protocol;
 	}
 }

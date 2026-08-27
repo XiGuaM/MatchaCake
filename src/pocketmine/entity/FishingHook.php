@@ -355,8 +355,12 @@ class FishingHook extends Projectile {
 		$pk->pitch = $this->pitch;
 
 		$pk->metadata = $this->dataProperties;
-		$pk->metadata[self::DATA_OWNER_EID] = [self::DATA_TYPE_LONG, $this->shootingEntity instanceof Entity ? $this->shootingEntity->getId() : -1];
-		$pk->metadata[self::DATA_FLAG_TEMPTED] = [self::DATA_TYPE_LONG, $this->target];
+		if($player == $this->shootingEntity && $player->getProtocol() < 92){
+			$pk->metadata[self::DATA_OWNER_EID] = [self::DATA_TYPE_LONG, 0];
+		}else{
+			$pk->metadata[self::DATA_OWNER_EID] = [self::DATA_TYPE_LONG, $this->shootingEntity instanceof Entity ? $this->shootingEntity->getId() : -1];
+		}
+		$pk->metadata[self::DATA_TARGET_EID] = [self::DATA_TYPE_LONG, $this->target];
 
 		$player->dataPacket($pk);
 		parent::spawnTo($player);
