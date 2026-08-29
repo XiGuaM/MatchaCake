@@ -78,6 +78,7 @@ class UseItemPacket extends DataPacket{
 				$this->posX = $this->getFloat();
 				$this->posY = $this->getFloat();
 				$this->posZ = $this->getFloat();
+				$this->slot = -1;
 			}
 		}
 	}

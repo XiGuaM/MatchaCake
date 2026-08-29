@@ -61,13 +61,20 @@ class PlayerActionPacket extends DataPacket{
 			$this->action = $this->getVarInt();
 			$this->getBlockCoords($this->x, $this->y, $this->z);
 			$this->face = $this->getVarInt();
-		}else{
+		}elseif($protocol > 20){
 			$this->eid = $this->getLong();
 			$this->action = $this->getInt();
 			$this->x = $this->getInt();
 			$this->y = $this->getInt();
 			$this->z = $this->getInt();
 			$this->face = $this->getInt();
+		}else{
+			$this->action = $this->getInt();
+			$this->x = $this->getInt();
+			$this->y = $this->getInt();
+			$this->z = $this->getInt();
+			$this->face = $this->getInt();
+			$this->eid = $this->getInt();
 		}
 	}
 

@@ -53,18 +53,20 @@ class AsyncExplosion extends AsyncTask{
 	private $whatType;
 	private $whatId;
 	private $dropItem;
+	private $blockBreaking;
 	private $blocksData;
 
 	private const RAYS = 16;
 	private const STEP_LEN = 0.3;
 
-	public function __construct(Position $center, $size, $what = null, bool $dropItem = true){
+	public function __construct(Position $center, $size, $what = null, bool $dropItem = true, bool $blockBreaking = false){
 		$this->sourceX = $center->x;
 		$this->sourceY = $center->y;
 		$this->sourceZ = $center->z;
 		$this->size = max($size, 0);
 		$this->levelName = $center->getLevel()->getName();
 		$this->dropItem = $dropItem;
+		$this->blockBreaking = $blockBreaking;
 
 		if($what instanceof Entity){
 			$this->whatType = 'entity';
@@ -77,7 +79,7 @@ class AsyncExplosion extends AsyncTask{
 			$this->whatId = null;
 		}
 
-		$this->blocksData = $this->loadBlocksData($center->getLevel(), $center, $this->size);
+		$this->blocksData = $blockBreaking ? $this->loadBlocksData($center->getLevel(), $center, $this->size) : [];
 	}
 
 	private function loadBlocksData(Level $level, Position $center, $size) : array {
@@ -134,6 +136,11 @@ class AsyncExplosion extends AsyncTask{
 	}
 
 	public function onRun(){
+		if(!$this->blockBreaking){
+			$this->setResult([]);
+			return;
+		}
+
 		if($this->size < 0.1){
 			$this->setResult([]);
 			return;
@@ -200,7 +207,7 @@ class AsyncExplosion extends AsyncTask{
 
 	public function onCompletion(Server $server){
 		$affectedCoords = $this->getResult();
-		if($this->size < 0.1 or !is_array($affectedCoords)){
+		if(!is_array($affectedCoords)){
 			return;
 		}
 
@@ -218,24 +225,6 @@ class AsyncExplosion extends AsyncTask{
 		}
 
 		$source = new Position($this->sourceX, $this->sourceY, $this->sourceZ, $level);
-		$yield = (1 / $this->size) * 100;
-
-		$affectedBlocks = [];
-		foreach($affectedCoords as $coord){
-			$block = $level->getBlock(new Vector3($coord[0], $coord[1], $coord[2]));
-			$affectedBlocks[Level::blockHash($coord[0], $coord[1], $coord[2])] = $block;
-		}
-
-		if($what instanceof Entity){
-			$ev = new EntityExplodeEvent($what, $source, $affectedBlocks, $yield);
-			$server->getPluginManager()->callEvent($ev);
-			if($ev->isCancelled()){
-				return;
-			}
-			$yield = $ev->getYield();
-			$affectedBlocks = $ev->getBlockList();
-		}
-
 		$explosionSize = $this->size * 2;
 		$minX = Math::floorFloat($this->sourceX - $explosionSize - 1);
 		$maxX = Math::ceilFloat($this->sourceX + $explosionSize + 1);
@@ -273,49 +262,68 @@ class AsyncExplosion extends AsyncTask{
 		$updateBlocks = [];
 		$sourceFloor = $source->floor();
 
-		foreach($affectedBlocks as $block){
-			if($block->getId() === Block::TNT){
-				$mot = (new Random())->nextSignedFloat() * M_PI * 2;
-				$tnt = Entity::createEntity("PrimedTNT", $level, new CompoundTag("", [
-					"Pos" => new ListTag("Pos", [
-						new DoubleTag("", $block->x + 0.5),
-						new DoubleTag("", $block->y),
-						new DoubleTag("", $block->z + 0.5)
-					]),
-					"Motion" => new ListTag("Motion", [
-						new DoubleTag("", -sin($mot) * 0.02),
-						new DoubleTag("", 0.2),
-						new DoubleTag("", -cos($mot) * 0.02)
-					]),
-					"Rotation" => new ListTag("Rotation", [
-						new FloatTag("", 0),
-						new FloatTag("", 0)
-					]),
-					"Fuse" => new ByteTag("Fuse", mt_rand(10, 30))
-				]));
-				$tnt->spawnToAll();
-			}elseif($this->dropItem and mt_rand(0, 100) < $yield){
-				foreach($block->getDrops($air) as $drop){
-					$level->dropItem($block->add(0.5, 0.5, 0.5), Item::get(...$drop));
-				}
+		if($this->blockBreaking){
+			$yield = (1 / $this->size) * 100;
+			$affectedBlocks = [];
+			foreach($affectedCoords as $coord){
+				$block = $level->getBlock(new Vector3($coord[0], $coord[1], $coord[2]));
+				$affectedBlocks[Level::blockHash($coord[0], $coord[1], $coord[2])] = $block;
 			}
 
-			$level->setBlockIdAt($block->x, $block->y, $block->z, 0);
+			if($what instanceof Entity){
+				$ev = new EntityExplodeEvent($what, $source, $affectedBlocks, $yield);
+				$server->getPluginManager()->callEvent($ev);
+				if($ev->isCancelled()){
+					return;
+				}
+				$yield = $ev->getYield();
+				$affectedBlocks = $ev->getBlockList();
+			}
 
-			$pos = new Vector3($block->x, $block->y, $block->z);
-			for($side = 0; $side < 5; $side++){
-				$sideBlock = $pos->getSide($side);
-				$index = Level::blockHash($sideBlock->x, $sideBlock->y, $sideBlock->z);
-				if(!isset($affectedBlocks[$index]) and !isset($updateBlocks[$index])){
-					$ev = new BlockUpdateEvent($level->getBlock($sideBlock));
-					$server->getPluginManager()->callEvent($ev);
-					if(!$ev->isCancelled()){
-						$ev->getBlock()->onUpdate(Level::BLOCK_UPDATE_NORMAL);
+			foreach($affectedBlocks as $block){
+				if($block->getId() === Block::TNT){
+					$mot = (new Random())->nextSignedFloat() * M_PI * 2;
+					$tnt = Entity::createEntity("PrimedTNT", $level, new CompoundTag("", [
+						"Pos" => new ListTag("Pos", [
+							new DoubleTag("", $block->x + 0.5),
+							new DoubleTag("", $block->y),
+							new DoubleTag("", $block->z + 0.5)
+						]),
+						"Motion" => new ListTag("Motion", [
+							new DoubleTag("", -sin($mot) * 0.02),
+							new DoubleTag("", 0.2),
+							new DoubleTag("", -cos($mot) * 0.02)
+						]),
+						"Rotation" => new ListTag("Rotation", [
+							new FloatTag("", 0),
+							new FloatTag("", 0)
+						]),
+						"Fuse" => new ByteTag("Fuse", mt_rand(10, 30))
+					]));
+					$tnt->spawnToAll();
+				}elseif($this->dropItem and mt_rand(0, 100) < $yield){
+					foreach($block->getDrops($air) as $drop){
+						$level->dropItem($block->add(0.5, 0.5, 0.5), Item::get(...$drop));
 					}
-					$updateBlocks[$index] = true;
 				}
+
+				$level->setBlockIdAt($block->x, $block->y, $block->z, 0);
+
+				$pos = new Vector3($block->x, $block->y, $block->z);
+				for($side = 0; $side < 5; $side++){
+					$sideBlock = $pos->getSide($side);
+					$index = Level::blockHash($sideBlock->x, $sideBlock->y, $sideBlock->z);
+					if(!isset($affectedBlocks[$index]) and !isset($updateBlocks[$index])){
+						$ev = new BlockUpdateEvent($level->getBlock($sideBlock));
+						$server->getPluginManager()->callEvent($ev);
+						if(!$ev->isCancelled()){
+							$ev->getBlock()->onUpdate(Level::BLOCK_UPDATE_NORMAL);
+						}
+						$updateBlocks[$index] = true;
+					}
+				}
+				$send[] = new Vector3($block->x - $sourceFloor->x, $block->y - $sourceFloor->y, $block->z - $sourceFloor->z);
 			}
-			$send[] = new Vector3($block->x - $sourceFloor->x, $block->y - $sourceFloor->y, $block->z - $sourceFloor->z);
 		}
 
 		$pk = new ExplodePacket();

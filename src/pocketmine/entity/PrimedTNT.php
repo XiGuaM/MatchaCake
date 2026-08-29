@@ -134,16 +134,16 @@ class PrimedTNT extends Entity implements Explosive{
 	}
 
 	public function explode(){
-/*		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 4, $this->dropItem));
+		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 4, $this->dropItem));
 
 		if(!$ev->isCancelled()){
-			$explosion = new Explosion($this, $ev->getForce(), $this, $ev->dropItem());
+			/*$explosion = new Explosion($this, $ev->getForce(), $this, $ev->dropItem());
 			if($ev->isBlockBreaking()){
 				$explosion->explodeA();
 			}
-			$explosion->explodeB();
-		}*/
-		$this->server->getScheduler()->scheduleAsyncTask(new AsyncExplosion($this, 4, $this, $this->dropItem));
+			$explosion->explodeB();*/
+			$this->server->getScheduler()->scheduleAsyncTask(new AsyncExplosion($this, $ev->getForce(), $this, $ev->dropItem(), $ev->isBlockBreaking()));
+		}
 	}
 
 	public function spawnTo(Player $player){
