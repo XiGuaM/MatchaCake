@@ -3,11 +3,13 @@ MatchaCake
 
 一个支持 0.9-1.1 基于 [GenisysPro](https://github.com/GenisysPro/GenisysPro) 修改的~~抹茶蛋糕~~服务端
 
-启动此核心需要 [PHP 8.0](https://github.com/pmmp/PHP-Binaries/releases/tag/pm4-php-8.0-latest), 也可以选择 [PHP 8.2](https://github.com/pmmp/PHP-Binaries/releases/tag/pm4-php-8.2-latest)
+启动此核心需要 [PHP 8.2](https://github.com/pmmp/PHP-Binaries/releases/tag/pm5-php-8.2-latest), 也可以选择 [PHP 8.4](https://github.com/pmmp/PHP-Binaries/releases/tag/pm5-php-8.4-latest)
 
 0.9-0.11 仅作为**实验性**适配, 正式使用可以作出限制
 
 目前服务端有些不稳定, 欢迎到 Issues 里面提交你发现的 BUG
+
+本核心已从pthreads迁移至pmmpthread
 
 **禁止加密/倒卖此核心**
 
