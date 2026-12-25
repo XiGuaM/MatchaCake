@@ -21,6 +21,8 @@
 
 namespace pocketmine;
 
+use pmmp\thread\ThreadSafe;
+use pmmp\thread\ThreadSafeArray;
 use pocketmine\block\Block;
 use pocketmine\command\CommandReader;
 use pocketmine\command\CommandSender;
@@ -125,7 +127,7 @@ class Server{
 	/** @var Server */
 	private static $instance = null;
 
-	/** @var \Threaded */
+	/** @var ThreadSafe */
 	private static $sleeper = null;
 
 	/** @var BanList */
@@ -1190,8 +1192,8 @@ class Server{
 
 		$this->getLogger()->notice($this->getLanguage()->translateString("pocketmine.level.backgroundGeneration", [$name]));
 
-		$centerX = $level->getSpawnLocation()->getX() >> 4;
-		$centerZ = $level->getSpawnLocation()->getZ() >> 4;
+		$centerX = (int) $level->getSpawnLocation()->getX() >> 4;
+		$centerZ = (int) $level->getSpawnLocation()->getZ() >> 4;
 
 		$order = [];
 
@@ -1607,7 +1609,7 @@ class Server{
 	 */
 	public function __construct(\ClassLoader $autoloader, \ThreadedLogger $logger, $filePath, $dataPath, $pluginPath, $defaultLang = "unknown"){
 		self::$instance = $this;
-		self::$sleeper = new \Threaded();
+		self::$sleeper = new ThreadSafeArray();
 		$this->autoloader = $autoloader;
 		$this->logger = $logger;
 		$this->filePath = $filePath;

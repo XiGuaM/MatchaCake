@@ -23,6 +23,7 @@ declare(strict_types = 1);
 
 namespace pocketmine\command;
 
+use pmmp\thread\ThreadSafeArray;
 use pocketmine\Thread;
 
 class CommandReader extends Thread{
@@ -31,14 +32,14 @@ class CommandReader extends Thread{
 	const TYPE_STREAM = 1;
 	const TYPE_PIPED = 2;
 
-	/** @var \Threaded */
+	/** @var ThreadSafeArray|string */
 	protected $buffer;
 	private $shutdown = false;
 
 	private $type = self::TYPE_STREAM;
 
 	public function __construct(){
-		$this->buffer = new \Threaded();
+		$this->buffer = new ThreadSafeArray();
 
 		$opts = getopt("", ["disable-readline"]);
 		if((extension_loaded("readline") and !isset($opts["disable-readline"]) and !$this->isPipe(STDIN))){
@@ -166,7 +167,7 @@ class CommandReader extends Thread{
 		return null;
 	}
 
-	public function run(){
+	public function run(): void{
 		if($this->type !== self::TYPE_READLINE){
 			$this->initStdin();
 		}

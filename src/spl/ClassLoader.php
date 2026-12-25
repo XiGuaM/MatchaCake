@@ -21,7 +21,7 @@
 
 interface ClassLoader{
 
-	public function __construct(ClassLoader $parent = null);
+	public function __construct(?ClassLoader $parent = null);
 
 	/**
 	 * Adds a path to the lookup list

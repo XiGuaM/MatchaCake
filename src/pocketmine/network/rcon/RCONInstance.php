@@ -93,7 +93,7 @@ class RCONInstance extends Thread{
 		$this->stop = true;
 	}
 
-	public function run(){
+	public function run(): void{
 
 		while($this->stop !== true){
 			$this->synchronized(function(){

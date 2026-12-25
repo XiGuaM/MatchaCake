@@ -1,105 +1,123 @@
 <?php
 
-// thanks for NewmoomCat
+/**
+ * 构建 PocketMine / GenisysPro PHAR
+ * 用法: php -dphar.readonly=0 ci/server-phar.php
+ */
+require __DIR__ . "/../src/pocketmine/network/ProtocolManager.php";
+require __DIR__ . "/../src/pocketmine/network/protocol/Info.php";
 
-function preg_quote_array(array $strings, string $delim) : array{
-	return array_map(function(string $str) use ($delim) : string{ return preg_quote($str, $delim); }, $strings);
+
+use pocketmine\network\ProtocolManager;
+use pocketmine\network\protocol\Info;
+
+$root = dirname(__DIR__);
+$root = rtrim(str_replace("\\", "/", realpath($root)), "/") . "/";
+
+if (!defined("pocketmine\\PATH")) {
+    define("pocketmine\\PATH", $root);
+}
+if (!defined("pocketmine\\DATA")) {
+    define("pocketmine\\DATA", $root);
 }
 
-function buildPhar(string $pharPath, string $basePath, array $includedPaths, array $metadata, string $stub, int $signatureAlgo = \Phar::SHA1, int $compression = null){
-	$basePath = rtrim(str_replace("/", DIRECTORY_SEPARATOR, $basePath), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-	$includedPaths = array_map(function(string $path) : string{
-		return rtrim(str_replace("/", DIRECTORY_SEPARATOR, $path), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-	}, $includedPaths);
-	yield "Creating output file $pharPath";
-	if(file_exists($pharPath)){
-		yield "Phar file already exists, overwriting...";
-		try{
-			\Phar::unlinkArchive($pharPath);
-		}catch(\PharException $e){
-			//unlinkArchive() doesn't like dodgy phars
-			unlink($pharPath);
-		}
-	}
+$pocketMineFile = $root . "src/pocketmine/PocketMine.php";
+$content = is_file($pocketMineFile) ? file_get_contents($pocketMineFile) : "";
 
-	yield "Adding files...";
-
-	$start = microtime(true);
-	$phar = new \Phar($pharPath);
-	$phar->setMetadata($metadata);
-	$phar->setStub($stub);
-	$phar->setSignatureAlgorithm($signatureAlgo);
-	$phar->startBuffering();
-
-	//If paths contain any of these, they will be excluded
-	$excludedSubstrings = preg_quote_array([
-		realpath($pharPath), //don't add the phar to itself
-	], '/');
-
-	$folderPatterns = preg_quote_array([
-		DIRECTORY_SEPARATOR . 'tests' . DIRECTORY_SEPARATOR,
-		DIRECTORY_SEPARATOR . '.' //"Hidden" files, git dirs etc
-	], '/');
-
-	//Only exclude these within the basedir, otherwise the project won't get built if it itself is in a directory that matches these patterns
-	$basePattern = preg_quote(rtrim($basePath, DIRECTORY_SEPARATOR), '/');
-	foreach($folderPatterns as $p){
-		$excludedSubstrings[] = $basePattern . '.*' . $p;
-	}
-
-	$regex = sprintf('/^(?!.*(%s))^%s(%s).*/i',
-		 implode('|', $excludedSubstrings), //String may not contain any of these substrings
-		 preg_quote($basePath, '/'), //String must start with this path...
-		 implode('|', preg_quote_array($includedPaths, '/')) //... and must be followed by one of these relative paths, if any were specified. If none, this will produce a null capturing group which will allow anything.
-	);
-
-	$directory = new \RecursiveDirectoryIterator($basePath, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::FOLLOW_SYMLINKS | \FilesystemIterator::CURRENT_AS_PATHNAME); //can't use fileinfo because of symlinks
-	$iterator = new \RecursiveIteratorIterator($directory);
-	$regexIterator = new \RegexIterator($iterator, $regex);
-
-	$count = count($phar->buildFromIterator($regexIterator, $basePath));
-	yield "Added $count files";
-
-	if($compression !== null){
-		yield "Compressing files...";
-		$phar->compressFiles($compression);
-		yield "Finished compression";
-	}
-	$phar->stopBuffering();
-
-	yield "Done in " . round(microtime(true) - $start, 3) . "s";
+function extractDefine(string $content, string $name): ?string {
+    $quoted = preg_quote($name, "/");
+    if (preg_match('/define\s*\(\s*[\'"]pocketmine\\\\\\\\' . $quoted . '[\'"]\s*,\s*[\'"]([^\'"]+)[\'"]/i', $content, $m)) {
+        return $m[1];
+    }
+    if (preg_match('/const\s+' . $quoted . '\s*=\s*[\'"]([^\'"]+)[\'"]/i', $content, $m)) {
+        return $m[1];
+    }
+    return null;
 }
 
-function main() {
-	if(ini_get("phar.readonly") == 1){
-		echo "Set phar.readonly to 0 with -dphar.readonly=0" . PHP_EOL;
-		exit(1);
-	}
+$serverName    = extractDefine($content, "NAME") ?? "PocketMine-MP";
+$version       = extractDefine($content, "VERSION") ?? "unknown";
+$apiVersion    = extractDefine($content, "API_VERSION") ?? "unknown";
+$mcVersion     = extractDefine($content, "MINECRAFT_VERSION") ?? "unknown";
 
-	$opts = getopt("", ["out:", "build:"]);
-	if(isset($opts["build"])){
-		$build = (int) $opts["build"];
-	}else{
-		$build = 0;
-	}
-	foreach(buildPhar(
-		$opts["out"] ?? getcwd() . DIRECTORY_SEPARATOR . "MatchaCake.phar",
-		dirname(__DIR__) . DIRECTORY_SEPARATOR,
-		[
-			'src'
-		],
-		[
-			'build' => $build
-		],
-		<<<'STUB'
-<?php define("pocketmine\\\\PATH", "phar://". __FILE__ ."/"); require("phar://" . __FILE__ . "/src/pocketmine/PocketMine.php");__HALT_COMPILER();
-STUB
-,
-		\Phar::SHA1,
-		\Phar::GZ
-	) as $line){
-		echo $line . PHP_EOL;
-	}
+$pharName = "MatchaCake.phar";
+$pharPath = $root . $pharName;
+
+if (file_exists($pharPath)) {
+    echo "Phar file already exists, overwriting..." . \PHP_EOL;
+    @unlink($pharPath);
 }
 
-main();
+$phar = new \Phar($pharPath);
+$phar->setMetadata([
+    "name"         => $serverName,
+    "version"      => $version,
+    "api"          => $apiVersion,
+    "minecraft"    => "v" . ProtocolManager::MINECRAFT_VERSION_NETWORK,
+    "protocol"     => Info::CURRENT_PROTOCOL,
+    "creationDate" => time(),
+]);
+
+$stub = '<?php define("pocketmine\\\\PATH", "phar://". __FILE__ ."/"); require_once("phar://". __FILE__ ."/src/pocketmine/PocketMine.php");  __HALT_COMPILER();';
+$phar->setStub($stub);
+$phar->setSignatureAlgorithm(\Phar::SHA1);
+$phar->startBuffering();
+
+$gitDir = $root . ".git";
+if (is_dir($gitDir)) {
+    $it = new \RecursiveIteratorIterator(
+        new \RecursiveDirectoryIterator($gitDir, \FilesystemIterator::SKIP_DOTS)
+    );
+    foreach ($it as $file) {
+        /** @var \SplFileInfo $file */
+        if (!$file->isFile()) {
+            continue;
+        }
+        $path = ltrim(str_replace(["\\", $root], ["/", ""], $file->getPathname()), "/");
+        $keep = (strpos($path, ".git/HEAD") !== false)
+            || (strpos($path, ".git/refs/heads") === 0);
+        if (!$keep || strpos($path, "/.") !== false) {
+            continue;
+        }
+        $phar->addFile($file->getPathname(), $path);
+        echo "[Build] Adding {$path}" . \PHP_EOL;
+    }
+}
+
+// 打包 src
+$srcDir = $root . "src";
+if (!is_dir($srcDir)) {
+    fwrite(STDERR, "src directory not found: {$srcDir}" . \PHP_EOL);
+    exit(1);
+}
+
+$it = new \RecursiveIteratorIterator(
+    new \RecursiveDirectoryIterator($srcDir, \FilesystemIterator::SKIP_DOTS)
+);
+$count = 0;
+foreach ($it as $file) {
+    /** @var \SplFileInfo $file */
+    if (!$file->isFile()) {
+        continue;
+    }
+    $path = ltrim(str_replace(["\\", $root], ["/", ""], $file->getPathname()), "/");
+    if ($path === "" || $path[0] === "." || strpos($path, "/.") !== false) {
+        continue;
+    }
+    if (substr($path, 0, 4) !== "src/") {
+        continue;
+    }
+    $phar->addFile($file->getPathname(), $path);
+    $count++;
+    echo "[Build] Adding {$path}" . \PHP_EOL;
+}
+
+if (!extension_loaded("zlib")) {
+    fwrite(STDERR, "zlib extension is required for Phar::GZ compression\n");
+    exit(1);
+}
+$phar->compressFiles(\Phar::GZ);
+$phar->stopBuffering();
+
+echo "[Script] {$serverName} {$version} Phar file has been created on {$pharPath}" . \PHP_EOL;
+echo "[Script] Added {$count} files from src/" . \PHP_EOL;

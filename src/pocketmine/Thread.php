@@ -24,7 +24,10 @@ namespace pocketmine;
 /**
  * This class must be extended by all custom threading classes
  */
-abstract class Thread extends \Thread{
+
+use pmmp\thread\Thread as PmThread;
+
+abstract class Thread extends PmThread{
 
 	/** @var \ClassLoader */
 	protected $classLoader;
@@ -34,7 +37,7 @@ abstract class Thread extends \Thread{
 		return $this->classLoader;
 	}
 
-	public function setClassLoader(\ClassLoader $loader = null){
+	public function setClassLoader(?\ClassLoader $loader = null){
 		if($loader === null){
 			$loader = Server::getInstance()->getLoader();
 		}
@@ -51,7 +54,7 @@ abstract class Thread extends \Thread{
 		}
 	}
 
-	public function start(int $options = PTHREADS_INHERIT_ALL){
+	public function start(int $options = self::INHERIT_ALL): bool{
 		ThreadManager::getInstance()->add($this);
 
 		if(!$this->isRunning() and !$this->isJoined() and !$this->isTerminated()){

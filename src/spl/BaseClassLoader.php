@@ -19,19 +19,22 @@
  *
  */
 
-class BaseClassLoader extends \Threaded implements ClassLoader{
+use pmmp\thread\ThreadSafe;
+use pmmp\thread\ThreadSafeArray;
+
+class BaseClassLoader extends ThreadSafe implements ClassLoader{
 
 	/** @var \ClassLoader */
 	private $parent;
-	/** @var string[] */
+	/** @var ThreadSafeArray|string[] */
 	private $lookup;
-	/** @var string[] */
+	/** @var ThreadSafeArray|string[] */
 	private $classes;
 
-	public function __construct(ClassLoader $parent = null){
+	public function __construct(?ClassLoader $parent = null){
 		$this->parent = $parent;
-		$this->lookup = new \Threaded();
-		$this->classes = new \Threaded();
+		$this->lookup = new ThreadSafeArray();
+		$this->classes = new ThreadSafeArray();
 	}
 
 	/**
@@ -63,8 +66,8 @@ class BaseClassLoader extends \Threaded implements ClassLoader{
 
 	protected function getAndRemoveLookupEntries(){
 		$entries = [];
-		while($this->count() > 0){
-			$entries[] = $this->shift();
+		while($this->lookup->count() > 0){
+			$entries[] = $this->lookup->shift();
 		}
 		return $entries;
 	}
@@ -110,7 +113,9 @@ class BaseClassLoader extends \Threaded implements ClassLoader{
 	 * @return bool
 	 */
 	public function register($prepend = false){
-		spl_autoload_register([$this, "loadClass"], true, $prepend);
+		return spl_autoload_register(function($name) {
+			$this->loadClass($name);
+		}, true, $prepend);
 	}
 
 	/**

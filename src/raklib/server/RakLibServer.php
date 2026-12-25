@@ -41,6 +41,8 @@ declare(strict_types=1);
 
 namespace raklib\server;
 
+use pmmp\thread\Thread;
+use pmmp\thread\ThreadSafeArray;
 use function array_reverse;
 use function class_exists;
 use function error_reporting;
@@ -78,7 +80,7 @@ use const E_USER_NOTICE;
 use const E_USER_WARNING;
 use const E_WARNING;
 
-class RakLibServer extends \Thread {
+class RakLibServer extends Thread{
 	protected $port;
 	/** @var \ThreadedLogger */
 	protected $logger;
@@ -88,9 +90,9 @@ class RakLibServer extends \Thread {
 
 	protected $shutdown;
 
-	/** @var \Threaded */
+	/** @var ThreadSafeArray */
 	protected $externalQueue;
-	/** @var \Threaded */
+	/** @var ThreadSafeArray */
 	protected $internalQueue;
 
 	protected $mainPath;
@@ -111,18 +113,21 @@ class RakLibServer extends \Thread {
 		$loadPaths = [];
 		$this->addDependency($loadPaths, new \ReflectionClass($logger));
 		$this->addDependency($loadPaths, new \ReflectionClass($loader));
-		$this->loadPaths = array_reverse($loadPaths);
+		$this->loadPaths = new ThreadSafeArray();
+		foreach (array_reverse($loadPaths) as $name => $path) {
+			$this->loadPaths[$name] = $path;
+		}
 		$this->shutdown = false;
 
-		$this->externalQueue = new \Threaded();
-		$this->internalQueue = new \Threaded();
+		$this->externalQueue = new ThreadSafeArray();
+		$this->internalQueue = new ThreadSafeArray();
 
 		if(\Phar::running(true) !== ""){
 			$this->mainPath = \Phar::running(true);
 		}else{
 			$this->mainPath = getcwd() . DIRECTORY_SEPARATOR;
 		}
-		$this->start();
+		$this->start(self::INHERIT_ALL);
 	}
 
 	protected function addDependency(array &$loadPaths, \ReflectionClass $dep){
@@ -269,7 +274,7 @@ class RakLibServer extends \Thread {
 		return rtrim(str_replace(["\\", ".php", "phar:// ", rtrim(str_replace(["\\", "phar:// "], ["/", ""], $this->mainPath), "/")], ["/", "", "", ""], $path), "/");
 	}
 
-	public function run(){
+	public function run(): void{
 		// Load removed dependencies, can't use require_once()
 		foreach($this->loadPaths as $name => $path){
 			if(!class_exists($name, false) && !interface_exists($name, false)){

@@ -21,7 +21,9 @@
 
 namespace pocketmine;
 
-class ThreadManager extends \Volatile{
+use pmmp\thread\ThreadSafe;
+
+class ThreadManager extends ThreadSafe{
 
 	/** @var ThreadManager */
 	private static $instance = null;

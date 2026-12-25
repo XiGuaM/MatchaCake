@@ -134,7 +134,7 @@ class Random{
 	 * @return int
 	 */
 	public function nextRange($start = 0, $end = 0x7fffffff){
-		return $start + ($this->nextInt() % ($end + 1 - $start));
+		return (int) $start + ($this->nextInt() % ((int) $end + 1 - (int) $start));
 	}
 
 	public function nextBoundedInt($bound){

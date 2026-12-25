@@ -198,7 +198,7 @@ class Utils{
 		$stack = 0;
 		$heap = 0;
 
-		if(Utils::getOS() === "linux" or Utils::getOS() === "android"){
+		if((Utils::getOS() === "linux" || Utils::getOS() === "android") && is_readable("/proc/self/maps")){
 			$mappings = file("/proc/self/maps");
 			foreach($mappings as $line){
 				if(preg_match("#([a-z0-9]+)\\-([a-z0-9]+) [rwxp\\-]{4} [a-z0-9]+ [^\\[]*\\[([a-zA-z0-9]+)\\]#", trim($line), $matches) > 0){
@@ -218,7 +218,7 @@ class Utils{
 		$reserved = memory_get_usage();
 		$VmSize = null;
 		$VmRSS = null;
-		if(Utils::getOS() === "linux" or Utils::getOS() === "android"){
+		if((Utils::getOS() === "linux" || Utils::getOS() === "android") && is_readable("/proc/self/maps")){
 			$status = file_get_contents("/proc/self/status");
 			if(preg_match("/VmRSS:[ \t]+([0-9]+) kB/", $status, $matches) > 0){
 				$VmRSS = $matches[1] * 1024;
@@ -247,7 +247,7 @@ class Utils{
 	}
 
 	public static function getThreadCount(){
-		if(Utils::getOS() === "linux" or Utils::getOS() === "android"){
+		if((Utils::getOS() === "linux" or Utils::getOS() === "android") && is_readable("/proc/self/maps")){
 			if(preg_match("/Threads:[ \t]+([0-9]+)/", file_get_contents("/proc/self/status"), $matches) > 0){
 				return (int) $matches[1];
 			}
@@ -352,7 +352,7 @@ class Utils{
 		$ch = curl_init($page);
 		curl_setopt($ch, CURLOPT_HTTPHEADER, array_merge(["User-Agent: Mozilla/5.0 (Windows NT 6.1; WOW64; rv:12.0) Gecko/20100101 Firefox/12.0 PocketMine-MP"], $extraHeaders));
 		curl_setopt($ch, CURLOPT_AUTOREFERER, true);
-		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
 		curl_setopt($ch, CURLOPT_FORBID_REUSE, 1);
 		curl_setopt($ch, CURLOPT_FRESH_CONNECT, 1);
@@ -381,7 +381,7 @@ class Utils{
 
 		$ch = curl_init($page);
 		curl_setopt($ch, CURLOPT_POST, 1);
-		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
 		curl_setopt($ch, CURLOPT_FORBID_REUSE, 1);
 		curl_setopt($ch, CURLOPT_FRESH_CONNECT, 1);

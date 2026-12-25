@@ -19,6 +19,8 @@
  *
  */
 
-abstract class ThreadedLogger extends \Thread implements Logger{
+use pmmp\thread\Thread;
+
+abstract class ThreadedLogger extends Thread implements Logger{
 
 }

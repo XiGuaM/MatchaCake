@@ -22,6 +22,8 @@
 namespace pocketmine\utils;
 
 use LogLevel;
+use pmmp\thread\Thread as PmmpThread;
+use pmmp\thread\ThreadSafeArray;
 use pocketmine\Thread;
 use pocketmine\Worker;
 
@@ -69,8 +71,8 @@ class MainLogger extends \AttachableThreadedLogger{
 		touch($logFile);
 		$this->logFile = $logFile;
 		$this->logDebug = (bool) $logDebug;
-		$this->logStream = new \Threaded();
-		$this->start();
+		$this->logStream = new ThreadSafeArray();
+		$this->start(PmmpThread::INHERIT_ALL);
 	}
 
 	/**
@@ -201,7 +203,7 @@ class MainLogger extends \AttachableThreadedLogger{
 	protected function send($message, $level, $prefix, $color){
 		$now = time();
 
-		$thread = \Thread::getCurrentThread();
+		$thread = PmmpThread::getCurrentThread();
 		if($thread === null){
 			$threadName = "SERVER";
 		}elseif($thread instanceof Thread or $thread instanceof Worker){
@@ -218,9 +220,9 @@ class MainLogger extends \AttachableThreadedLogger{
 			}
 		}
 
-	$message = TextFormat::toANSI(TextFormat::GREEN . date("H:i:s", $now) . "] " . TextFormat::RESET . $color . $threadName . "|" . $prefix . "] " . $message . TextFormat::RESET);
-	//$message = TextFormat::toANSI(TextFormat::AQUA . "[GenisysPro]->[" . date("H:i:s", $now) . "] " . TextFormat::RESET . $color . "[$prefix]:" . " " . $message . TextFormat::RESET);
-	//$message = TextFormat::toANSI(TextFormat::AQUA . "[" . date("H:i:s") . "] ". TextFormat::RESET . $color ."<".$prefix . ">" . " " . $message . TextFormat::RESET);
+		$message = TextFormat::toANSI(TextFormat::GREEN . date("H:i:s", $now) . "] " . TextFormat::RESET . $color . $threadName . "|" . $prefix . "] " . $message . TextFormat::RESET);
+		//$message = TextFormat::toANSI(TextFormat::AQUA . "[GenisysPro]->[" . date("H:i:s", $now) . "] " . TextFormat::RESET . $color . "[$prefix]:" . " " . $message . TextFormat::RESET);
+		//$message = TextFormat::toANSI(TextFormat::AQUA . "[" . date("H:i:s") . "] ". TextFormat::RESET . $color ."<".$prefix . ">" . " " . $message . TextFormat::RESET);
 		$cleanMessage = TextFormat::clean($message);
 
 		if(!Terminal::hasFormattingCodes()){
@@ -279,7 +281,7 @@ class MainLogger extends \AttachableThreadedLogger{
 		}
 	}*/
 
-	public function run(){
+	public function run(): void{
 		$this->shutdown = false;
 		while($this->shutdown === false){
 			$this->synchronized(function(){

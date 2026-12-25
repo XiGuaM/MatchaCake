@@ -57,8 +57,8 @@ namespace pocketmine {
 		exit(1);
 	}
 
-	if(!extension_loaded("pthreads")){
-		echo "[CRITICAL] Unable to find the pthreads extension." . PHP_EOL;
+	if(!extension_loaded("pmmpthread")){
+		echo "[CRITICAL] Unable to find the pmmpthread extension." . PHP_EOL;
 		echo "[CRITICAL] Please use the installer provided on the homepage." . PHP_EOL;
 		exit(1);
 	}
@@ -104,39 +104,42 @@ namespace pocketmine {
 
 	$logger = new MainLogger(\pocketmine\DATA . "server.log", \pocketmine\ANSI);
 
-	if(!ini_get("date.timezone")){
-		if(($timezone = detect_system_timezone()) and date_default_timezone_set($timezone)){
-			//Success! Timezone has already been set and validated in the if statement.
-			//This here is just for redundancy just in case some program wants to read timezone data from the ini.
-			ini_set("date.timezone", $timezone);
-		}else{
-			//If system timezone detection fails or timezone is an invalid value.
-			if($response = Utils::getURL("http://ip-api.com/json")
-				and $ip_geolocation_data = json_decode($response, true)
-				and $ip_geolocation_data['status'] !== 'fail'
-				and date_default_timezone_set($ip_geolocation_data['timezone'])
-			){
-				//Again, for redundancy.
-				ini_set("date.timezone", $ip_geolocation_data['timezone']);
-			}else{
-				ini_set("date.timezone", "UTC");
-				date_default_timezone_set("UTC");
-				$logger->warning("Timezone could not be automatically determined. An incorrect timezone will result in incorrect timestamps on console logs. It has been set to \"UTC\" by default. You can change it on the php.ini file.");
-			}
-		}
-	}else{
-		/*
-		 * This is here so that people don't come to us complaining and fill up the issue tracker when they put
-		 * an incorrect timezone abbreviation in php.ini apparently.
-		 */
-		$timezone = ini_get("date.timezone");
-		if(strpos($timezone, "/") === false){
-			$default_timezone = timezone_name_from_abbr($timezone);
-			ini_set("date.timezone", $default_timezone);
-			date_default_timezone_set($default_timezone);
-		}else{
-			date_default_timezone_set($timezone);
-		}
+	// Thanks Sunch233 and DeepSeek
+	$timezone = ini_get("date.timezone");
+
+	// 如果未设置，或者是在 PHP 8.2+ 中默认的 UTC，则尝试自动检测
+	if ($timezone === "" || $timezone === "UTC" || strtoupper($timezone) === "UTC") {
+	    $detectedTimezone = detect_system_timezone();
+	    if ($detectedTimezone !== false && date_default_timezone_set($detectedTimezone)) {
+ 	       ini_set("date.timezone", $detectedTimezone);
+	    } else {
+    	    // 检测失败时，回退到 IP 地理定位
+	        if ($response = Utils::getURL("http://ip-api.com/json")
+	            and $ip_geolocation_data = json_decode($response, true)
+	            and $ip_geolocation_data['status'] !== 'fail'
+	            and date_default_timezone_set($ip_geolocation_data['timezone'])
+	        ) {
+    	        ini_set("date.timezone", $ip_geolocation_data['timezone']);
+    	    } else {
+    	        // 所有方法都失败，保持 UTC 并记录警告
+        	    $logger->warning("Timezone could not be automatically determined. It has been set to \"UTC\" by default. You can change it in the php.ini file.");
+    	    }
+    	}
+	} else {
+	    // 如果 php.ini 中已设置具体时区，则直接使用
+	    if (strpos($timezone, "/") === false) {
+	        // 兼容时区缩写，但 timezone_name_from_abbr 对中国时区可能无效
+	        $default_timezone = timezone_name_from_abbr($timezone);
+	        if ($default_timezone !== false) {
+	            ini_set("date.timezone", $default_timezone);
+	            date_default_timezone_set($default_timezone);
+	        } else {
+           		date_default_timezone_set("UTC");
+            	$logger->warning("Timezone abbreviation \"$timezone\" could not be resolved. Falling back to UTC.");
+        	}
+    	} else {
+        	date_default_timezone_set($timezone);
+    	}
 	}
 
 	function detect_system_timezone(){
@@ -375,12 +378,9 @@ namespace pocketmine {
 		++$errors;
 	}
 
-	$pthreads_version = phpversion("pthreads");
-	if(substr_count($pthreads_version, ".") < 2){
-		$pthreads_version = "0.$pthreads_version";
-	}
-	if(version_compare($pthreads_version, "3.1.5") < 0){
-		$logger->critical("pthreads >= 3.1.5 is required, while you have $pthreads_version.");
+	$pthreads_version = phpversion("pmmpthread");
+	if(version_compare($pthreads_version, "6.0.0") < 0){
+		$logger->critical("pmmpthread >= 6.0.0 is required, while you have $pthreads_version.");
 		++$errors;
 	}
 
