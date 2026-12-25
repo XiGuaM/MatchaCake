@@ -54,7 +54,7 @@ abstract class Thread extends PmThread{
 		}
 	}
 
-	public function start(int $options = self::INHERIT_ALL): bool{
+	public function start(int $options = self::INHERIT_ALL) : bool{
 		ThreadManager::getInstance()->add($this);
 
 		if(!$this->isRunning() and !$this->isJoined() and !$this->isTerminated()){

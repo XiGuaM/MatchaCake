@@ -274,7 +274,7 @@ class RakLibServer extends Thread{
 		return rtrim(str_replace(["\\", ".php", "phar:// ", rtrim(str_replace(["\\", "phar:// "], ["/", ""], $this->mainPath), "/")], ["/", "", "", ""], $path), "/");
 	}
 
-	public function run(): void{
+	public function run() : void{
 		// Load removed dependencies, can't use require_once()
 		foreach($this->loadPaths as $name => $path){
 			if(!class_exists($name, false) && !interface_exists($name, false)){

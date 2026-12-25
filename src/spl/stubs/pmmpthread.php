@@ -1,19 +1,21 @@
 <?php
 
 /*
- *  _   _    ____     ___
- * | \ | |  / ___|  / ___|
- * |  \| | | |  _  | |
- * | |\  | | |_| | | |___
- * |_| \_|  \____|  \____|
+ *
+ *   __  __           _            _                ____           _
+ *  |  \/  |   __ _  | |_    ___  | |__     __ _   / ___|   __ _  | | __   ___
+ *  | |\/| |  / _` | | __|  / __| | '_ \   / _` | | |      / _` | | |/ /  / _ \
+ *  | |  | | | (_| | | |_  | (__  | | | | | (_| | | |___  | (_| | |   <  |  __/
+ *  |_|  |_|  \__,_|  \__|  \___| |_| |_|  \__,_|  \____|  \__,_| |_|\_\  \___|
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * @author XinYueNeko
- * @link https://github.com/NewmoomCat
+ * @author XiGuaM Team
+ * @link https://github.com/XiGuaM/MatchaCake
+ *
  *
  */
 
@@ -86,9 +88,9 @@ class Pool{
 	/**
 	 * Construct a new Pool of Workers
 	 *
-	 * @param integer $size The maximum number of Workers this Pool can create
-	 * @param string $class The class for new Workers
-	 * @param array $ctor An array of arguments to be passed to new Workers
+	 * @param integer $size  The maximum number of Workers this Pool can create
+	 * @param string  $class The class for new Workers
+	 * @param array   $ctor  An array of arguments to be passed to new Workers
 	 */
 	public function __construct(int $size, string $class = Worker::class, array $ctor = []) {}
 
@@ -97,7 +99,6 @@ class Pool{
 	 *
 	 * Allows the Pool to collect references determined to be garbage by the given collector
 	 *
-	 * @param callable|null $collector
 	 * @return int the number of tasks collected from the pool
 	 */
 	public function collect(callable $collector = null) : int{}
@@ -126,8 +127,8 @@ class Pool{
 	/**
 	 * Submit the task to the specific Worker in the Pool
 	 *
-	 * @param int $worker The worker for execution
-	 * @param Runnable $task The task for execution
+	 * @param int      $worker The worker for execution
+	 * @param Runnable $task   The task for execution
 	 *
 	 * @return int the identifier of the Worker that accepted the object
 	 */
@@ -276,23 +277,17 @@ abstract class Thread extends Runnable
 
 	/**
 	 * Will return the instance of currently executing thread
-	 *
-	 * @return Thread|null
 	 */
 	public static function getCurrentThread() : ?Thread{}
 
 	/**
 	 * Will return the identity of the currently executing thread
-	 *
-	 * @return int
 	 */
 	public static function getCurrentThreadId() : int{}
 
 	/**
 	 * Returns a ThreadSafeArray of globals accessible to all threads
 	 * Any modification made will be seen by all threads
-	 *
-	 * @return ThreadSafeArray
 	 */
 	public static function getSharedGlobals() : ThreadSafeArray{}
 
@@ -305,15 +300,11 @@ abstract class Thread extends Runnable
 	 * - Threads which have already been joined/shutdown
 	 * - Threads which are not managed by pmmpthread (e.g. created by other extensions)
 	 * - The main process thread
-	 *
-	 * @return int
 	 */
 	public static function getRunningCount() : int{}
 
 	/**
 	 * Will return the identity of the referenced Thread
-	 *
-	 * @return int
 	 */
 	public function getThreadId() : int{}
 
@@ -381,7 +372,7 @@ class ThreadSafe implements \IteratorAggregate
 	 * Executes the block while retaining the synchronization lock for the current context.
 	 *
 	 * @param \Closure $function The block of code to execute
-	 * @param mixed $args... Variable length list of arguments to use as function arguments to the block
+	 * @param mixed    $args...  Variable length list of arguments to use as function arguments to the block
 	 *
 	 * @return mixed The return value from the block
 	 */
@@ -490,8 +481,6 @@ class Worker extends Thread
 	/**
 	 * Performs initialization actions when the Worker is started.
 	 * Override this to do actions on Worker start; an empty default implementation is provided.
-	 *
-	 * @return void
 	 */
 	public function run() : void{}
 }

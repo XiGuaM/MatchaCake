@@ -109,37 +109,37 @@ namespace pocketmine {
 
 	// 如果未设置，或者是在 PHP 8.2+ 中默认的 UTC，则尝试自动检测
 	if ($timezone === "" || $timezone === "UTC" || strtoupper($timezone) === "UTC") {
-	    $detectedTimezone = detect_system_timezone();
-	    if ($detectedTimezone !== false && date_default_timezone_set($detectedTimezone)) {
- 	       ini_set("date.timezone", $detectedTimezone);
-	    } else {
-    	    // 检测失败时，回退到 IP 地理定位
-	        if ($response = Utils::getURL("http://ip-api.com/json")
-	            and $ip_geolocation_data = json_decode($response, true)
-	            and $ip_geolocation_data['status'] !== 'fail'
-	            and date_default_timezone_set($ip_geolocation_data['timezone'])
-	        ) {
-    	        ini_set("date.timezone", $ip_geolocation_data['timezone']);
-    	    } else {
-    	        // 所有方法都失败，保持 UTC 并记录警告
-        	    $logger->warning("Timezone could not be automatically determined. It has been set to \"UTC\" by default. You can change it in the php.ini file.");
-    	    }
-    	}
+		$detectedTimezone = detect_system_timezone();
+		if ($detectedTimezone !== false && date_default_timezone_set($detectedTimezone)) {
+		   ini_set("date.timezone", $detectedTimezone);
+		} else {
+			// 检测失败时，回退到 IP 地理定位
+			if ($response = Utils::getURL("http://ip-api.com/json")
+				and $ip_geolocation_data = json_decode($response, true)
+				and $ip_geolocation_data['status'] !== 'fail'
+				and date_default_timezone_set($ip_geolocation_data['timezone'])
+			) {
+				ini_set("date.timezone", $ip_geolocation_data['timezone']);
+			} else {
+				// 所有方法都失败，保持 UTC 并记录警告
+				$logger->warning("Timezone could not be automatically determined. It has been set to \"UTC\" by default. You can change it in the php.ini file.");
+			}
+		}
 	} else {
-	    // 如果 php.ini 中已设置具体时区，则直接使用
-	    if (strpos($timezone, "/") === false) {
-	        // 兼容时区缩写，但 timezone_name_from_abbr 对中国时区可能无效
-	        $default_timezone = timezone_name_from_abbr($timezone);
-	        if ($default_timezone !== false) {
-	            ini_set("date.timezone", $default_timezone);
-	            date_default_timezone_set($default_timezone);
-	        } else {
-           		date_default_timezone_set("UTC");
-            	$logger->warning("Timezone abbreviation \"$timezone\" could not be resolved. Falling back to UTC.");
-        	}
-    	} else {
-        	date_default_timezone_set($timezone);
-    	}
+		// 如果 php.ini 中已设置具体时区，则直接使用
+		if (strpos($timezone, "/") === false) {
+			// 兼容时区缩写，但 timezone_name_from_abbr 对中国时区可能无效
+			$default_timezone = timezone_name_from_abbr($timezone);
+			if ($default_timezone !== false) {
+				ini_set("date.timezone", $default_timezone);
+				date_default_timezone_set($default_timezone);
+			} else {
+				   date_default_timezone_set("UTC");
+				$logger->warning("Timezone abbreviation \"$timezone\" could not be resolved. Falling back to UTC.");
+			}
+		} else {
+			date_default_timezone_set($timezone);
+		}
 	}
 
 	function detect_system_timezone(){

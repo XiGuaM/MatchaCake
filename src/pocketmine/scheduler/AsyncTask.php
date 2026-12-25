@@ -64,7 +64,7 @@ abstract class AsyncTask extends Runnable{
 		return $this->isFinished;
 	}
 
-	public function run(): void{
+	public function run() : void{
 		$this->result = null;
 		$this->isGarbage = false;
 

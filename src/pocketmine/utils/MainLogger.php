@@ -281,7 +281,7 @@ class MainLogger extends \AttachableThreadedLogger{
 		}
 	}*/
 
-	public function run(): void{
+	public function run() : void{
 		$this->shutdown = false;
 		while($this->shutdown === false){
 			$this->synchronized(function(){

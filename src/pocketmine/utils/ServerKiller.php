@@ -31,7 +31,7 @@ class ServerKiller extends Thread{
 		$this->time = $time;
 	}
 
-	public function run(): void{
+	public function run() : void{
 		$start = time() + 1;
 		$this->synchronized(function(){
 			$this->wait($this->time * 1000000);

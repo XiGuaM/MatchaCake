@@ -167,7 +167,7 @@ class CommandReader extends Thread{
 		return null;
 	}
 
-	public function run(): void{
+	public function run() : void{
 		if($this->type !== self::TYPE_READLINE){
 			$this->initStdin();
 		}
